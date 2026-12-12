@@ -1,0 +1,261 @@
+{
+ "_meta": {
+  "version": "1.0",
+  "updated": "2026-12-12",
+  "note": "打包清單。checked 狀態存 localStorage（key: packing.<id>）。deadline 有值的按日期排序，逾期標紅。"
+ },
+ "groups": [
+  {
+   "key": "before",
+   "label": "🗓 出發前要辦的事",
+   "note": "有期限，照日期做",
+   "items": [
+    {
+     "id": "pk-flight",
+     "text": "買機票：華航 09:45 去＋19:00 回（或星宇早班）",
+     "deadline": "2027-01-09",
+     "detail": "每日查價還在追。**最晚 1/9**，越接近越貴。\n買完把班號、訂位代號告訴我，我更新 App 的航班頁。",
+     "critical": true
+    },
+    {
+     "id": "pk-insurance",
+     "text": "買旅平險（含海外突發疾病）",
+     "deadline": "2027-01-31",
+     "detail": "信用卡刷機票附的旅平險通常不含海外醫療，另外買比較保險。"
+    },
+    {
+     "id": "pk-yuyama",
+     "text": "一休預約 祇園 ゆやま 3/4 12:00【八坂】1 名",
+     "deadline": "2027-02-10",
+     "detail": "**2 月初一休開放 3/4 後**就訂。備註寫「甲殻類アレルギー」。\n[一休 祇園 ゆやま](https://restaurant.ikyu.com/102108/)",
+     "critical": true
+    },
+    {
+     "id": "pk-rikusui",
+     "text": "HotPepper 預約 Rikusui 3/2 18:00【渦潮】1 名",
+     "deadline": "2027-02-15",
+     "detail": "開放 3/2 訂位就訂，**先看有沒有 16:00–17:00 早割**（含飲料喝到飽 ¥4,180）。備註甲殼類過敏。\n[HotPepper Rikusui 方案](https://www.hotpepper.jp/strJ003624554/course/)",
+     "critical": true
+    },
+    {
+     "id": "pk-hotel-cancel",
+     "text": "⚠ 取消大阪重複的一筆訂單（建議取消紅屋頂、留東方）",
+     "deadline": "2027-02-24",
+     "detail": "Trip.com「我的訂單」→ 紅屋頂 → 取消。紅屋頂的可取消期限可能提早到 **2/24 22:00**、東方是 2/26，**2/24 前做完最保險**。\n取消後跟我說，我把 App 的大阪住宿改成留下的那家。",
+     "critical": true
+    },
+    {
+     "id": "pk-kaiyukan",
+     "text": "買海遊館電子票（3/2 13:00 時段）",
+     "deadline": "2027-02-23",
+     "detail": "票價浮動，接近日期才看得到。[海遊館官網](https://www.kaiyukan.com/info/ticket/kaiyukan/)",
+     "critical": true
+    },
+    {
+     "id": "pk-esim",
+     "text": "買網卡 eSIM（先確認手機支援）",
+     "deadline": "2027-02-27",
+     "detail": "退伍後買，在台灣先掃好安裝 QR，落地再開數據漫遊。"
+    },
+    {
+     "id": "pk-icoca",
+     "text": "iPhone Wallet 加 ICOCA（或到關西機場買實體卡）",
+     "deadline": "2027-02-28",
+     "detail": "手機版可以直接用 Apple Pay 儲值；實體卡押金 ¥500。"
+    },
+    {
+     "id": "pk-hokke-note",
+     "text": "法華俱樂部：訂房備註「3/3 約 21:00 入住」",
+     "deadline": "2027-02-28",
+     "detail": "Trip.com 訂單頁可以加備註，或寄信給飯店。"
+    },
+    {
+     "id": "pk-vjw",
+     "text": "Visit Japan Web：填完入境＋海關，QR 截圖",
+     "deadline": "2027-02-28",
+     "critical": true
+    },
+    {
+     "id": "pk-cash",
+     "text": "換約 ¥25,000 現金",
+     "deadline": "2027-02-26",
+     "detail": "ゆやま、寺院門票、市場、小店多數只收現金。台銀、兆豐線上結匯到機場領最划算。"
+    },
+    {
+     "id": "pk-recheck",
+     "text": "出發前三天：確認所有訂位還在、看天氣",
+     "deadline": "2027-02-26",
+     "detail": "ゆやま、Rikusui、海遊館、兩家飯店。"
+    }
+   ]
+  },
+  {
+   "key": "app",
+   "label": "📱 手機要先弄好的",
+   "note": "全部在出發前用家裡 Wi-Fi 做完",
+   "items": [
+    {
+     "id": "pk-app-pwa",
+     "text": "把這個 App 加到主畫面，並在有網路時開一次",
+     "detail": "iPhone：Safari 開 → 分享 → 加入主畫面。Android：Chrome 選單 → 安裝應用程式。開過一次之後離線也能用。",
+     "critical": true
+    },
+    {
+     "id": "pk-app-tts",
+     "text": "下載日文語音包，測試字卡朗讀",
+     "critical": true
+    },
+    {
+     "id": "pk-app-maps",
+     "text": "Google Maps 下載大阪、京都、奈良離線地圖"
+    },
+    {
+     "id": "pk-app-translate",
+     "text": "Google 翻譯下載日文離線包"
+    },
+    {
+     "id": "pk-app-apps",
+     "text": "登入 Trip.com、一休、HotPepper App，訂單打得開"
+    }
+   ]
+  },
+  {
+   "key": "docs",
+   "label": "🛂 證件與文件",
+   "note": "這一組掉了就是大麻煩",
+   "items": [
+    {
+     "id": "pk-passport",
+     "text": "護照（效期 6 個月以上）",
+     "critical": true
+    },
+    {
+     "id": "pk-passport-copy",
+     "text": "護照影本＋大頭照（實體與雲端各一份）",
+     "critical": true
+    },
+    {
+     "id": "pk-boarding",
+     "text": "登機證 QR（截圖存相簿）",
+     "critical": true
+    },
+    {
+     "id": "pk-vjw-qr",
+     "text": "Visit Japan Web QR（截圖存相簿）",
+     "critical": true
+    },
+    {
+     "id": "pk-hotel-doc",
+     "text": "兩家飯店的訂房確認（截圖）"
+    },
+    {
+     "id": "pk-booking-doc",
+     "text": "ゆやま、Rikusui、海遊館的訂位確認（截圖）"
+    },
+    {
+     "id": "pk-insurance-doc",
+     "text": "旅平險保單（截圖）"
+    }
+   ]
+  },
+  {
+   "key": "carryon",
+   "label": "🎒 手提行李",
+   "note": "不能託運的放這裡",
+   "items": [
+    {
+     "id": "pk-powerbank",
+     "text": "行動電源（機上不能用）",
+     "critical": true
+    },
+    {
+     "id": "pk-umbrella",
+     "text": "折疊傘或輕便雨衣（修二會不能撐大傘）",
+     "critical": true
+    },
+    {
+     "id": "pk-coins",
+     "text": "零錢包（日幣硬幣會很多）"
+    },
+    {
+     "id": "pk-charger",
+     "text": "充電器＋傳輸線"
+    },
+    {
+     "id": "pk-wallet",
+     "text": "錢包：信用卡＋日幣現金"
+    },
+    {
+     "id": "pk-meds",
+     "text": "個人常備藥（過敏藥）"
+    },
+    {
+     "id": "pk-hanky",
+     "text": "手帕、面紙、濕紙巾"
+    }
+   ]
+  },
+  {
+   "key": "checked",
+   "label": "🧳 託運行李",
+   "note": "華航、星宇經濟艙都是 23kg",
+   "items": [
+    {
+     "id": "pk-down",
+     "text": "羽絨外套、圍巾、手套、暖暖包",
+     "detail": "早晚 2–5°C，修二會那晚要站 1.5 小時。",
+     "critical": true
+    },
+    {
+     "id": "pk-clothes",
+     "text": "衣服 6 天份（洋蔥式）"
+    },
+    {
+     "id": "pk-shoes",
+     "text": "好走的鞋（伏見稻荷、清水寺坡道多）"
+    },
+    {
+     "id": "pk-socks",
+     "text": "多帶兩雙襪子＋裝濕衣服的塑膠袋"
+    },
+    {
+     "id": "pk-toiletries",
+     "text": "盥洗用品（超過 100ml 的要託運）"
+    },
+    {
+     "id": "pk-ecobag",
+     "text": "摺疊購物袋（伴手禮用）"
+    }
+   ]
+  },
+  {
+   "key": "onsite",
+   "label": "📍 到了當地要做的",
+   "note": null,
+   "items": [
+    {
+     "id": "pk-on-icoca",
+     "text": "3/1 關西機場：買 ICOCA 或確認手機版能刷"
+    },
+    {
+     "id": "pk-on-tax",
+     "text": "3/1、3/3 check-in 付住宿稅"
+    },
+    {
+     "id": "pk-on-locker",
+     "text": "3/3 近鐵奈良：置物櫃號碼拍照",
+     "critical": true
+    },
+    {
+     "id": "pk-on-luggage",
+     "text": "3/6 退房：行李寄櫃台、拿號碼牌",
+     "critical": true
+    },
+    {
+     "id": "pk-on-export",
+     "text": "每晚匯出記帳備份"
+    }
+   ]
+  }
+ ]
+}

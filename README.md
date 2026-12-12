@@ -1,1 +1,31 @@
-# kansai-steven21649151-app
+# 關西六日 · 隨身 App
+
+2027/3/1–3/6 大阪・奈良・京都六日行程的離線 PWA。架構沿用福岡 app（`fukuoka-steven21649151-app`），美術換成「京都和風・和紙朱印」。
+開發用 `serve.ps1` 或 `python -m http.server 8080` 開，正式站是 GitHub Pages：
+https://steven21649151.github.io/kansai-steven21649151-app/
+
+## 內容從哪裡來
+
+- `data/days.json`：逐日行程，依專案資料夾 `3月出國/10_詳細行程_v6.md`（12/11 版）
+- `data/days_rain.json`：雨天版（D2 動物園 → 天守閣、D5 方案 B）
+- `data/spots.json`：景點、餐廳、飯店（含大阪兩筆重複訂單提醒）
+- `data/tips.json`、`packing.json`、`guides.json`、`phrases.json`：攻略、待辦打包、機場流程、日英字卡
+- 行程改版時：改 `data/*.json`，有新字就跑 `tools/subset_serif.py` 重做標題字型
+
+## 開發
+
+- 一般開發：`http://localhost:8080/`（**不會**註冊 Service Worker）
+- 測離線：`http://localhost:8080/?sw=1`（註冊 SW；再到 DevTools 勾 Offline）
+
+## 發佈流程
+
+1. 改 `sw.js` 的 `APP_VERSION` 尾碼 +1，`version.json` 的 `app` 同步、`data` 填當下時間；動到新檔案就補進 `SHELL_ASSETS`
+2. `git push` 到 main（GitHub Pages 一分鐘左右生效）
+3. 等生效後在手機上開一次 App，看到「行程有更新」提示條點下去
+
+**票券、記帳、手帳照片只存在手機裡**（IndexedDB），不會進 repo。GitHub Pages 是公開站，任何被 `git add` 進來的檔案都會公開。
+
+## 字型
+
+- 標題：Noto Serif TC 子集（`fonts/kansai-serif-*.woff2`，SIL OFL 1.1）
+- 手帳疊字：霞鶩文楷 TC 子集（`fonts/wenkai-tc-*.woff2`，SIL OFL 1.1，見 `fonts/OFL.txt`）

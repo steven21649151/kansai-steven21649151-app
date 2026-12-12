@@ -1,0 +1,1625 @@
+{
+ "_meta": {
+  "version": "1.0",
+  "updated": "2026-12-12",
+  "source": "3月出國/10_詳細行程_v6.md（12/11 版）",
+  "note": "六天行程骨架。items 用 spotId 參照 spots.json；用 guideId 參照 guides.json。",
+  "kind": "flight｜transit｜meal｜sight｜shopping｜hotel｜free",
+  "status": "fixed｜pick｜normal — 資料層分類，UI 不會顯示文字",
+  "segment": "morning｜noon｜afternoon｜night",
+  "cost": "幣別一律 JPY。沒有 cost 表示不用錢或已付"
+ },
+ "days": [
+  {
+   "n": 1,
+   "date": "2027-03-01",
+   "weekday": "一",
+   "kanji": "壹",
+   "title": "抵達大阪 · 難波八阪神社＋道頓堀",
+   "summary": "清晨出門搭早班機，下午一點多到關西機場，搭南海到難波放行李。下午逛難波八阪神社的獅子殿、千日前道具屋筋，傍晚走道頓堀、心齋橋，晚餐吃福太郎的豬肉蔥燒。今天週一，動物園和博物館都休館，所以只排逛街和吃。",
+   "costEstimate": {
+    "min": 4300,
+    "max": 5500
+   },
+   "tipIds": [
+    "tp-vjw",
+    "tp-icoca",
+    "tp-esim",
+    "tp-hotel-cancel",
+    "tp-allergy",
+    "tp-cash"
+   ],
+   "items": [
+    {
+     "id": "d1-01",
+     "time": "05:15",
+     "endTime": "07:00",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "出門 → 桃園機場第二航廈",
+     "mapQuery": "桃園國際機場第二航廈",
+     "tips": [
+      "**07:00 前到**，09:45 起飛，國際線建議 2 個半小時前到",
+      "3/1 是 228 連假最後一天，機場人會比較多"
+     ],
+     "desc": "機場捷運約 NT$160。",
+     "transit": {
+      "mode": "train",
+      "detail": "機場捷運到 **A13 機場第二航廈站**（華航在 T2；如果改訂星宇是 T1，A12 下車）",
+      "minutes": 60
+     }
+    },
+    {
+     "id": "d1-02",
+     "time": "09:45",
+     "endTime": "13:20",
+     "segment": "morning",
+     "kind": "flight",
+     "status": "fixed",
+     "title": "華航 CI152　桃園 T2 → 關西機場 T1",
+     "durationMin": 155,
+     "guideId": "dep-tpe",
+     "desc": "機上有餐，午餐在飛機上解決。機票還沒買，訂好後這格會更新班號和座位。",
+     "tips": [
+      "如果最後訂星宇：JX822 09:20 → 12:50，在桃園 **T1**",
+      "機上就把 Visit Japan Web 的 QR 截圖好"
+     ],
+     "asCard": true
+    },
+    {
+     "id": "d1-03",
+     "time": "13:20",
+     "endTime": "14:00",
+     "segment": "noon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "入境、領行李",
+     "guideId": "arr-kix",
+     "asCard": true,
+     "mapQuery": "関西国際空港 第1ターミナル",
+     "desc": "入境審查＋海關約 40 分。出海關後在 1 樓入境大廳。",
+     "tips": [
+      "入境和海關都出示 **Visit Japan Web** 的 QR",
+      "要買實體 ICOCA 就在入境大廳或南海站的售票機（也可以手機 Apple Pay 版）"
+     ]
+    },
+    {
+     "id": "d1-04",
+     "time": "14:10",
+     "endTime": "14:55",
+     "segment": "afternoon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "關西機場 → 難波",
+     "cost": {
+      "min": 970,
+      "max": 970
+     },
+     "pay": "ic",
+     "mapQuery": "南海なんば駅",
+     "tips": [
+      "走 2 樓連通道到「関西空港駅」，南海在**右邊**（左邊是 JR）",
+      "不要搭成「特急ラピート」（全車指定席、要另外買特急券）",
+      "想快一點可以搭 ラピート（約 38 分、≈¥1,500）"
+     ],
+     "transit": {
+      "mode": "train",
+      "detail": "**南海 空港急行**（不用劃位，約 45 分），終點站 なんば",
+      "minutes": 45
+     }
+    },
+    {
+     "id": "d1-05",
+     "time": "15:00",
+     "endTime": "15:20",
+     "segment": "afternoon",
+     "kind": "hotel",
+     "status": "normal",
+     "title": "Check-in：放行李",
+     "spotId": "hotel-osaka",
+     "desc": "大阪住 2 晚（3/1–3/3）。⚠ 紅屋頂、東方兩筆訂單 2/26 前要取消一筆，取消後這格會改成留下的那家。",
+     "tips": [
+      "住宿稅現場付，大阪每晚 ¥200 左右",
+      "check-in 15:00，早到就先寄放行李"
+     ]
+    },
+    {
+     "id": "d1-06",
+     "time": "15:30",
+     "endTime": "16:10",
+     "segment": "afternoon",
+     "kind": "sight",
+     "status": "normal",
+     "title": "難波八阪神社（獅子殿）",
+     "spotId": "namba-yasaka",
+     "cost": {
+      "min": 0,
+      "max": 0
+     },
+     "pay": "free",
+     "transit": {
+      "mode": "walk",
+      "detail": "飯店走約 10 分",
+      "minutes": 10
+     }
+    },
+    {
+     "id": "d1-07",
+     "time": "16:15",
+     "endTime": "16:55",
+     "segment": "afternoon",
+     "kind": "shopping",
+     "status": "normal",
+     "title": "千日前道具屋筋",
+     "spotId": "doguyasuji",
+     "cost": {
+      "min": 0,
+      "max": 800
+     },
+     "tips": [
+      "多數店 17:00–18:00 就收，先逛這裡再去道頓堀"
+     ],
+     "transit": {
+      "mode": "walk",
+      "detail": "走約 5 分",
+      "minutes": 5
+     }
+    },
+    {
+     "id": "d1-08",
+     "time": "17:00",
+     "endTime": "18:25",
+     "segment": "afternoon",
+     "kind": "sight",
+     "status": "normal",
+     "title": "道頓堀、心齋橋",
+     "spotId": "dotonbori",
+     "cost": {
+      "min": 0,
+      "max": 800
+     },
+     "tips": [
+      "這趟唯一沒排到的大阪名物是**章魚燒**，在這裡買一盒當點心（わなか、十八番、くれおーる，≈¥600–800）",
+      "🟡 有些口味有蝦，點**原味**",
+      "固力果看板的拍照點在**戎橋**上"
+     ],
+     "transit": {
+      "mode": "walk",
+      "detail": "走約 5 分",
+      "minutes": 5
+     }
+    },
+    {
+     "id": "d1-09",
+     "time": "18:30",
+     "endTime": "19:45",
+     "segment": "night",
+     "kind": "meal",
+     "status": "normal",
+     "title": "晚餐：福太郎本店 豬肉蔥燒",
+     "spotId": "fukutaro",
+     "cost": {
+      "min": 2000,
+      "max": 3000
+     },
+     "pay": "card",
+     "phraseScene": "restaurant",
+     "booking": {
+      "required": false,
+      "note": "不用訂，現場排。本館人多就去走 1 分鐘的新館"
+     },
+     "transit": {
+      "mode": "walk",
+      "detail": "從道具屋筋那頭走約 3 分",
+      "minutes": 3
+     }
+    },
+    {
+     "id": "d1-10",
+     "time": "20:00",
+     "endTime": "20:40",
+     "segment": "night",
+     "kind": "shopping",
+     "status": "normal",
+     "title": "唐吉訶德、超商買隔天早餐",
+     "cost": {
+      "min": 300,
+      "max": 800
+     },
+     "mapQuery": "ドン・キホーテ 道頓堀店",
+     "desc": "買 3/2 的早餐（明天 06:45 就出門）和水，回飯店休息。",
+     "tips": [
+      "明天 06:15 起床"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "date": "2027-03-02",
+   "weekday": "二",
+   "kanji": "貳",
+   "title": "大阪城梅林 × 天王寺動物園 × 海遊館",
+   "summary": "一早去大阪城梅林拍天守閣，搭谷町線到天王寺動物園，中午在心齋橋吃狐狸烏龍麵發源店，再搭中央線直達海遊館看鯨鯊。傍晚回飯店休息，走法善寺橫丁，晚餐是 Rikusui 90 分鐘壽司吃到飽。",
+   "costEstimate": {
+    "min": 9800,
+    "max": 11500
+   },
+   "tipIds": [
+    "tp-icoca",
+    "tp-allergy",
+    "tp-kaiyukan",
+    "tp-cash"
+   ],
+   "items": [
+    {
+     "id": "d2-01",
+     "time": "06:45",
+     "endTime": "07:00",
+     "segment": "morning",
+     "kind": "meal",
+     "status": "normal",
+     "title": "早餐：超商（昨晚買好的）",
+     "cost": {
+      "min": 0,
+      "max": 500
+     },
+     "desc": "吃完就出門。"
+    },
+    {
+     "id": "d2-02",
+     "time": "07:00",
+     "endTime": "07:15",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "日本橋 → 谷町四丁目",
+     "cost": {
+      "min": 240,
+      "max": 240
+     },
+     "pay": "ic",
+     "mapQuery": "谷町四丁目駅",
+     "transit": {
+      "mode": "subway",
+      "detail": "堺筋線到「堺筋本町」換**中央線**一站，或「日本橋」搭千日前線到「谷町九丁目」換**谷町線**；Google 地圖選最快那班",
+      "minutes": 12
+     }
+    },
+    {
+     "id": "d2-03",
+     "time": "07:15",
+     "endTime": "08:45",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "pick",
+     "title": "大阪城公園梅林",
+     "spotId": "osakajo-plum",
+     "cost": {
+      "min": 0,
+      "max": 0
+     },
+     "pay": "free",
+     "transit": {
+      "mode": "walk",
+      "detail": "谷町四丁目 9 號出口走約 15 分",
+      "minutes": 15
+     }
+    },
+    {
+     "id": "d2-04",
+     "time": "08:45",
+     "endTime": "09:25",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "谷町四丁目 → 天王寺",
+     "cost": {
+      "min": 240,
+      "max": 240
+     },
+     "pay": "ic",
+     "mapQuery": "天王寺動物園 天王寺ゲート",
+     "transit": {
+      "mode": "subway",
+      "detail": "**谷町線直達**天王寺（約 10 分），走到動物園「天王寺口」約 10 分",
+      "minutes": 20
+     }
+    },
+    {
+     "id": "d2-05",
+     "time": "09:30",
+     "endTime": "11:00",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "pick",
+     "title": "天王寺動物園",
+     "spotId": "tennoji-zoo",
+     "cost": {
+      "min": 800,
+      "max": 800
+     },
+     "pay": "cash",
+     "tips": [
+      "9:30 一開門就進，北極熊、長頸鹿趁早上比較活潑",
+      "從「新世界口」出去，順便看一眼通天閣"
+     ]
+    },
+    {
+     "id": "d2-06",
+     "time": "11:00",
+     "endTime": "11:20",
+     "segment": "noon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "動物園前 → 心齋橋",
+     "cost": {
+      "min": 240,
+      "max": 240
+     },
+     "pay": "ic",
+     "mapQuery": "うさみ亭マツバヤ",
+     "transit": {
+      "mode": "subway",
+      "detail": "御堂筋線 動物園前 → 心齋橋（約 10 分），走 7 分",
+      "minutes": 17
+     }
+    },
+    {
+     "id": "d2-07",
+     "time": "11:20",
+     "endTime": "11:55",
+     "segment": "noon",
+     "kind": "meal",
+     "status": "pick",
+     "title": "午餐：うさみ亭マツバヤ 狐狸烏龍麵",
+     "spotId": "usamitei",
+     "cost": {
+      "min": 650,
+      "max": 650
+     },
+     "pay": "cash",
+     "phraseScene": "restaurant",
+     "booking": {
+      "required": false,
+      "note": "不收訂位，直接去"
+     }
+    },
+    {
+     "id": "d2-08",
+     "time": "12:00",
+     "endTime": "12:40",
+     "segment": "noon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "本町 → 大阪港",
+     "cost": {
+      "min": 290,
+      "max": 290
+     },
+     "pay": "ic",
+     "mapQuery": "海遊館",
+     "transit": {
+      "mode": "subway",
+      "detail": "走到本町站（約 10 分），**中央線直達**大阪港（約 15 分，不用轉車），出站走 5 分",
+      "minutes": 30
+     }
+    },
+    {
+     "id": "d2-09",
+     "time": "12:45",
+     "endTime": "15:45",
+     "segment": "noon",
+     "kind": "sight",
+     "status": "pick",
+     "title": "海遊館",
+     "spotId": "kaiyukan",
+     "cost": {
+      "min": 2700,
+      "max": 3500
+     },
+     "pay": "qr",
+     "booking": {
+      "required": true,
+      "note": "⚠ 出發前一週買電子票，選 13:00 時段"
+     }
+    },
+    {
+     "id": "d2-10",
+     "time": "16:00",
+     "endTime": "16:45",
+     "segment": "afternoon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "大阪港 → 難波，回飯店休息",
+     "cost": {
+      "min": 290,
+      "max": 290
+     },
+     "pay": "ic",
+     "mapQuery": "なんば駅",
+     "transit": {
+      "mode": "subway",
+      "detail": "中央線 大阪港 → 本町，轉御堂筋線 → なんば（約 30 分）",
+      "minutes": 30
+     }
+    },
+    {
+     "id": "d2-11",
+     "time": "17:30",
+     "endTime": "17:55",
+     "segment": "night",
+     "kind": "sight",
+     "status": "normal",
+     "title": "法善寺橫丁、水掛不動尊",
+     "spotId": "hozenji",
+     "cost": {
+      "min": 0,
+      "max": 0
+     },
+     "pay": "free",
+     "transit": {
+      "mode": "walk",
+      "detail": "往戎橋方向，順路",
+      "minutes": 10
+     }
+    },
+    {
+     "id": "d2-12",
+     "time": "18:00",
+     "endTime": "19:30",
+     "segment": "night",
+     "kind": "meal",
+     "status": "pick",
+     "title": "晚餐：Rikusui 壽司吃到飽【渦潮】90 分",
+     "spotId": "rikusui",
+     "cost": {
+      "min": 4400,
+      "max": 4900
+     },
+     "pay": "card",
+     "phraseScene": "restaurant",
+     "booking": {
+      "required": true,
+      "note": "⚠ HotPepper 網訂 1 名，備註甲殼類過敏；2 月看有沒有 16:00–17:00 早割"
+     },
+     "tips": [
+      "**一定要另點 1 杯飲料**（或加飲料喝到飽）",
+      "跟店員說「エビとカニのアレルギーがあります」"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "date": "2027-03-03",
+   "weekday": "三",
+   "kanji": "參",
+   "title": "經奈良到京都 · 修二會松明",
+   "summary": "退房後搭近鐵到奈良，行李寄在近鐵奈良站。上午餵鹿、看東大寺大佛，午餐志津香釜飯，下午春日大社、奈良博的「お水取り」特別陳列、二月堂。傍晚買柿葉壽司，在二月堂下等 19:00 的修二會松明，看完拿行李搭近鐵到京都。",
+   "costEstimate": {
+    "min": 8800,
+    "max": 10500
+   },
+   "tipIds": [
+    "tp-locker",
+    "tp-deer",
+    "tp-shunie",
+    "tp-cold",
+    "tp-allergy"
+   ],
+   "items": [
+    {
+     "id": "d3-01",
+     "time": "07:15",
+     "endTime": "07:30",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "退房，拖行李到近鐵站",
+     "mapQuery": "近鉄日本橋駅",
+     "tips": [
+      "早餐可以順路買 **551 蓬萊豬肉包**（≈¥200 一顆），這趟唯一一次吃到"
+     ],
+     "transit": {
+      "mode": "walk",
+      "detail": "紅屋頂 → 近鐵日本橋站約 5 分；若留東方，走到近鐵「大阪難波」站約 10 分",
+      "minutes": 10
+     }
+    },
+    {
+     "id": "d3-02",
+     "time": "07:30",
+     "endTime": "08:15",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "近鐵 → 近鐵奈良",
+     "cost": {
+      "min": 680,
+      "max": 680
+     },
+     "pay": "ic",
+     "mapQuery": "近鉄奈良駅",
+     "transit": {
+      "mode": "train",
+      "detail": "近鐵奈良線 **快速急行**（約 40 分），終點站近鐵奈良",
+      "minutes": 40
+     }
+    },
+    {
+     "id": "d3-03",
+     "time": "08:15",
+     "endTime": "08:30",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "近鐵奈良站置物櫃寄行李",
+     "cost": {
+      "min": 700,
+      "max": 800
+     },
+     "pay": "cash",
+     "mapQuery": "近鉄奈良駅 コインロッカー",
+     "desc": "大型櫃早到才搶得到；滿了就用站內的行李寄放處。",
+     "tips": [
+      "**拍下置物櫃號碼和位置**，晚上 19:30 回來拿"
+     ]
+    },
+    {
+     "id": "d3-04",
+     "time": "08:30",
+     "endTime": "09:00",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "normal",
+     "title": "奈良公園餵鹿",
+     "spotId": "nara-park",
+     "cost": {
+      "min": 200,
+      "max": 200
+     },
+     "pay": "cash",
+     "transit": {
+      "mode": "walk",
+      "detail": "近鐵奈良走約 5 分",
+      "minutes": 5
+     }
+    },
+    {
+     "id": "d3-05",
+     "time": "09:00",
+     "endTime": "10:30",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "pick",
+     "title": "東大寺大佛殿",
+     "spotId": "todaiji",
+     "cost": {
+      "min": 800,
+      "max": 800
+     },
+     "transit": {
+      "mode": "walk",
+      "detail": "走約 10 分",
+      "minutes": 10
+     }
+    },
+    {
+     "id": "d3-06",
+     "time": "10:50",
+     "endTime": "11:50",
+     "segment": "morning",
+     "kind": "meal",
+     "status": "pick",
+     "title": "午餐：釜飯 志津香 公園店",
+     "spotId": "shizuka",
+     "cost": {
+      "min": 1500,
+      "max": 2500
+     },
+     "phraseScene": "restaurant",
+     "booking": {
+      "required": false,
+      "note": "不收訂位，**10:50 去排**（11:00 開門）"
+     },
+     "transit": {
+      "mode": "walk",
+      "detail": "從東大寺走約 15 分",
+      "minutes": 15
+     }
+    },
+    {
+     "id": "d3-07",
+     "time": "12:00",
+     "endTime": "13:15",
+     "segment": "noon",
+     "kind": "sight",
+     "status": "pick",
+     "title": "春日大社",
+     "spotId": "kasuga-taisha",
+     "cost": {
+      "min": 0,
+      "max": 700
+     },
+     "transit": {
+      "mode": "walk",
+      "detail": "沿石燈籠參道走約 15 分",
+      "minutes": 15
+     }
+    },
+    {
+     "id": "d3-08",
+     "time": "13:30",
+     "endTime": "14:45",
+     "segment": "noon",
+     "kind": "sight",
+     "status": "normal",
+     "title": "奈良國立博物館「お水取り」特別陳列",
+     "spotId": "narahaku",
+     "cost": {
+      "min": 700,
+      "max": 1000
+     },
+     "transit": {
+      "mode": "walk",
+      "detail": "走約 15 分",
+      "minutes": 15
+     }
+    },
+    {
+     "id": "d3-09",
+     "time": "15:00",
+     "endTime": "15:50",
+     "segment": "afternoon",
+     "kind": "sight",
+     "status": "normal",
+     "title": "二月堂（先看晚上的位置）、三月堂",
+     "spotId": "nigatsudo",
+     "cost": {
+      "min": 0,
+      "max": 800
+     },
+     "tips": [
+      "三月堂 ≈¥800，可跳過",
+      "先記好下方廣場的入口和動線"
+     ],
+     "transit": {
+      "mode": "walk",
+      "detail": "走約 10 分",
+      "minutes": 10
+     }
+    },
+    {
+     "id": "d3-10",
+     "time": "16:00",
+     "endTime": "17:10",
+     "segment": "afternoon",
+     "kind": "shopping",
+     "status": "normal",
+     "title": "興福寺五重塔、中谷堂、買柿葉壽司",
+     "spotId": "kakinoha",
+     "cost": {
+      "min": 1500,
+      "max": 2300
+     },
+     "desc": "興福寺五重塔外觀免費；中谷堂看搗麻糬、吃現做艾草麻糬；順便買今晚的柿葉壽司。",
+     "tips": [
+      "🟡 柿葉壽司選**鯖魚＋鮭魚**的盒裝，有些綜合盒有蝦",
+      "找地方喝茶、上廁所，等一下要站 1.5 小時"
+     ],
+     "transit": {
+      "mode": "walk",
+      "detail": "往近鐵奈良方向走約 15 分",
+      "minutes": 15
+     }
+    },
+    {
+     "id": "d3-11",
+     "time": "17:10",
+     "endTime": "17:35",
+     "segment": "afternoon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "走回二月堂",
+     "mapQuery": "東大寺二月堂",
+     "transit": {
+      "mode": "walk",
+      "detail": "約 25 分，上坡",
+      "minutes": 25
+     }
+    },
+    {
+     "id": "d3-12",
+     "time": "17:35",
+     "endTime": "19:30",
+     "segment": "night",
+     "kind": "sight",
+     "status": "fixed",
+     "title": "修二會 お松明（19:00 開始，約 20 分）",
+     "spotId": "shunie",
+     "cost": {
+      "min": 0,
+      "max": 0
+     },
+     "pay": "free",
+     "tips": [
+      "**18:00 左右就不能再進場**（2026 年規定），17:35 前到",
+      "邊等邊吃柿葉壽司",
+      "人多的地方不能撐大傘，下雨帶雨衣"
+     ]
+    },
+    {
+     "id": "d3-13",
+     "time": "19:30",
+     "endTime": "20:00",
+     "segment": "night",
+     "kind": "transit",
+     "status": "normal",
+     "title": "走回近鐵奈良，拿行李",
+     "mapQuery": "近鉄奈良駅",
+     "transit": {
+      "mode": "walk",
+      "detail": "約 20 分",
+      "minutes": 20
+     }
+    },
+    {
+     "id": "d3-14",
+     "time": "20:00",
+     "endTime": "20:45",
+     "segment": "night",
+     "kind": "transit",
+     "status": "normal",
+     "title": "近鐵奈良 → 近鐵京都",
+     "cost": {
+      "min": 760,
+      "max": 760
+     },
+     "pay": "ic",
+     "mapQuery": "近鉄京都駅",
+     "transit": {
+      "mode": "train",
+      "detail": "近鐵京都線 急行（約 45 分）；有特急可加買特急券",
+      "minutes": 45
+     }
+    },
+    {
+     "id": "d3-15",
+     "time": "20:50",
+     "endTime": "21:10",
+     "segment": "night",
+     "kind": "hotel",
+     "status": "normal",
+     "title": "Check-in：法華俱樂部京都",
+     "spotId": "hotel-hokke",
+     "tips": [
+      "⚠ 訂房備註寫「約 21:00 入住」"
+     ],
+     "transit": {
+      "mode": "walk",
+      "detail": "近鐵京都在車站南側（八條口），飯店在**北側中央口正對面**：走車站內的南北自由通路穿過去，約 8 分（≈）",
+      "minutes": 8
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "date": "2027-03-04",
+   "weekday": "四",
+   "kanji": "肆",
+   "title": "東山一日 · 稻荷、清水寺、祇園懷石",
+   "summary": "天亮前搭 JR 到伏見稻荷，趁沒人走千本鳥居。接著三十三間堂、清水寺和二年坂三年坂，中午在知恩院旁的祇園 ゆやま 吃懷石。下午知恩院三門（京の冬の旅）、八坂神社、花見小路、白川，傍晚逛錦市場，晚餐あぶりや燒肉吃到飽。",
+   "costEstimate": {
+    "min": 14000,
+    "max": 15500
+   },
+   "tipIds": [
+    "tp-bus",
+    "tp-nobus",
+    "tp-fuyunotabi",
+    "tp-cash",
+    "tp-allergy",
+    "tp-geiko"
+   ],
+   "items": [
+    {
+     "id": "d4-01",
+     "time": "05:45",
+     "endTime": "06:05",
+     "segment": "morning",
+     "kind": "meal",
+     "status": "normal",
+     "title": "起床，超商早餐（可在稻荷參道吃）",
+     "cost": {
+      "min": 0,
+      "max": 500
+     }
+    },
+    {
+     "id": "d4-02",
+     "time": "06:05",
+     "endTime": "06:15",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "JR 京都 → 稻荷",
+     "cost": {
+      "min": 150,
+      "max": 150
+     },
+     "pay": "ic",
+     "mapQuery": "稲荷駅",
+     "transit": {
+      "mode": "train",
+      "detail": "JR 奈良線 2 站（約 5 分），稻荷站一出來就是鳥居",
+      "minutes": 5
+     }
+    },
+    {
+     "id": "d4-03",
+     "time": "06:15",
+     "endTime": "08:20",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "pick",
+     "title": "伏見稻荷大社 千本鳥居",
+     "spotId": "fushimi-inari",
+     "cost": {
+      "min": 0,
+      "max": 0
+     },
+     "pay": "free"
+    },
+    {
+     "id": "d4-04",
+     "time": "08:20",
+     "endTime": "08:40",
+     "segment": "morning",
+     "kind": "meal",
+     "status": "normal",
+     "title": "稻荷參道早餐或超商",
+     "cost": {
+      "min": 300,
+      "max": 800
+     }
+    },
+    {
+     "id": "d4-05",
+     "time": "08:40",
+     "endTime": "09:00",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "京阪 伏見稻荷 → 七條",
+     "cost": {
+      "min": 220,
+      "max": 220
+     },
+     "pay": "ic",
+     "mapQuery": "三十三間堂",
+     "transit": {
+      "mode": "train",
+      "detail": "京阪本線（約 10 分），七條站走 7 分",
+      "minutes": 17
+     }
+    },
+    {
+     "id": "d4-06",
+     "time": "09:00",
+     "endTime": "10:00",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "pick",
+     "title": "三十三間堂",
+     "spotId": "sanjusangendo",
+     "cost": {
+      "min": 600,
+      "max": 600
+     },
+     "pay": "cash"
+    },
+    {
+     "id": "d4-07",
+     "time": "10:00",
+     "endTime": "10:20",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "三十三間堂 → 清水寺",
+     "cost": {
+      "min": 230,
+      "max": 230
+     },
+     "pay": "ic",
+     "mapQuery": "清水寺",
+     "guideId": "kyoto-bus",
+     "transit": {
+      "mode": "bus",
+      "detail": "市巴士 **206** → 五條坂，走上清水寺；太擠就改**走路約 25 分**（見備忘）",
+      "minutes": 20
+     }
+    },
+    {
+     "id": "d4-08",
+     "time": "10:20",
+     "endTime": "11:40",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "pick",
+     "title": "清水寺 → 二年坂、三年坂、八坂塔",
+     "spotId": "kiyomizu",
+     "cost": {
+      "min": 500,
+      "max": 500
+     },
+     "pay": "cash"
+    },
+    {
+     "id": "d4-09",
+     "time": "11:40",
+     "endTime": "12:00",
+     "segment": "noon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "八坂塔 → 知恩院方向",
+     "mapQuery": "祇園 ゆやま",
+     "transit": {
+      "mode": "walk",
+      "detail": "經八坂神社旁往北，約 15 分",
+      "minutes": 15
+     }
+    },
+    {
+     "id": "d4-10",
+     "time": "12:00",
+     "endTime": "13:20",
+     "segment": "noon",
+     "kind": "meal",
+     "status": "pick",
+     "title": "午餐：祇園 ゆやま 懷石【八坂】5 品",
+     "spotId": "yuyama",
+     "cost": {
+      "min": 5500,
+      "max": 5500
+     },
+     "pay": "cash",
+     "phraseScene": "restaurant",
+     "booking": {
+      "required": true,
+      "note": "⚠ 2 月初一休開放後預約 3/4 12:00 1 名，備註甲殼類過敏"
+     },
+     "tips": [
+      "**只收現金**，準備 ¥6,000"
+     ]
+    },
+    {
+     "id": "d4-11",
+     "time": "13:30",
+     "endTime": "14:25",
+     "segment": "noon",
+     "kind": "sight",
+     "status": "normal",
+     "title": "知恩院三門（京の冬の旅）",
+     "spotId": "chionin",
+     "cost": {
+      "min": 800,
+      "max": 800
+     },
+     "pay": "cash",
+     "tips": [
+      "16:00 前入場"
+     ],
+     "transit": {
+      "mode": "walk",
+      "detail": "走 2 分",
+      "minutes": 2
+     }
+    },
+    {
+     "id": "d4-12",
+     "time": "14:30",
+     "endTime": "15:40",
+     "segment": "afternoon",
+     "kind": "sight",
+     "status": "normal",
+     "title": "八坂神社 → 花見小路 → 白川、巽橋",
+     "spotId": "gion",
+     "cost": {
+      "min": 0,
+      "max": 0
+     },
+     "pay": "free"
+    },
+    {
+     "id": "d4-13",
+     "time": "15:45",
+     "endTime": "16:40",
+     "segment": "afternoon",
+     "kind": "shopping",
+     "status": "normal",
+     "title": "錦市場（少吃一點）",
+     "spotId": "nishiki",
+     "cost": {
+      "min": 0,
+      "max": 800
+     },
+     "tips": [
+      "晚餐是燒肉，這裡只吃一兩樣",
+      "🦐 很多攤賣蝦、蟹，先問「エビやカニは入っていますか？」"
+     ],
+     "transit": {
+      "mode": "walk",
+      "detail": "過鴨川走約 15 分",
+      "minutes": 15
+     }
+    },
+    {
+     "id": "d4-14",
+     "time": "16:45",
+     "endTime": "17:00",
+     "segment": "afternoon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "走到 あぶりや 四条河原町駅前店",
+     "mapQuery": "あぶりや 四条河原町駅前店",
+     "transit": {
+      "mode": "walk",
+      "detail": "約 5 分，四條河原町大樓 7F",
+      "minutes": 5
+     }
+    },
+    {
+     "id": "d4-15",
+     "time": "17:00",
+     "endTime": "19:00",
+     "segment": "afternoon",
+     "kind": "meal",
+     "status": "pick",
+     "title": "晚餐：あぶりや 燒肉吃到飽（国産牛コース 120 分）",
+     "spotId": "aburiya",
+     "cost": {
+      "min": 5368,
+      "max": 6578
+     },
+     "pay": "card",
+     "phraseScene": "restaurant",
+     "booking": {
+      "required": false,
+      "note": "網訂只收 2–6 人，一個人**現場候位**，17:00 前到"
+     }
+    },
+    {
+     "id": "d4-16",
+     "time": "19:00",
+     "endTime": "19:30",
+     "segment": "night",
+     "kind": "transit",
+     "status": "normal",
+     "title": "四條河原町 → 京都站，回飯店",
+     "cost": {
+      "min": 230,
+      "max": 400
+     },
+     "pay": "ic",
+     "mapQuery": "京都駅",
+     "transit": {
+      "mode": "bus",
+      "detail": "市巴士 4／17／205 → 京都站前（約 20 分）；不想搭公車就**阪急到烏丸，轉地下鐵烏丸線到京都**（見備忘）",
+      "minutes": 25
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "date": "2027-03-05",
+   "weekday": "五",
+   "kanji": "伍",
+   "title": "嵐山早晨 · 北野梅苑 · 金閣寺 · 東寺",
+   "summary": "一早搭 JR 到嵯峨嵐山，8 點前走竹林小徑，接著天龍寺庭園、渡月橋。搭嵐電到北野天滿宮看梅苑，午餐桜井屋湯豆腐，下午金閣寺，回京都站後去東寺看平常不開放的五重塔初層。晚餐在京都站隨便吃。",
+   "costEstimate": {
+    "min": 9500,
+    "max": 11000
+   },
+   "tipIds": [
+    "tp-bus",
+    "tp-nobus",
+    "tp-fuyunotabi",
+    "tp-randen"
+   ],
+   "items": [
+    {
+     "id": "d5-01",
+     "time": "06:45",
+     "endTime": "07:15",
+     "segment": "morning",
+     "kind": "meal",
+     "status": "normal",
+     "title": "超商早餐",
+     "cost": {
+      "min": 0,
+      "max": 500
+     }
+    },
+    {
+     "id": "d5-02",
+     "time": "07:15",
+     "endTime": "07:35",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "JR 京都 → 嵯峨嵐山",
+     "cost": {
+      "min": 240,
+      "max": 240
+     },
+     "pay": "ic",
+     "mapQuery": "嵯峨嵐山駅",
+     "transit": {
+      "mode": "train",
+      "detail": "JR 嵯峨野線（山陰本線），約 15 分",
+      "minutes": 15
+     }
+    },
+    {
+     "id": "d5-03",
+     "time": "07:40",
+     "endTime": "08:25",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "pick",
+     "title": "竹林小徑",
+     "spotId": "bamboo",
+     "cost": {
+      "min": 0,
+      "max": 0
+     },
+     "pay": "free",
+     "tips": [
+      "**8 點前人最少**，10 點左右就爆滿（Threads，11/29 查）"
+     ],
+     "transit": {
+      "mode": "walk",
+      "detail": "走約 10 分",
+      "minutes": 10
+     }
+    },
+    {
+     "id": "d5-04",
+     "time": "08:30",
+     "endTime": "09:25",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "normal",
+     "title": "天龍寺 曹源池庭園",
+     "spotId": "tenryuji",
+     "cost": {
+      "min": 500,
+      "max": 500
+     },
+     "pay": "cash"
+    },
+    {
+     "id": "d5-05",
+     "time": "09:30",
+     "endTime": "10:10",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "normal",
+     "title": "渡月橋散步",
+     "spotId": "togetsukyo",
+     "cost": {
+      "min": 0,
+      "max": 0
+     },
+     "pay": "free"
+    },
+    {
+     "id": "d5-06",
+     "time": "10:15",
+     "endTime": "10:40",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "嵐電 嵐山 → 北野白梅町",
+     "cost": {
+      "min": 250,
+      "max": 250
+     },
+     "pay": "ic",
+     "mapQuery": "北野白梅町駅",
+     "transit": {
+      "mode": "tram",
+      "detail": "嵐電（京福電鐵），通常在**帷子ノ辻**換北野線，看月台指示（≈）",
+      "minutes": 25
+     }
+    },
+    {
+     "id": "d5-07",
+     "time": "10:45",
+     "endTime": "11:55",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "pick",
+     "title": "北野天滿宮 梅苑＋寶物殿（京の冬の旅）",
+     "spotId": "kitano",
+     "cost": {
+      "min": 1800,
+      "max": 1800
+     },
+     "pay": "cash",
+     "transit": {
+      "mode": "walk",
+      "detail": "走約 5 分",
+      "minutes": 5
+     }
+    },
+    {
+     "id": "d5-08",
+     "time": "12:00",
+     "endTime": "13:10",
+     "segment": "noon",
+     "kind": "meal",
+     "status": "normal",
+     "title": "午餐：桜井屋（湯豆腐、湯葉）",
+     "spotId": "sakuraiya",
+     "cost": {
+      "min": 2500,
+      "max": 3000
+     },
+     "phraseScene": "restaurant",
+     "booking": {
+      "required": false,
+      "note": "可網路預約（HotPepper）"
+     }
+    },
+    {
+     "id": "d5-09",
+     "time": "13:15",
+     "endTime": "13:40",
+     "segment": "noon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "北野天滿宮 → 金閣寺",
+     "cost": {
+      "min": 0,
+      "max": 230
+     },
+     "pay": "ic",
+     "mapQuery": "金閣寺",
+     "transit": {
+      "mode": "bus",
+      "detail": "市巴士 → 金閣寺道；或**走路約 20 分**（平路）",
+      "minutes": 15
+     }
+    },
+    {
+     "id": "d5-10",
+     "time": "13:40",
+     "endTime": "14:40",
+     "segment": "noon",
+     "kind": "sight",
+     "status": "pick",
+     "title": "金閣寺",
+     "spotId": "kinkakuji",
+     "cost": {
+      "min": 500,
+      "max": 500
+     },
+     "pay": "cash"
+    },
+    {
+     "id": "d5-11",
+     "time": "14:45",
+     "endTime": "15:30",
+     "segment": "afternoon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "金閣寺 → 京都站",
+     "cost": {
+      "min": 230,
+      "max": 230
+     },
+     "pay": "ic",
+     "mapQuery": "京都駅",
+     "transit": {
+      "mode": "bus",
+      "detail": "市巴士 205 直達（約 40 分）；塞車或太擠就 204／205 到**北大路**，轉地下鐵烏丸線（見備忘）",
+      "minutes": 40
+     }
+    },
+    {
+     "id": "d5-12",
+     "time": "15:30",
+     "endTime": "15:50",
+     "segment": "afternoon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "京都站 → 東寺",
+     "cost": {
+      "min": 0,
+      "max": 160
+     },
+     "pay": "ic",
+     "mapQuery": "東寺 南大門",
+     "transit": {
+      "mode": "train",
+      "detail": "**近鐵 1 站到東寺站**走 10 分（≈¥160），或從八條口走約 15 分",
+      "minutes": 15
+     }
+    },
+    {
+     "id": "d5-13",
+     "time": "15:50",
+     "endTime": "16:50",
+     "segment": "afternoon",
+     "kind": "sight",
+     "status": "pick",
+     "title": "東寺 五重塔初層＋金堂、講堂（京の冬の旅）",
+     "spotId": "toji",
+     "cost": {
+      "min": 1200,
+      "max": 1200
+     },
+     "pay": "cash",
+     "tips": [
+      "**16:30 停止受理**，晚到就進不去"
+     ]
+    },
+    {
+     "id": "d5-14",
+     "time": "16:50",
+     "endTime": "18:50",
+     "segment": "afternoon",
+     "kind": "hotel",
+     "status": "normal",
+     "title": "走回飯店休息",
+     "mapQuery": "ホテル法華クラブ京都",
+     "transit": {
+      "mode": "walk",
+      "detail": "約 20 分",
+      "minutes": 20
+     }
+    },
+    {
+     "id": "d5-15",
+     "time": "19:00",
+     "endTime": "20:00",
+     "segment": "night",
+     "kind": "meal",
+     "status": "normal",
+     "title": "晚餐：京都站 拉麵小路或伊勢丹 B1 熟食",
+     "spotId": "ramen-koji",
+     "cost": {
+      "min": 1200,
+      "max": 1800
+     }
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "date": "2027-03-06",
+   "weekday": "六",
+   "kanji": "陸",
+   "title": "宇治平等院 · 伴手禮 · 回台",
+   "summary": "退房寄行李，搭 JR 到宇治，8:30 一開門就看平等院鳳凰堂，逛表參道、在中村藤吉吃抹茶甜點。中午回京都站吃飯、買伴手禮，16:22 搭 HARUKA 到關西機場，19:00 起飛。",
+   "costEstimate": {
+    "min": 9500,
+    "max": 11500
+   },
+   "tipIds": [
+    "tp-haruka",
+    "tp-taxfree",
+    "tp-meat",
+    "tp-battery"
+   ],
+   "items": [
+    {
+     "id": "d6-01",
+     "time": "07:15",
+     "endTime": "07:35",
+     "segment": "morning",
+     "kind": "hotel",
+     "status": "normal",
+     "title": "退房，行李寄放飯店櫃台",
+     "spotId": "hotel-hokke",
+     "tips": [
+      "寄放時拿好號碼牌，15:30 回來拿"
+     ]
+    },
+    {
+     "id": "d6-02",
+     "time": "07:40",
+     "endTime": "08:20",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "JR 京都 → 宇治",
+     "cost": {
+      "min": 240,
+      "max": 240
+     },
+     "pay": "ic",
+     "mapQuery": "平等院",
+     "transit": {
+      "mode": "train",
+      "detail": "JR 奈良線（約 25 分），宇治站走 10 分",
+      "minutes": 35
+     }
+    },
+    {
+     "id": "d6-03",
+     "time": "08:30",
+     "endTime": "10:00",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "pick",
+     "title": "平等院（鳳凰堂）",
+     "spotId": "byodoin",
+     "cost": {
+      "min": 700,
+      "max": 1000
+     },
+     "pay": "cash",
+     "tips": [
+      "週六人多，**一進門先買鳳凰堂內部梯次券**"
+     ]
+    },
+    {
+     "id": "d6-04",
+     "time": "10:00",
+     "endTime": "10:15",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "normal",
+     "title": "宇治橋、平等院表參道",
+     "cost": {
+      "min": 0,
+      "max": 0
+     },
+     "pay": "free",
+     "mapQuery": "平等院表参道",
+     "desc": "抹茶老街，可以試喝、看茶臼磨茶。"
+    },
+    {
+     "id": "d6-05",
+     "time": "10:15",
+     "endTime": "11:00",
+     "segment": "morning",
+     "kind": "meal",
+     "status": "normal",
+     "title": "中村藤吉 平等院店（抹茶甜點）",
+     "spotId": "nakamura-tokichi",
+     "cost": {
+      "min": 1200,
+      "max": 1800
+     }
+    },
+    {
+     "id": "d6-06",
+     "time": "11:15",
+     "endTime": "11:45",
+     "segment": "noon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "JR 宇治 → 京都",
+     "cost": {
+      "min": 240,
+      "max": 240
+     },
+     "pay": "ic",
+     "mapQuery": "京都駅",
+     "transit": {
+      "mode": "train",
+      "detail": "JR 奈良線（約 25 分）",
+      "minutes": 25
+     }
+    },
+    {
+     "id": "d6-07",
+     "time": "11:45",
+     "endTime": "12:40",
+     "segment": "noon",
+     "kind": "meal",
+     "status": "normal",
+     "title": "午餐：京都站（Porta 或拉麵小路）",
+     "cost": {
+      "min": 1200,
+      "max": 1800
+     }
+    },
+    {
+     "id": "d6-08",
+     "time": "12:45",
+     "endTime": "15:20",
+     "segment": "noon",
+     "kind": "shopping",
+     "status": "normal",
+     "title": "伴手禮採購（京都站）",
+     "spotId": "kyoto-omiyage",
+     "cost": {
+      "min": 4000,
+      "max": 5000
+     },
+     "tips": [
+      "結帳前說「免税でお願いします」，要帶**護照**"
+     ]
+    },
+    {
+     "id": "d6-09",
+     "time": "15:30",
+     "endTime": "16:10",
+     "segment": "afternoon",
+     "kind": "hotel",
+     "status": "normal",
+     "title": "回飯店拿行李，走到 JR 30 號月台",
+     "spotId": "hotel-hokke",
+     "tips": [
+      "HARUKA 在 **30 號月台**（JR 京都站西側，最邊邊），抓 10 分鐘走過去"
+     ]
+    },
+    {
+     "id": "d6-10",
+     "time": "16:22",
+     "endTime": "17:36",
+     "segment": "afternoon",
+     "kind": "transit",
+     "status": "fixed",
+     "title": "HARUKA 京都 → 關西機場",
+     "cost": {
+      "min": 3590,
+      "max": 3590
+     },
+     "pay": "ticket",
+     "asCard": true,
+     "mapQuery": "関西空港駅",
+     "tips": [
+      "指定席 ¥3,590；用 e5489 網路買比較便宜",
+      "晚一班也來得及（約 30 分一班），但不要晚於 17:00 那班"
+     ],
+     "transit": {
+      "mode": "train",
+      "detail": "JR 特急 HARUKA，約 75 分",
+      "minutes": 74
+     }
+    },
+    {
+     "id": "d6-11",
+     "time": "17:40",
+     "endTime": "18:30",
+     "segment": "night",
+     "kind": "transit",
+     "status": "normal",
+     "title": "報到、退稅檢查、出境",
+     "guideId": "dep-kix",
+     "asCard": true,
+     "mapQuery": "関西国際空港 第1ターミナル 4階 国際線出発",
+     "desc": "關西機場 T1 4 樓國際線出發。",
+     "tips": [
+      "免稅品的單據在出境時交給海關或刷護照"
+     ]
+    },
+    {
+     "id": "d6-12",
+     "time": "19:00",
+     "endTime": "21:00",
+     "segment": "night",
+     "kind": "flight",
+     "status": "fixed",
+     "title": "華航 CI 回程　關西機場 T1 → 桃園 T2",
+     "durationMin": 180,
+     "guideId": "arr-tpe",
+     "asCard": true,
+     "desc": "機票還沒買，訂好後這格會更新班號。到桃園約台灣時間 21:00。",
+     "tips": [
+      "如果最後訂星宇：20:10 起飛"
+     ]
+    }
+   ]
+  }
+ ]
+}
