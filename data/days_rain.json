@@ -1,0 +1,266 @@
+{
+ "_meta": {
+  "version": "1.0",
+  "updated": "2026-12-12",
+  "note": "雨天版行程。只放跟晴天版不一樣的天（D2、D5）；沒列的天兩版共用。{\"ref\":\"<id>\"} 表示沿用晴天版同 id 的項目。"
+ },
+ "days": [
+  {
+   "n": 2,
+   "title": "雨天版 · 天守閣 × 海遊館",
+   "summary": "下雨就把戶外的天王寺動物園換成**大阪城天守閣內部**（室內）。梅林看雨勢縮短或跳過，其他照舊：中午狐狸烏龍麵、下午海遊館、晚上壽司吃到飽。⚠ 旁邊的大阪歷史博物館週二休，不能當備案。",
+   "costEstimate": {
+    "min": 10000,
+    "max": 11800
+   },
+   "tipIds": [
+    "tp-icoca",
+    "tp-allergy",
+    "tp-kaiyukan",
+    "tp-cash"
+   ],
+   "items": [
+    {
+     "ref": "d2-01"
+    },
+    {
+     "ref": "d2-02"
+    },
+    {
+     "id": "d2-r03",
+     "time": "07:15",
+     "endTime": "08:30",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "normal",
+     "title": "大阪城公園梅林（雨小再逛）",
+     "transit": {
+      "mode": "walk",
+      "detail": "谷町四丁目 9 號出口走約 15 分",
+      "minutes": 15
+     },
+     "cost": {
+      "min": 0,
+      "max": 0
+     },
+     "spotId": "osakajo-plum",
+     "pay": "free",
+     "tips": [
+      "雨大就直接找地方躲雨，9:00 天守閣開門"
+     ]
+    },
+    {
+     "id": "d2-r04",
+     "time": "09:00",
+     "endTime": "10:30",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "pick",
+     "title": "大阪城天守閣（室內）",
+     "transit": {
+      "mode": "walk",
+      "detail": "梅林走約 10 分",
+      "minutes": 10
+     },
+     "cost": {
+      "min": 1200,
+      "max": 1200
+     },
+     "spotId": "osakajo-tenshukaku",
+     "pay": "cash"
+    },
+    {
+     "id": "d2-r05",
+     "time": "10:40",
+     "endTime": "11:20",
+     "segment": "noon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "大阪城 → 心齋橋",
+     "transit": {
+      "mode": "subway",
+      "detail": "谷町四丁目 → 中央線一站到「堺筋本町」或「本町」，轉御堂筋線到心齋橋，走 7 分",
+      "minutes": 30
+     },
+     "cost": {
+      "min": 240,
+      "max": 240
+     },
+     "pay": "ic",
+     "mapQuery": "うさみ亭マツバヤ"
+    },
+    {
+     "ref": "d2-07"
+    },
+    {
+     "ref": "d2-08"
+    },
+    {
+     "ref": "d2-09"
+    },
+    {
+     "ref": "d2-10"
+    },
+    {
+     "ref": "d2-11"
+    },
+    {
+     "ref": "d2-12"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "title": "雨天版 · 北野天滿宮 × 京都水族館 × 東寺",
+   "summary": "下雨或腳累的**方案 B**：嵐山整個跳過。上午北野天滿宮梅苑、午餐桜井屋湯豆腐，之後回京都站，下午京都水族館（室內）加東寺五重塔初層。",
+   "costEstimate": {
+    "min": 9500,
+    "max": 11000
+   },
+   "tipIds": [
+    "tp-bus",
+    "tp-nobus",
+    "tp-fuyunotabi"
+   ],
+   "items": [
+    {
+     "id": "d5-r01",
+     "time": "08:00",
+     "endTime": "08:40",
+     "segment": "morning",
+     "kind": "meal",
+     "status": "normal",
+     "title": "超商早餐，晚一點出門",
+     "cost": {
+      "min": 0,
+      "max": 500
+     }
+    },
+    {
+     "id": "d5-r02",
+     "time": "09:20",
+     "endTime": "10:00",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "京都站 → 北野天滿宮",
+     "transit": {
+      "mode": "bus",
+      "detail": "市巴士 **50** 京都站前 → 北野天滿宮前（約 35 分）；不搭公車就 **JR 嵯峨野線到円町**（約 10 分）再走約 20 分",
+      "minutes": 35
+     },
+     "cost": {
+      "min": 230,
+      "max": 230
+     },
+     "pay": "ic",
+     "mapQuery": "北野天満宮"
+    },
+    {
+     "id": "d5-r03",
+     "time": "10:00",
+     "endTime": "11:30",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "pick",
+     "title": "北野天滿宮 梅苑＋寶物殿（京の冬の旅）",
+     "cost": {
+      "min": 1800,
+      "max": 1800
+     },
+     "spotId": "kitano",
+     "pay": "cash"
+    },
+    {
+     "id": "d5-r04",
+     "time": "11:30",
+     "endTime": "12:40",
+     "segment": "noon",
+     "kind": "meal",
+     "status": "normal",
+     "title": "午餐：桜井屋（湯豆腐、湯葉）",
+     "cost": {
+      "min": 2500,
+      "max": 3000
+     },
+     "spotId": "sakuraiya",
+     "phraseScene": "restaurant"
+    },
+    {
+     "id": "d5-r05",
+     "time": "12:45",
+     "endTime": "13:30",
+     "segment": "noon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "北野天滿宮 → 京都水族館",
+     "transit": {
+      "mode": "bus",
+      "detail": "市巴士 50 回京都站（約 35 分），走到梅小路公園約 15 分；或市巴士 **205** 到「七条大宮・京都水族館前」",
+      "minutes": 45
+     },
+     "cost": {
+      "min": 230,
+      "max": 230
+     },
+     "pay": "ic",
+     "mapQuery": "京都水族館"
+    },
+    {
+     "id": "d5-r06",
+     "time": "13:30",
+     "endTime": "15:00",
+     "segment": "afternoon",
+     "kind": "sight",
+     "status": "pick",
+     "title": "京都水族館（室內）",
+     "cost": {
+      "min": 2400,
+      "max": 2400
+     },
+     "spotId": "kyoto-aquarium",
+     "pay": "card"
+    },
+    {
+     "id": "d5-r07",
+     "time": "15:00",
+     "endTime": "15:20",
+     "segment": "afternoon",
+     "kind": "transit",
+     "status": "normal",
+     "title": "京都水族館 → 東寺",
+     "transit": {
+      "mode": "walk",
+      "detail": "梅小路公園往南走約 15 分",
+      "minutes": 15
+     },
+     "mapQuery": "東寺 南大門"
+    },
+    {
+     "id": "d5-r08",
+     "time": "15:20",
+     "endTime": "16:30",
+     "segment": "afternoon",
+     "kind": "sight",
+     "status": "pick",
+     "title": "東寺 五重塔初層＋金堂、講堂（京の冬の旅）",
+     "cost": {
+      "min": 1200,
+      "max": 1200
+     },
+     "spotId": "toji",
+     "pay": "cash",
+     "tips": [
+      "**16:30 停止受理**"
+     ]
+    },
+    {
+     "ref": "d5-14"
+    },
+    {
+     "ref": "d5-15"
+    }
+   ]
+  }
+ ]
+}
