@@ -5,7 +5,7 @@
   "source": "10_詳細行程_v6、08_關西景點素材庫、12_行程優化_1211、16、17、18",
   "note": "景點攻略資料。只收行程排定的項目與雨天備案。≈ 表示估價或未實查，✅ 表示已實查。",
   "mapQuery說明": "導航連結＝ Google Maps transit 導航到 mapQuery。",
-  "photo說明": "照片放 photos/<id>.jpg，沒有就不顯示。"
+  "photo說明": "照片放 photos/<id>.jpg（Wikimedia Commons，900px 寬）；來源在 photos/CREDITS.json，用 tools/apply_credits.py 寫進 photoCredit。"
  },
  "spots": [
   {
@@ -38,6 +38,12 @@
     "name": "東方ホテルなんば元町",
     "address": "大阪市浪速区元町2-5-6",
     "mapQuery": "東方ホテルなんば元町"
+   },
+   "photoCredit": {
+    "artist": "Oilstreet",
+    "license": "CC BY 2.5",
+    "url": "https://commons.wikimedia.org/wiki/File:Nipponbashi_Osaka_Japan02-r.jpg",
+    "sample": true
    }
   },
   {
@@ -63,7 +69,13 @@
     "card",
     "cash"
    ],
-   "photos": []
+   "photos": [],
+   "photoCredit": {
+    "artist": "Zairon",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Kyoto_Kyoto_Tower_1.jpg",
+    "sample": true
+   }
   },
   {
    "id": "namba-yasaka",
@@ -87,7 +99,13 @@
    ],
    "photos": [],
    "hours": "境內自由參拜（社務所約 9:00–17:00）",
-   "fee": "免費"
+   "fee": "免費",
+   "photoCredit": {
+    "artist": "sailko",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Nanba_yasaka_shrine_view_of_demon_mouth_from_outside_complex.jpg",
+    "sample": false
+   }
   },
   {
    "id": "doguyasuji",
@@ -112,7 +130,13 @@
    ],
    "photos": [],
    "hours": "多數店約 10:00–17:30",
-   "closed": "部分店週日休"
+   "closed": "部分店週日休",
+   "photoCredit": {
+    "artist": "Wpcpey",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:%E5%8D%83%E6%97%A5%E5%89%8D_201306.JPG",
+    "sample": false
+   }
   },
   {
    "id": "dotonbori",
@@ -140,7 +164,13 @@
    ],
    "photos": [],
    "hours": "街道 24 小時",
-   "fee": "免費"
+   "fee": "免費",
+   "photoCredit": {
+    "artist": "そらみみ",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Glico_Man_Neon_Sign_and_Ebisubashi_Bridge_at_night.jpg",
+    "sample": false
+   }
   },
   {
    "id": "fukutaro",
@@ -171,6 +201,12 @@
    "booking": {
     "required": false,
     "note": "現場排"
+   },
+   "photoCredit": {
+    "artist": "Lombroso",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Negiyaki_(2013.04.01).jpg",
+    "sample": true
    }
   },
   {
@@ -195,7 +231,13 @@
    ],
    "photos": [],
    "hours": "公園 24 小時、梅林約 8:00 起",
-   "fee": "免費"
+   "fee": "免費",
+   "photoCredit": {
+    "artist": "KENPEI",
+    "license": "CC BY 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Osaka_Castle_Bairin1.jpg",
+    "sample": false
+   }
   },
   {
    "id": "osakajo-tenshukaku",
@@ -220,7 +262,13 @@
    ],
    "photos": [],
    "hours": "9:00–17:00（最後入場 16:30）",
-   "fee": "¥1,200（≈）"
+   "fee": "¥1,200（≈）",
+   "photoCredit": {
+    "artist": "Dick Thomas Johnson",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Osaka_Castle_2022-04-23.jpg",
+    "sample": false
+   }
   },
   {
    "id": "tennoji-zoo",
@@ -246,7 +294,13 @@
    "photos": [],
    "hours": "9:30–17:00（16:00 最後入園）",
    "closed": "週一（遇假日順延）",
-   "fee": "大人 ¥800"
+   "fee": "大人 ¥800",
+   "photoCredit": {
+    "artist": "daisuke1230",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Gate_of_Tennoji_Zoo_-_May_20,_2023.jpg",
+    "sample": false
+   }
   },
   {
    "id": "usamitei",
@@ -276,6 +330,12 @@
    "booking": {
     "required": false,
     "note": "不收訂位"
+   },
+   "photoCredit": {
+    "artist": "ノボホショコロトソ",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Kitsune_udon_at_Tenn%C5%8Dji.jpg",
+    "sample": true
    }
   },
   {
@@ -305,6 +365,12 @@
    "booking": {
     "required": true,
     "note": "官網電子票，指定入場時段"
+   },
+   "photoCredit": {
+    "artist": "Maarten Heerlien from Voorschoten, The Netherlands",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:The_spectacular_Whale_shark_(6453177275).jpg",
+    "sample": false
    }
   },
   {
@@ -328,7 +394,13 @@
    ],
    "photos": [],
    "hours": "24 小時",
-   "fee": "免費"
+   "fee": "免費",
+   "photoCredit": {
+    "artist": "Hyppolyte de Saint-Rambert",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Hozenji_(Osaka_Chuo-ku)_Temple_hdsr_S5_30.jpg",
+    "sample": false
+   }
   },
   {
    "id": "rikusui",
@@ -359,6 +431,12 @@
    "booking": {
     "required": true,
     "note": "⚠ HotPepper 開放 3/2 後網訂 1 名；2 月看有沒有 16:00–17:00 早割（含飲料 ¥4,180）"
+   },
+   "photoCredit": {
+    "artist": "N509FZ",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Shichifuku_Nigiri_Sushi_at_Tsukiji_Tamasushi,_Wing_Takanawa_(20230802203124).jpg",
+    "sample": true
    }
   },
   {
@@ -383,7 +461,13 @@
    ],
    "photos": [],
    "hours": "24 小時",
-   "fee": "鹿仙貝 ¥200"
+   "fee": "鹿仙貝 ¥200",
+   "photoCredit": {
+    "artist": "Marek Ślusarczyk (Tupungato) Photo portfolio",
+    "license": "CC BY 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:003_Nara_deer_in_Japan_-_deer_of_Nara_Park_under_autumn_leaves.jpg",
+    "sample": false
+   }
   },
   {
    "id": "todaiji",
@@ -425,6 +509,12 @@
       "p": "晚上要看的修二會，就是東大寺二月堂的法會，從大佛開眼那年（752 年）開始，一年都沒中斷過。"
      }
     ]
+   },
+   "photoCredit": {
+    "artist": "Ajay Suresh from New York, NY, USA",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Daibutsuden_at_the_Todaiji_Temple_-_Nara_(41441116434).jpg",
+    "sample": false
    }
   },
   {
@@ -456,6 +546,12 @@
    "booking": {
     "required": false,
     "note": "不收訂位，現場排"
+   },
+   "photoCredit": {
+    "artist": "Ocdp",
+    "license": "CC0",
+    "url": "https://commons.wikimedia.org/wiki/File:Kamameshi_001.jpg",
+    "sample": true
    }
   },
   {
@@ -480,7 +576,13 @@
    ],
    "photos": [],
    "hours": "本殿特別參拜 9:00–16:00（≈）",
-   "fee": "參道免費、本殿 ≈¥700"
+   "fee": "參道免費、本殿 ≈¥700",
+   "photoCredit": {
+    "artist": "Gzzz",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Lanterns_Kasuga-taisha_Nara.jpg",
+    "sample": false
+   }
   },
   {
    "id": "narahaku",
@@ -506,7 +608,13 @@
    "photos": [],
    "hours": "9:30–17:00（修二會期間可能延長，≈）",
    "closed": "週一",
-   "fee": "≈¥700–1,000"
+   "fee": "≈¥700–1,000",
+   "photoCredit": {
+    "artist": "663highland",
+    "license": "CC BY 2.5",
+    "url": "https://commons.wikimedia.org/wiki/File:140927_Nara_National_Museum_Nara_Japan01bs5.jpg",
+    "sample": false
+   }
   },
   {
    "id": "nigatsudo",
@@ -529,7 +637,13 @@
    ],
    "photos": [],
    "hours": "二月堂 24 小時；三月堂 8:30–16:00（≈）",
-   "fee": "二月堂免費、三月堂 ≈¥800"
+   "fee": "二月堂免費、三月堂 ≈¥800",
+   "photoCredit": {
+    "artist": "Raita Futo from Tokyo, Japan",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Todai-ji_Nigatsudo_temple_(52541975165).jpg",
+    "sample": false
+   }
   },
   {
    "id": "shunie",
@@ -572,6 +686,12 @@
       "p": "お松明原本只是為了照亮僧侶上堂的路。後來火把越做越大，每支長約 6–8 公尺、重約 40 公斤，變成現在大家來看的重頭戲。關西人說「お水取りが終わると春が来る」，看完松明，春天就來了。"
      }
     ]
+   },
+   "photoCredit": {
+    "artist": "ignis",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Todaiji_Syunie_Nara_JPN_001.JPG",
+    "sample": false
    }
   },
   {
@@ -598,7 +718,13 @@
    ],
    "photos": [],
    "hours": "多數店 ≈9:00–18:00（待查）",
-   "price": "柿葉壽司 ≈¥1,300、艾草麻糬 ≈¥200"
+   "price": "柿葉壽司 ≈¥1,300、艾草麻糬 ≈¥200",
+   "photoCredit": {
+    "artist": "ZhengZhou",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Kakinoha_(persimmon_leaf)_sushi_in_Nara.jpg",
+    "sample": true
+   }
   },
   {
    "id": "fushimi-inari",
@@ -636,6 +762,12 @@
       "p": "朱色在日本代表驅邪、生命力，也和古代的防腐塗料（朱丹）有關。稻荷神社的朱色特別鮮豔，被稱為「稻荷塗」。"
      }
     ]
+   },
+   "photoCredit": {
+    "artist": "Luka Peternel",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Fushimi-Inari-Shrine-Senbon-Torii-2018-Luka-Peternel.jpg",
+    "sample": false
    }
   },
   {
@@ -660,7 +792,13 @@
    ],
    "photos": [],
    "hours": "9:00–17:00（≈，11–3 月 9:00–16:00）",
-   "fee": "≈¥600"
+   "fee": "≈¥600",
+   "photoCredit": {
+    "artist": "Nesnad",
+    "license": "CC BY 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Sanjusangendo-building-dec2013.jpg",
+    "sample": false
+   }
   },
   {
    "id": "kiyomizu",
@@ -685,7 +823,13 @@
    ],
    "photos": [],
    "hours": "6:00–18:00（≈）",
-   "fee": "¥500"
+   "fee": "¥500",
+   "photoCredit": {
+    "artist": "Martin Falbisoner",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Kiyomizu-dera,_Kyoto,_November_2016_-01.jpg",
+    "sample": false
+   }
   },
   {
    "id": "yuyama",
@@ -715,6 +859,12 @@
    "booking": {
     "required": true,
     "note": "一休預約（可一人、有中文介面），2 月初開放 3/4 後訂"
+   },
+   "photoCredit": {
+    "artist": "Donatingpictures",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Kaiseki_-_Kyoto.jpg",
+    "sample": true
    }
   },
   {
@@ -739,7 +889,13 @@
    ],
    "photos": [],
    "hours": "10:00–16:30（受付 16:00 止，≈）",
-   "fee": "¥800"
+   "fee": "¥800",
+   "photoCredit": {
+    "artist": "掬茶",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Sanmon_(Chion-in)_20260922.jpg",
+    "sample": false
+   }
   },
   {
    "id": "gion",
@@ -763,7 +919,13 @@
    ],
    "photos": [],
    "hours": "街道 24 小時",
-   "fee": "免費"
+   "fee": "免費",
+   "photoCredit": {
+    "artist": "MichaelMaggs",
+    "license": "CC BY-SA 2.5",
+    "url": "https://commons.wikimedia.org/wiki/File:Shirakara_Canal,_Gion,_Kyoto.jpg",
+    "sample": false
+   }
   },
   {
    "id": "nishiki",
@@ -789,7 +951,13 @@
    ],
    "photos": [],
    "hours": "約 10:00–17:00（各店不同）",
-   "closed": "部分店週三休"
+   "closed": "部分店週三休",
+   "photoCredit": {
+    "artist": "ignis",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Nishiki_ichiba_Kyoto_JPN.jpg",
+    "sample": false
+   }
   },
   {
    "id": "aburiya",
@@ -819,6 +987,12 @@
    "booking": {
     "required": false,
     "note": "一人只能現場候位"
+   },
+   "photoCredit": {
+    "artist": "Syced",
+    "license": "CC0",
+    "url": "https://commons.wikimedia.org/wiki/File:Ichibo_beef_cut_on_a_yakiniku_grill_in_Shinjuku,_Tokyo.jpg",
+    "sample": true
    }
   },
   {
@@ -843,7 +1017,13 @@
    ],
    "photos": [],
    "hours": "24 小時",
-   "fee": "免費"
+   "fee": "免費",
+   "photoCredit": {
+    "artist": "Basile Morin",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Bamboo_Forest,_Arashiyama,_Kyoto,_Japan.jpg",
+    "sample": false
+   }
   },
   {
    "id": "tenryuji",
@@ -867,7 +1047,13 @@
    ],
    "photos": [],
    "hours": "8:30–17:00（≈）",
-   "fee": "庭園 ≈¥500"
+   "fee": "庭園 ≈¥500",
+   "photoCredit": {
+    "artist": "Don Ramey Logan",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Sogenchi_Garden_Tenryu-ji_temple_Kyoto_Japan_Don_Ramey_Logan.jpg",
+    "sample": false
+   }
   },
   {
    "id": "togetsukyo",
@@ -890,7 +1076,13 @@
    ],
    "photos": [],
    "hours": "24 小時",
-   "fee": "免費"
+   "fee": "免費",
+   "photoCredit": {
+    "artist": "Basile Morin",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Togetsu-ky%C5%8D_bridge_at_golden_hour,_Kyoto,_Japan.jpg",
+    "sample": false
+   }
   },
   {
    "id": "kitano",
@@ -914,7 +1106,13 @@
    ],
    "photos": [],
    "hours": "梅苑 9:00–16:00（≈）",
-   "fee": "梅苑 ≈¥1,000、寶物殿 ¥800"
+   "fee": "梅苑 ≈¥1,000、寶物殿 ¥800",
+   "photoCredit": {
+    "artist": "663highland",
+    "license": "CC BY 2.5",
+    "url": "https://commons.wikimedia.org/wiki/File:Kitano-tenmangu_Kyoto_Japan41s3s4592.jpg",
+    "sample": false
+   }
   },
   {
    "id": "sakuraiya",
@@ -943,6 +1141,12 @@
    "booking": {
     "required": false,
     "note": "HotPepper 可網路預約"
+   },
+   "photoCredit": {
+    "artist": "ZhengZhou",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Yudofu_meal_set_in_Kyoto.jpg",
+    "sample": true
    }
   },
   {
@@ -980,6 +1184,12 @@
       "p": "原本的金閣在 1950 年被一名年輕僧侶縱火燒毀，三島由紀夫的小說《金閣寺》就是以這件事為題材。現在的金閣是 1955 年重建，1987 年重新貼上更厚的金箔。"
      }
     ]
+   },
+   "photoCredit": {
+    "artist": "Basile Morin",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Water_reflection_of_Kinkaku-ji_Temple_with_blue_sky_and_white_clouds,_Kyoto,_Japan.jpg",
+    "sample": false
    }
   },
   {
@@ -1017,6 +1227,12 @@
       "p": "823 年嵯峨天皇把東寺交給空海（弘法大師），成為真言密教的根本道場。講堂裡 21 尊佛像排成的「立體曼荼羅」，就是空海把密教宇宙觀用雕像擺出來給人看。"
      }
     ]
+   },
+   "photoCredit": {
+    "artist": "Nakai_Chan",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Kyoto-Toji_Temple-xl.jpg",
+    "sample": false
    }
   },
   {
@@ -1042,7 +1258,13 @@
    ],
    "photos": [],
    "hours": "11:00–22:00（≈）",
-   "price": "≈¥1,000–1,500"
+   "price": "≈¥1,000–1,500",
+   "photoCredit": {
+    "artist": "Fotointheworld",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:JR_Kyoto_Isetan_Level_10_Kyoto_Ramen_Koji_2025.JPG",
+    "sample": false
+   }
   },
   {
    "id": "kyoto-aquarium",
@@ -1066,7 +1288,13 @@
    ],
    "photos": [],
    "hours": "10:00–18:00（≈）",
-   "fee": "≈¥2,400"
+   "fee": "≈¥2,400",
+   "photoCredit": {
+    "artist": "Kirakirameister",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:KYOTO_AQUARIUM.JPG",
+    "sample": false
+   }
   },
   {
    "id": "byodoin",
@@ -1103,6 +1331,12 @@
       "p": "鳳凰堂在 10 圓硬幣背面，屋頂上的鳳凰則印在 1 萬圓紙鈔（2024 年新版）背面。"
      }
     ]
+   },
+   "photoCredit": {
+    "artist": "663highland",
+    "license": "CC BY 2.5",
+    "url": "https://commons.wikimedia.org/wiki/File:Byodoin_Phoenix_Hall_Uji_2009.jpg",
+    "sample": false
    }
   },
   {
@@ -1128,7 +1362,13 @@
    ],
    "photos": [],
    "hours": "≈10:00–17:00（待查）",
-   "price": "≈¥1,500"
+   "price": "≈¥1,500",
+   "photoCredit": {
+    "artist": "GeoTrinity",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:GT_Greentea-Icecream.jpg",
+    "sample": true
+   }
   },
   {
    "id": "kyoto-omiyage",
@@ -1204,7 +1444,13 @@
      "why": "🦐 有蝦，過敏就跳過",
      "where": "—"
     }
-   ]
+   ],
+   "photoCredit": {
+    "artist": "PekePON",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Yatsuhashi_20160422.JPG",
+    "sample": true
+   }
   }
  ]
 }

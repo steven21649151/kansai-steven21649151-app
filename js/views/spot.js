@@ -120,9 +120,17 @@ function renderIntroSection(cat, intro) {
 
 function renderPhoto(spot) {
   const src = `./photos/${spot.id}.jpg`;
+  const c = spot.photoCredit;
+  // CC BY／BY-SA 要標作者與授權；沒圖時整塊移除
+  const credit = c ? `
+      <figcaption class="photo-credit">
+        ${c.sample ? '示意照 · ' : ''}<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener">${escapeHtml(c.artist)} · ${escapeHtml(c.license)} · Wikimedia Commons</a>
+      </figcaption>` : '';
   return `
-    <img class="spot-photo" src="${src}" alt="" loading="eager" decoding="async"
-      onerror="this.remove()">
+    <figure class="spot-figure">
+      <img class="spot-photo" src="${src}" alt="" loading="eager" decoding="async"
+        onerror="this.closest('figure').remove()">${credit}
+    </figure>
   `;
 }
 
