@@ -29,3 +29,9 @@ https://steven21649151.github.io/kansai-steven21649151-app/
 
 - 標題：Noto Serif TC 子集（`fonts/kansai-serif-*.woff2`，SIL OFL 1.1）
 - 手帳疊字：霞鶩文楷 TC 子集（`fonts/wenkai-tc-*.woff2`，SIL OFL 1.1，見 `fonts/OFL.txt`）
+
+## 照片
+
+`photos/<景點 id>.jpg` 全部來自 Wikimedia Commons（CC BY／CC BY-SA／CC0），來源與授權在 `photos/CREDITS.json`，
+景點頁照片右下角會標作者與授權。換照片後跑 `python tools/apply_credits.py` 更新 `data/spots.json`。
+餐廳、飯店、伴手禮的照片是同類料理或附近街景的示意照，會標「示意照」。

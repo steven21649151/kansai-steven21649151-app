@@ -90,3 +90,17 @@
 /* ---------- 景點頁沒照片時，頂部留一條朱線收邊 ---------- */
 [data-cat] > .wrap:first-child { border-top: 3px solid var(--shu); }
 .mdlink { color: var(--shu); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 景點照片與來源標示 ---------- */
+.spot-figure { margin: 0; position: relative; }
+.spot-figure .photo-credit {
+  position: absolute; right: 0; bottom: 0;
+  max-width: 100%;
+  padding: 3px 8px;
+  font-size: 10px; line-height: 1.4;
+  background: rgba(31,27,22,.62); color: #F4EFE4;
+  border-top-left-radius: 6px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.spot-figure .photo-credit a { color: inherit; }
+[data-cat] > .spot-figure + .wrap { border-top: 3px solid var(--shu); }
