@@ -165,8 +165,8 @@
      "status": "pick",
      "title": "北野天滿宮 梅苑＋寶物殿（京の冬の旅）",
      "cost": {
-      "min": 1800,
-      "max": 1800
+      "min": 2500,
+      "max": 2500
      },
      "spotId": "kitano",
      "pay": "cash"
