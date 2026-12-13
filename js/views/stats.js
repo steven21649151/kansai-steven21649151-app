@@ -41,7 +41,7 @@ export async function render(root, params, ctx, opts = {}) {
       <a class="back" href="#/tools">← 回小工具</a>
       <a class="btn btn-primary stats-add" href="#/tools/ledger">＋ 記一筆</a>
     </div>
-    <h1 style="font-family:var(--dis);font-size:22px;margin:10px 0 6px">帳務分析</h1>`;
+    <h1 class="page-title">帳務分析</h1>`;
   const fail = (msg) => {
     root.innerHTML = `<div class="wrap">${head}<div class="empty">${escapeHtml(msg)}<br><a href="#/tools/ledger">回記帳頁 →</a></div></div>`;
   };
@@ -161,7 +161,7 @@ function renderStats(root, params, ctx, rows, head, opts = {}) {
           </tr>
         </tbody>
       </table>
-      <div class="small faint ldg-chart-hint">點一列，下面的明細只看這個分類（再點一次取消）</div>` : `<div class="empty" style="margin-top:10px">${isAll ? '還沒有任何記帳。' : '這一天還沒記帳。'}</div>`}
+      <div class="small faint ldg-chart-hint">點一列，下面的明細只看這個分類（再點一次取消）</div>` : `<div class="empty" style="margin-top:12px">${isAll ? '還沒有任何記帳。' : '這一天還沒記帳。'}</div>`}
       ${selRows.length ? payBlockHtml(selRows) : ''}
     `;
     mainEl.querySelectorAll('tr[data-cat]').forEach(tr => {

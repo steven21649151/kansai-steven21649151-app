@@ -15,11 +15,11 @@ export const CAT_EMOJI = {
 
 // 付款方式：新存的記錄才有 pay 欄位；舊記錄沒有 → 一律當「未標記」
 export const PAY_LIST = [
-  { key: 'visa',  emoji: '💳', label: 'Visa',  color: '#3B6FB6' },
-  { key: 'cash',  emoji: '💴', label: '現金',  color: '#4F7A4A' },
-  { key: 'pxpay', emoji: '📱', label: '全支付', color: '#D9731F' },
+  { key: 'visa',  emoji: '💳', label: 'Visa',  color: '#264348' },
+  { key: 'cash',  emoji: '💴', label: '現金',  color: '#6B9362' },
+  { key: 'pxpay', emoji: '📱', label: '全支付', color: '#C66B27' },
 ];
-export const PAY_NONE = { key: 'none', emoji: '', label: '未標記', color: '#8A8580' };
+export const PAY_NONE = { key: 'none', emoji: '', label: '未標記', color: '#B7A9A5' };
 export const payKey = (r) => (PAY_LIST.some(p => p.key === r?.pay) ? r.pay : 'none');
 export const payLabel = (r) => (PAY_LIST.find(p => p.key === r?.pay) || PAY_NONE).label;
 

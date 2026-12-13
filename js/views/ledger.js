@@ -55,7 +55,7 @@ export async function render(root, params, ctx) {
     root.innerHTML = `
       <div class="wrap">
         <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
-        <h1 style="font-family:var(--dis);font-size:22px;margin:14px 0 6px">記帳</h1>
+        <h1 class="page-title">記帳</h1>
         <div class="empty">這個瀏覽器不允許儲存（可能是隱私模式）。記帳暫時不能用，請改用一般模式或別台裝置。</div>
       </div>`;
     return;
@@ -76,7 +76,7 @@ export async function render(root, params, ctx) {
   root.innerHTML = `
     <div class="wrap">
       <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
-      <h1 style="font-family:var(--dis);font-size:22px;margin:14px 0 6px">記帳</h1>
+      <h1 class="page-title">記帳</h1>
 
       <button type="button" class="ldg-wallet" id="ldgWallet"></button>
 

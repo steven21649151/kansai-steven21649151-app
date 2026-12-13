@@ -113,7 +113,7 @@ function renderIntroSection(cat, intro) {
   if (!intro) return '';
   if (cat === 'hotel') {
     // 沒標題，intro 直接當開場一段
-    return `<div class="section" style="margin-top:14px"><div class="body">${mdInline(intro)}</div></div>`;
+    return `<div class="section" style="margin-top:12px"><div class="body">${mdInline(intro)}</div></div>`;
   }
   return section(INTRO_TITLE[cat] || '簡介', `<div class="body">${mdInline(intro)}</div>`);
 }

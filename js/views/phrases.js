@@ -39,11 +39,11 @@ export async function render(root, params, ctx) {
   root.innerHTML = `
     <div class="wrap">
       <div class="topnav"><a class="back" href="${escapeHtml(back.href)}">${back.label}</a></div>
-      <h1 style="font-family:var(--dis);font-size:22px;margin:14px 0 6px">日英字卡</h1>
-      <p class="small faint" style="margin-bottom:10px">
+      <h1 class="page-title">日英字卡</h1>
+      <p class="small faint" style="margin-bottom:8px">
         點 🔊 朗讀；點 <b>大字卡</b> 進黑底白字模式，把手機轉過去給對方看。
       </p>
-      <div class="ext-row" style="margin-bottom:10px">
+      <div class="ext-row" style="margin-bottom:8px">
         <a class="ext-btn" href="https://translate.google.com/?sl=ja&tl=zh-TW&op=translate" target="_blank" rel="noopener">
           <span class="ico">🌐</span>
           <span class="lbl">Google 翻譯</span>

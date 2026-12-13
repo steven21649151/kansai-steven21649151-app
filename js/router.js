@@ -142,20 +142,33 @@ export function initRouter(ctx) {
 }
 
 function updateTabbar(route) {
-  const tabs = document.querySelectorAll('#tabbar a');
   const activeDay =
     route.view === 'day' ? route.params.n :
     route.view === 'home' ? (window.__currentDay || 1) :
     null;
-  const isTools = route.view === 'tools' || route.view === 'toolsub'
-    || route.view === 'rate' || route.view === 'phrases' || route.view === 'tips'
-    || route.view === 'packing' || route.view === 'flight' || route.view === 'ledger' || route.view === 'stats'
-    || route.view === 'journal' || route.view === 'settings'
-    || route.view === 'sos' || route.view === 'tickets';
+  // 膠囊分頁：行程＝每日頁；航班、記帳直接開原本的頁；其他小工具內頁算「小工具」
+  const role =
+    activeDay != null ? 'plan' :
+    route.view === 'flight' ? 'flight' :
+    route.view === 'ledger' ? 'ledger' :
+    (route.view === 'tools' || route.view === 'toolsub'
+      || route.view === 'rate' || route.view === 'phrases' || route.view === 'tips'
+      || route.view === 'packing' || route.view === 'stats'
+      || route.view === 'journal' || route.view === 'settings'
+      || route.view === 'sos' || route.view === 'tickets') ? 'tools' : null;
 
-  tabs.forEach((a) => {
+  document.querySelectorAll('#tabbar a').forEach((a) => {
     a.removeAttribute('aria-current');
-    if (isTools && a.dataset.role === 'tools') a.setAttribute('aria-current', 'page');
+    if (a.dataset.role === role) a.setAttribute('aria-current', 'page');
+    // 「行程」回到上次看的那一天（沒看過就交給首頁挑今天）
+    if (a.dataset.role === 'plan') a.setAttribute('href', window.__currentDay ? `#/day/${window.__currentDay}` : '#/');
+  });
+
+  // 路線點只在行程頁出現
+  const line = document.getElementById('routeline');
+  if (line) line.hidden = activeDay == null;
+  document.querySelectorAll('#routeline a').forEach((a) => {
+    a.removeAttribute('aria-current');
     if (activeDay != null && Number(a.dataset.day) === activeDay) a.setAttribute('aria-current', 'page');
   });
 }

@@ -10,6 +10,7 @@ import { openRateOverlay } from './lib/rate_overlay.js';
 import { initTheme } from './lib/theme.js';
 import { migrateOnce } from './lib/migrate.js';
 import { renderHeroTotal } from './lib/budget.js';
+import { ic, watchIconize } from './lib/icons.js';
 
 const DATA_FILES = ['spots', 'days', 'days_rain', 'tips', 'phrases', 'packing', 'guides', 'rates'];
 const FALLBACK_RATE = { jpyToTwd: 0.2035, asOf: null, source: null };
@@ -48,6 +49,7 @@ async function boot() {
   wireGlobalTipLinks(ctx);
   wireGlobalJournalButtons(ctx);
   initRouter(ctx);
+  watchIconize(document.body);   // 舊頁面和資料裡殘留的 emoji 換成同一套 SVG 圖示
   warmUpJaVoice();
   registerSW();
 }
@@ -143,17 +145,21 @@ async function loadAllData() {
   };
 }
 
+// 膠囊分頁（行程／航班／記帳／小工具）＋路線點選天（#/day/N，跟原本的日期分頁同一條路由）
 function buildTabbar(days) {
   const bar = document.getElementById('tabbar');
-  const html = days.map(d => `<a href="#/day/${d.n}" data-day="${d.n}">
+  bar.innerHTML = `
+    <a href="#/" data-role="plan">行程</a>
+    <a href="#/tools/flight" data-role="flight">航班</a>
+    <a href="#/tools/ledger" data-role="ledger">記帳</a>
+    <a href="#/tools" data-role="tools">小工具</a>`;
+  const line = document.getElementById('routeline');
+  line.style.setProperty('--n', days.length);
+  line.innerHTML = days.map(d => `<a href="#/day/${d.n}" data-day="${d.n}" aria-label="第 ${d.n} 天 ${md(d.date)}">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="date">${String(d.date).slice(5).replace('-', '/')}</span>
       <span class="kanji">${d.kanji}</span>
-      <span class="date">${md(d.date)}</span>
-    </a>`).join('') + `
-    <a href="#/tools" data-role="tools" class="tools">
-      <span class="toolicon">⚙︎</span>
-      <span class="toollabel">小工具</span>
-    </a>`;
-  bar.innerHTML = html;
+    </a>`).join('');
 }
 
 function startNowClock(days) {
@@ -254,7 +260,7 @@ function showUpdateBar(reg) {
   bar.id = 'updatebar';
   bar.className = 'updatebar';
   bar.type = 'button';
-  bar.innerHTML = '<span>行程有更新</span><span class="cta">點一下重新整理</span>';
+  bar.innerHTML = `<span>行程有更新</span><span class="cta">點一下重新整理${ic('right', 'sm')}</span>`;
   bar.addEventListener('click', () => {
     bar.disabled = true;
     reg.waiting?.postMessage({ type: 'SKIP_WAITING' });

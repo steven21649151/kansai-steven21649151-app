@@ -12,7 +12,7 @@ export async function render(root, params, ctx) {
   root.innerHTML = `
     <div class="wrap">
       <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
-      <h1 style="font-family:var(--dis);font-size:22px;margin:14px 0 6px">設定</h1>
+      <h1 class="page-title">設定</h1>
 
       <section class="set-block">
         <div class="set-h">行程版本</div>

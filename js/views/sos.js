@@ -8,7 +8,7 @@ export async function render(root, params, ctx) {
   root.innerHTML = `
     <div class="wrap">
       <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
-      <h1 style="font-family:var(--dis);font-size:22px;margin:14px 0 6px">🚨 出事了</h1>
+      <h1 class="page-title">🚨 出事了</h1>
       <p class="small faint" style="margin-bottom:12px">
         照著上面往下做。<b>電話點下去會直接撥。</b>
       </p>

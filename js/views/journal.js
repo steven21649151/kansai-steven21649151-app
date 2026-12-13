@@ -26,7 +26,7 @@ export async function render(root, params, ctx) {
     root.innerHTML = `
       <div class="wrap">
         <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
-        <h1 style="font-family:var(--dis);font-size:22px;margin:14px 0 6px">手帳</h1>
+        <h1 class="page-title">手帳</h1>
         <div class="empty">這個瀏覽器不允許儲存（可能是隱私模式）。手帳暫時不能用。</div>
       </div>`;
     return;
@@ -37,12 +37,12 @@ export async function render(root, params, ctx) {
     <div class="wrap">
       <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
       <div class="jrn-topline">
-        <h1 style="font-family:var(--dis);font-size:22px">手帳</h1>
+        <h1 class="page-title">手帳</h1>
         <div class="spacer"></div>
         <button type="button" class="btn btn-primary" id="jrnShoot">📷 拍照</button>
         <button type="button" class="btn" id="jrnAlbum">🖼 從相簿加入</button>
       </div>
-      <p class="small faint" style="margin-bottom:10px">
+      <p class="small faint" style="margin-bottom:8px">
         照片是原檔、只存在這支手機裡。想備份就到下面「匯出」，或到 <a href="#/tools/settings">設定</a>。
       </p>
       <div id="jrnList" class="jrn-list"></div>
