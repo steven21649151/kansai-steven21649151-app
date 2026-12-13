@@ -18,8 +18,6 @@ export const visitJapanWebUrl  = 'https://services.digital.go.jp/visit-japan-web
 // Jorudan 轉乘（網頁版）
 export const jorudanUrl        = 'https://world.jorudan.co.jp/mln/zh-TW/';
 
-// LINE 福岡屋台官方帳號（LINE 有 web 版）
-export const lineFukuokaYatai  = 'https://line.me/R/ti/p/@yatai_fukuoka';
 
 // 通用文案：按鈕旁的小字提醒
 export const APP_OR_WEB_HINT   = '會開 App 或網頁版';

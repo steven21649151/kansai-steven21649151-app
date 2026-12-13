@@ -1,8 +1,8 @@
-/* 京都和風：在福岡版元件之上的風格覆寫（頁首、日期章、分頁、卡片、時段線） */
+/* 京都和風：在沿用的元件之上的風格覆寫（頁首、日期章、分頁、卡片、時段線） */
 
 /* ---------- 頁首：墨底、五重塔剪影、朱色太陽 ---------- */
 .hero {
-  height: 176px;
+  height: 212px;
   background: var(--hero-bg);
   color: var(--hero-ink);
 }
@@ -104,3 +104,57 @@
 }
 .spot-figure .photo-credit a { color: inherit; }
 [data-cat] > .spot-figure + .wrap { border-top: 3px solid var(--shu); }
+
+/* ---------- 每日頁首右上：🎯 預算／👛 實花＋圓環 ---------- */
+.day-topline { row-gap: 10px; }
+.day-topline h1 { flex-basis: 100%; }
+.day-money {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink2);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.day-money:active { transform: translateY(1px); }
+.day-money .dm-lines { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.day-money .dm-row { display: inline-flex; align-items: center; gap: 5px; line-height: 1.25; }
+.day-money .dm-ic { font-size: 13px; }
+.day-money .dm-v { font-family: var(--mono); font-size: 13px; color: var(--ink); font-weight: 600; }
+.day-money .spent .dm-v { color: var(--faint); font-weight: 400; }
+.day-money.has .spent .dm-v { color: var(--matcha); font-weight: 600; }
+.day-money.over .spent .dm-v { color: var(--shu); }
+.day-money .dm-twd { font-size: 10px; color: var(--faint); font-family: var(--mono); letter-spacing: 0; }
+.day-money .dm-ring { width: 40px; height: 40px; flex-shrink: 0; }
+.day-money .dm-ring circle { fill: none; stroke-width: 5; }
+.day-money .dm-ring .bg { stroke: var(--line); }
+.day-money .dm-ring .fg { stroke: var(--matcha); stroke-linecap: round; }
+.day-money.over .dm-ring .fg { stroke: var(--shu); }
+.day-money .dm-ring text { font-family: var(--mono); font-size: 10px; fill: var(--ink2); }
+
+/* ---------- 首頁 hero：預計總花費 ---------- */
+.hero .hero-text { z-index: 1; }
+.hero .hero-total { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 4px; }
+.hero .hero-total[hidden] { display: none; }
+.hero .ht-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid rgba(244, 239, 228, .28);
+  border-radius: 4px;
+  background: rgba(14, 12, 9, .55);
+  color: var(--hero-ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.hero .ht-ic { font-size: 13px; align-self: center; }
+.hero .ht-k { font-size: 12px; color: var(--hero-sub); letter-spacing: .08em; }
+.hero .ht-v { font-family: var(--dis); font-size: 18px; font-weight: 700; letter-spacing: .02em; color: #F6D9A8; }
+.hero .ht-sub { font-size: 10.5px; color: var(--hero-sub); font-family: var(--mono); letter-spacing: 0; text-shadow: 0 0 6px var(--hero-bg); }
+.day-money .dm-k { font-size: 10.5px; color: var(--faint); letter-spacing: .04em; }

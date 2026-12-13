@@ -1,4 +1,5 @@
 // 小工具選單
+import { store } from '../lib/store.js';
 import { escapeHtml } from '../lib/md.js';
 import { pendingBeforeStats } from './packing.js';
 import { todayLedgerYen } from './ledger.js';
@@ -119,7 +120,7 @@ function countPackingDone(groups) {
   let n = 0;
   for (const g of groups) {
     for (const it of (g.items || [])) {
-      try { if (localStorage.getItem('packing.' + it.id) === '1') n++; } catch {}
+      try { if (store.getItem('packing.' + it.id) === '1') n++; } catch {}
     }
   }
   return n;

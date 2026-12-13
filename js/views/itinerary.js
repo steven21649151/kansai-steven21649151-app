@@ -6,6 +6,7 @@ import { computeNowInDay, todayISO } from '../lib/nowitem.js';
 import { ticketedItemIds, isAvailable as dbAvailable, getAllLedger } from '../lib/db.js';
 import { openLedgerSheet } from '../lib/ledger_sheet.js';
 import { canLinkCard } from '../lib/plan.js';
+import { renderDayMoney, renderHeroTotal } from '../lib/budget.js';
 
 const KIND_CAT = {
   flight: 'transit', transit: 'transit', meal: 'food', sight: 'sight',
@@ -63,14 +64,18 @@ export async function render(root, params, ctx, opts = {}) {
 
   // 每個行程項目已經記了多少錢（只讀；失敗就當作空的，行程頁照常顯示）
   const ledgerByItem = new Map();
+  let ledgerRows = [];
   try {
     if (await dbAvailable()) {
-      for (const r of await getAllLedger()) {
+      ledgerRows = await getAllLedger();
+      for (const r of ledgerRows) {
         if (r && r.itemId) ledgerByItem.set(r.itemId, (ledgerByItem.get(r.itemId) || 0) + (Number(r.jpy) || 0));
       }
     }
-  } catch { ledgerByItem.clear(); }
+  } catch { ledgerByItem.clear(); ledgerRows = []; }
   ctx.__ledgerByItem = ledgerByItem;
+  ctx.__ledgerRows = ledgerRows;
+  renderHeroTotal(ctx, ledgerRows);
 
   root.innerHTML = `
     <div class="wrap">
@@ -104,19 +109,18 @@ export async function render(root, params, ctx, opts = {}) {
 }
 
 function renderDayHeader(day, ctx) {
-  const est = day.costEstimate
-    ? renderEstimate(day.costEstimate, ctx.data.rate)
-    : '';
+  // 右上角：🎯 預算 ／ 👛 實花 ＋ 圓環（點了到帳務分析）
+  const money = renderDayMoney(day, ctx.__ledgerRows, ctx.data.rate?.jpyToTwd);
   return `
     <header class="day-header">
       <div class="day-topline">
         <div class="k">${escapeHtml(day.kanji)}</div>
+        ${money}
         <h1>${phraseWrap(day.title || '')}</h1>
         ${renderPlanTag(day, ctx)}
       </div>
       <div class="date">${escapeHtml(md(day.date))}（${escapeHtml(day.weekday || '')}）</div>
       ${day.summary ? `<p class="summary">${mdInline(day.summary)}</p>` : ''}
-      ${est}
     </header>
   `;
 }
@@ -126,13 +130,6 @@ function renderPlanTag(day, ctx) {
   if (!(ctx.data.rainDayNums || []).includes(day.n)) return '';
   const rain = ctx.data.plan !== 'sunny';
   return `<a class="plan-tag${rain ? ' rain' : ' sunny'}" href="#/tools/settings" aria-label="切換行程版本">${rain ? '🌧 雨天版' : '☀️ 一般版 · 下雨點這裡'}</a>`;
-}
-
-function renderEstimate(cost, rate) {
-  const yenText = `${yen(cost.min)}–${yen(cost.max).replace('¥', '')}`;
-  const twdText = twdIfBig(cost, rate?.jpyToTwd, 500);
-  const twdSpan = twdText ? ` <span class="approx">≈ ${twdText}</span>` : '';
-  return `<div class="cost">預估 <span class="amt nw">${yenText}</span>${twdSpan}</div>`;
 }
 
 function renderItems(day, nowInfo, ctx) {

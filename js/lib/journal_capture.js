@@ -1,5 +1,6 @@
 // 手帳加入照片：📷 拍照／🖼 從相簿加入 → 讀拍攝時間、自動對到第幾天與景點 → 命名表單 → 存 IDB
 // 照片不壓縮：存進 IDB 的 blob 就是使用者選的原始 File；另外產生長邊 480 的縮圖只給清單用。
+import { store } from './store.js';
 import { escapeHtml } from './md.js';
 import { putJournal, getAllJournal, isAvailable } from './db.js';
 import { getTakenAt, matchItinerary, jstParts } from './exif.js';
@@ -12,7 +13,7 @@ const THUMB_Q = 0.8;
 export const AUTOSAVE_KEY = 'jrn.autoSave';
 
 export function autoSaveEnabled() {
-  try { return localStorage.getItem(AUTOSAVE_KEY) !== '0'; } catch { return true; }
+  try { return store.getItem(AUTOSAVE_KEY) !== '0'; } catch { return true; }
 }
 
 // ---------------------------------------------------------------

@@ -1,5 +1,6 @@
 // 進入點：載五份資料 → 建 tabbar → 初始化 router → 依環境註冊 SW → 掛時間條
 
+import { store } from './lib/store.js';
 import { initRouter } from './router.js';
 import { getPlan, applyPlan } from './lib/plan.js';
 import { md } from './lib/fmt.js';
@@ -7,6 +8,8 @@ import { warmUpJaVoice } from './lib/tts.js';
 import { initRate, getRate, onChange as onRateChange } from './lib/rate.js';
 import { openRateOverlay } from './lib/rate_overlay.js';
 import { initTheme } from './lib/theme.js';
+import { migrateOnce } from './lib/migrate.js';
+import { renderHeroTotal } from './lib/budget.js';
 
 const DATA_FILES = ['spots', 'days', 'days_rain', 'tips', 'phrases', 'packing', 'guides', 'rates'];
 const FALLBACK_RATE = { jpyToTwd: 0.2035, asOf: null, source: null };
@@ -15,12 +18,14 @@ const WEEKDAY_ZH = ['日', '一', '二', '三', '四', '五', '六'];
 boot();
 
 async function boot() {
+  // 先搬舊資料（localStorage 部分是同步的，所以主題偏好在 initTheme 前就到位）
+  const migrated = migrateOnce();
   initTheme(); // 越早越好，避免亮到深色的閃爍
   requestPersist();
   const outlet = document.getElementById('outlet');
   let data;
   try {
-    data = await loadAllData();
+    [data] = await Promise.all([loadAllData(), migrated]);
   } catch (e) {
     outlet.innerHTML = `<div class="empty">資料載入失敗：${e.message}<br><br>本機開啟時請用 <code>python -m http.server</code> 或 <code>serve.ps1</code>，別直接 file:// 開。</div>`;
     return;
@@ -36,6 +41,7 @@ async function boot() {
   Object.assign(data.rate, first);
   onRateChange((r) => Object.assign(data.rate, r));
 
+  renderHeroTotal(ctx);
   buildTabbar(data.days);
   startNowClock(data.days);
   wireRateButton(ctx);
@@ -132,6 +138,7 @@ async function loadAllData() {
     emergencyInfo: raw.phrases.emergencyInfo || null,
     packingGroups,
     guides: raw.guides.guides || [],
+    budget: raw.days.budget || null,
     rate,
   };
 }
@@ -185,7 +192,7 @@ function daysBetween(aISO, bISO) {
 }
 
 // 開發期預設不註冊 SW，避免舊 SW / 舊 cache 卡住開發迭代。
-// localhost 上加 ?sw=1 或 localStorage.devSW='1' 才註冊，用來測離線。
+// localhost 上加 ?sw=1 或 localStorage['kansai.devSW']='1' 才註冊，用來測離線。
 // 正式站（GitHub Pages）永遠註冊，並掛上「有新版」提示。
 async function registerSW() {
   if (!('serviceWorker' in navigator)) return;
@@ -193,7 +200,7 @@ async function registerSW() {
 
   const isDev = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const forceSW = new URLSearchParams(location.search).has('sw')
-    || localStorage.getItem('devSW') === '1';
+    || store.getItem('devSW') === '1';
 
   if (isDev && !forceSW) {
     navigator.serviceWorker.getRegistrations()

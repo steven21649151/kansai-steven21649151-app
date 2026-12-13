@@ -1,4 +1,5 @@
 // 打包清單：分組摺疊、checkbox → localStorage(packing.<id>)、進度、逾期標色、複製成文字
+import { store } from '../lib/store.js';
 import { escapeHtml, mdInline } from '../lib/md.js';
 
 const LS_PREFIX = 'packing.';
@@ -11,12 +12,12 @@ const TODAY = () => {
 };
 
 export function isChecked(id) {
-  try { return localStorage.getItem(LS_PREFIX + id) === '1'; } catch { return false; }
+  try { return store.getItem(LS_PREFIX + id) === '1'; } catch { return false; }
 }
 function setChecked(id, v) {
   try {
-    if (v) localStorage.setItem(LS_PREFIX + id, '1');
-    else localStorage.removeItem(LS_PREFIX + id);
+    if (v) store.setItem(LS_PREFIX + id, '1');
+    else store.removeItem(LS_PREFIX + id);
   } catch {}
 }
 

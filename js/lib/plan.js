@@ -1,14 +1,15 @@
 // 行程版本：☀️ 一般版（預設）／🌧 雨天版
 // data/days.json ＝ 一般版（完整六天）；data/days_rain.json ＝ 雨天版，只放不一樣的天（D2、D5），
 // 其他天兩版共用。雨天版 items 裡的 { "ref": "<id>" } ＝ 直接沿用晴天版同 id 的項目。
+import { store } from './store.js';
 export const PLAN_KEY = 'plan';
 
 export function getPlan() {
-  try { return localStorage.getItem(PLAN_KEY) === 'rain' ? 'rain' : 'sunny'; }
+  try { return store.getItem(PLAN_KEY) === 'rain' ? 'rain' : 'sunny'; }
   catch { return 'sunny'; }
 }
 export function setPlan(plan) {
-  try { localStorage.setItem(PLAN_KEY, plan === 'sunny' ? 'sunny' : 'rain'); } catch { /* 無痕模式等 */ }
+  try { store.setItem(PLAN_KEY, plan === 'sunny' ? 'sunny' : 'rain'); } catch { /* 無痕模式等 */ }
 }
 
 const clone = (x) => JSON.parse(JSON.stringify(x));

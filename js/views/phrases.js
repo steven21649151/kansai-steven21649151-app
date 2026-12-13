@@ -1,5 +1,6 @@
 // 日英字卡：上方切 🇯🇵 日文／🇬🇧 English，橫向 chip 切場景；
 // 日文卡＝中文＋日文＋羅馬拼音，英文卡＝英文大字＋中文；都有 🔊 朗讀與大字卡
+import { store } from '../lib/store.js';
 import { escapeHtml } from '../lib/md.js';
 import { mdInline } from '../lib/md.js';
 import { openBigCard } from '../lib/bigcard.js';
@@ -26,7 +27,7 @@ export async function render(root, params, ctx) {
   const qScene = params?.query?.scene || null;
   const qSceneObj = qScene ? orderedScenes.find(s => s.key === qScene) : null;
   let lang = qSceneObj ? sceneLang(qSceneObj) : null;
-  if (!lang) { try { lang = localStorage.getItem(LS_LANG); } catch { /* ignore */ } }
+  if (!lang) { try { lang = store.getItem(LS_LANG); } catch { /* ignore */ } }
   if (lang !== 'en') lang = 'ja';
   let sceneKey = qSceneObj ? qSceneObj.key : (scenesOf(lang)[0]?.key || 'restaurant');
 
@@ -81,7 +82,7 @@ export async function render(root, params, ctx) {
     const b = e.target.closest('button[data-lang]');
     if (!b || b.dataset.lang === lang) return;
     lang = b.dataset.lang;
-    try { localStorage.setItem(LS_LANG, lang); } catch { /* ignore */ }
+    try { store.setItem(LS_LANG, lang); } catch { /* ignore */ }
     langSeg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     sceneKey = scenesOf(lang)[0]?.key || sceneKey;     // 切換語言時預設選該語言的第一個場景
     paintChips();

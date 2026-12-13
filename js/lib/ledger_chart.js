@@ -1,10 +1,19 @@
 // 記帳頁「預算 vs 實際」分類圓餅圖的計算與繪製（純函式＋inline SVG，不碰 IndexedDB）
 // 預算不需要新資料：從目前版本（雨天／晴天）的行程算。
 //   每個 item：cost 取 (min+max)/2；transit.cost 也加進「交通」；kind 對到分類；pay === 'paid'（已付）的不算
-//   購物 ＝ 日預算剩下的：max(0, 日預算換成日圓 − 其他分類加總)
+//   購物 ＝ 日預算剩下的：max(0, 當天 costEstimate.max − 其他分類加總)
 
-// 日預算（NT$）：記帳頁的日預算進度條、帳務分析頁、圓餅圖預算的「購物＝剩下的」都用這個
-export const DAILY_BUDGET_TWD = 8000;
+// 日預算：優先用行程每天的 costEstimate.max（日圓，跟每日頁首右上的 🎯 一致）。
+// 行程沒寫預估、或日期不在行程內，才退回這個固定值（NT$）。
+// （福岡版是 8000，那是含會議與飯店的出差預算；關西當地花費約 NT$2,000–3,300／天）
+export const DAILY_BUDGET_TWD = 3000;
+
+// 某一天的日預算（日圓）
+export function dayBudgetJpy(day, dailyBudgetTwd = DAILY_BUDGET_TWD, jpyToTwd = 0.21) {
+  const cap = Number(day?.costEstimate?.max) || 0;
+  if (cap > 0) return cap;
+  return jpyToTwd > 0 ? Math.round(dailyBudgetTwd / jpyToTwd) : 0;
+}
 
 export const CHART_CATS = [
   { key: 'food',    label: '餐飲', emoji: '🍽', color: '#C4452F' },
@@ -34,7 +43,7 @@ export function budgetForDay(day, dailyBudgetTwd, jpyToTwd) {
     if (it.transit && it.transit.pay !== 'paid') t.transit += mid(it.transit.cost);
   }
   const others = t.food + t.transit + t.ticket + t.hotel + t.other;
-  const budgetJpy = jpyToTwd > 0 ? dailyBudgetTwd / jpyToTwd : 0;
+  const budgetJpy = dayBudgetJpy(day, dailyBudgetTwd, jpyToTwd);
   t.shop = Math.max(0, Math.round(budgetJpy - others));     // 購物 ＝ 日預算剩下的（行程裡購物自己的 cost 不另外算）
   for (const k of Object.keys(t)) t[k] = Math.round(t[k]);
   return t;

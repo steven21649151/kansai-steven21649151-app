@@ -222,7 +222,7 @@ function openExportSheet(rows, data) {
           const [iso, list] = targets[i];
           prog.update(`打包中 ${i + 1}/${targets.length}（${list.length} 張）`);
           const blob = await buildDayZip(iso, list, data, (n) => prog.update(`打包中 ${i + 1}/${targets.length} · 加字版 ${n}/${list.length}`));
-          downloadBlob(blob, `fukuoka-手帳-${iso}.zip`);
+          downloadBlob(blob, `kansai-手帳-${iso}.zip`);
           if (i < targets.length - 1) await new Promise(r => setTimeout(r, 800));
         }
         toast('已下載到手機');

@@ -271,7 +271,7 @@ function renderStats(root, params, ctx, rows, head, opts = {}) {
       <div class="ldg-list">${body}</div>
       <div class="ldg-exports">
         <button type="button" class="btn" id="expAll">📤 匯出全部</button>
-        <button type="button" class="btn" id="expReimb">📤 只匯出可報帳</button>
+        ${rows.some(r => r.reimbursable) ? '<button type="button" class="btn" id="expReimb">📤 只匯出可報帳</button>' : ''}
         <button type="button" class="btn" id="expCopy">📋 複製成文字</button>
       </div>`;
   }
@@ -286,8 +286,8 @@ function renderStats(root, params, ctx, rows, head, opts = {}) {
     if (!btn) return;
     const stamp = todayISO().replace(/-/g, '');
     try {
-      if (btn.id === 'expAll') await onExport(rows, `fukuoka-ledger-${stamp}.csv`);
-      else if (btn.id === 'expReimb') await onExport(rows.filter(r => r.reimbursable), `fukuoka-ledger-報帳-${stamp}.csv`);
+      if (btn.id === 'expAll') await onExport(rows, `kansai-ledger-${stamp}.csv`);
+      else if (btn.id === 'expReimb') await onExport(rows.filter(r => r.reimbursable), `kansai-ledger-報帳-${stamp}.csv`);
       else if (btn.id === 'expCopy') await onCopy(rows);
     } catch (err) { console.error('匯出失敗', err); toast('匯出失敗了'); }
   });
@@ -394,12 +394,12 @@ function renderStats(root, params, ctx, rows, head, opts = {}) {
             <td>${cell(aAll, aAllTwd)}</td>
             <td>${diffCell(bAll, aAll)}</td>
           </tr>
-          <tr class="reimb">
+          ${reimb.length ? `<tr class="reimb">
             <td>可報帳合計</td>
             <td><span class="mono faint">—</span></td>
             <td>${cell(reimbJpy, reimbTwd)}</td>
             <td></td>
-          </tr>
+          </tr>` : ''}
         </tbody>
       </table>`;
     barsEl.querySelectorAll('.bar-g').forEach(g => {

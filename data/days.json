@@ -9,6 +9,50 @@
   "segment": "morning｜noon｜afternoon｜night",
   "cost": "幣別一律 JPY。沒有 cost 表示不用錢或已付"
  },
+ "budget": {
+  "totalTwd": 37700,
+  "asOf": "2026-12-11",
+  "source": "3月出國/10_詳細行程_v6.md「04 預算 · 總預算」（¥1≈NT$0.21）",
+  "note": "prepaid＝出發前就付掉的（機票、飯店），其餘是在日本當地花的。改行程時一起改這裡。",
+  "lines": [
+   {
+    "label": "機票（華航早班含 23kg）",
+    "short": "機票",
+    "twd": 15200,
+    "prepaid": true
+   },
+   {
+    "label": "飯店 5 晚（已訂 3,767＋3,813）",
+    "short": "住宿",
+    "twd": 7580,
+    "prepaid": true
+   },
+   {
+    "label": "住宿稅（現場付 ≈¥1,500）",
+    "twd": 320
+   },
+   {
+    "label": "餐費（≈¥37,350）",
+    "twd": 7800
+   },
+   {
+    "label": "交通",
+    "twd": 2500
+   },
+   {
+    "label": "門票（≈¥13,400）",
+    "twd": 2800
+   },
+   {
+    "label": "伴手禮",
+    "twd": 1000
+   },
+   {
+    "label": "網卡 eSIM、旅平險、雜支",
+    "twd": 500
+   }
+  ]
+ },
  "days": [
   {
    "n": 1,
