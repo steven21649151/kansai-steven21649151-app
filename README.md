@@ -6,7 +6,7 @@ https://steven21649151.github.io/kansai-steven21649151-app/
 
 ## 內容從哪裡來
 
-- `data/days.json`：逐日行程，依專案資料夾 `3月出國/10_詳細行程_v6.md`（12/11 版）
+- `data/days.json`：逐日行程，依專案資料夾 `3月出國/10_詳細行程_v7.md`（12/13 版）
 - `data/days_rain.json`：雨天版（D2 動物園 → 天守閣、D5 方案 B）
 - `data/spots.json`：景點、餐廳、飯店（含大阪兩筆重複訂單提醒）
 - `data/tips.json`、`packing.json`、`guides.json`、`phrases.json`：攻略、待辦打包、機場流程、日英字卡

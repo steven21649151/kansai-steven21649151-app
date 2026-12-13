@@ -1,8 +1,8 @@
 {
  "_meta": {
   "version": "1.0",
-  "updated": "2026-12-12",
-  "source": "3月出國/10_詳細行程_v6.md（12/11 版）",
+  "updated": "2026-12-13",
+  "source": "3月出國/10_詳細行程_v7.md（12/13 版，依 19_景點停留時間校準_v1）",
   "note": "六天行程骨架。items 用 spotId 參照 spots.json；用 guideId 參照 guides.json。",
   "kind": "flight｜transit｜meal｜sight｜shopping｜hotel｜free",
   "status": "fixed｜pick｜normal — 資料層分類，UI 不會顯示文字",
@@ -10,9 +10,9 @@
   "cost": "幣別一律 JPY。沒有 cost 表示不用錢或已付"
  },
  "budget": {
-  "totalTwd": 37700,
-  "asOf": "2026-12-11",
-  "source": "3月出國/10_詳細行程_v6.md「04 預算 · 總預算」（¥1≈NT$0.21）",
+  "totalTwd": 37900,
+  "asOf": "2026-12-13",
+  "source": "3月出國/10_詳細行程_v7.md「04 預算 · 總預算」（¥1≈NT$0.21）",
   "note": "prepaid＝出發前就付掉的（機票、飯店），其餘是在日本當地花的。改行程時一起改這裡。",
   "lines": [
    {
@@ -37,11 +37,11 @@
    },
    {
     "label": "交通",
-    "twd": 2500
+    "twd": 2550
    },
    {
-    "label": "門票（≈¥13,400）",
-    "twd": 2800
+    "label": "門票（≈¥14,100）",
+    "twd": 2950
    },
    {
     "label": "伴手禮",
@@ -334,7 +334,7 @@
     {
      "id": "d2-03",
      "time": "07:15",
-     "endTime": "08:45",
+     "endTime": "08:30",
      "segment": "morning",
      "kind": "sight",
      "status": "pick",
@@ -353,7 +353,7 @@
     },
     {
      "id": "d2-04",
-     "time": "08:45",
+     "time": "08:30",
      "endTime": "09:25",
      "segment": "morning",
      "kind": "transit",
@@ -374,7 +374,7 @@
     {
      "id": "d2-05",
      "time": "09:30",
-     "endTime": "11:00",
+     "endTime": "11:30",
      "segment": "morning",
      "kind": "sight",
      "status": "pick",
@@ -386,14 +386,15 @@
      },
      "pay": "cash",
      "tips": [
+      "逛 **2 小時**（Google：一般停留 30 分–4 小時；脆：1–2 小時逛完）",
       "9:30 一開門就進，北極熊、長頸鹿趁早上比較活潑",
       "從「新世界口」出去，順便看一眼通天閣"
      ]
     },
     {
      "id": "d2-06",
-     "time": "11:00",
-     "endTime": "11:20",
+     "time": "11:30",
+     "endTime": "11:50",
      "segment": "noon",
      "kind": "transit",
      "status": "normal",
@@ -412,8 +413,8 @@
     },
     {
      "id": "d2-07",
-     "time": "11:20",
-     "endTime": "11:55",
+     "time": "11:50",
+     "endTime": "12:25",
      "segment": "noon",
      "kind": "meal",
      "status": "pick",
@@ -427,13 +428,13 @@
      "phraseScene": "restaurant",
      "booking": {
       "required": false,
-      "note": "不收訂位，直接去"
+      "note": "不收訂位，直接去；中午可能排 10–20 分"
      }
     },
     {
      "id": "d2-08",
-     "time": "12:00",
-     "endTime": "12:40",
+     "time": "12:30",
+     "endTime": "13:10",
      "segment": "noon",
      "kind": "transit",
      "status": "normal",
@@ -452,8 +453,8 @@
     },
     {
      "id": "d2-09",
-     "time": "12:45",
-     "endTime": "15:45",
+     "time": "13:15",
+     "endTime": "16:00",
      "segment": "noon",
      "kind": "sight",
      "status": "pick",
@@ -466,7 +467,7 @@
      "pay": "qr",
      "booking": {
       "required": true,
-      "note": "⚠ 出發前一週買電子票，選 13:00 時段"
+      "note": "⚠ 出發前一週買電子票，選 **13:30 時段**"
      }
     },
     {
@@ -634,11 +635,11 @@
     {
      "id": "d3-05",
      "time": "09:00",
-     "endTime": "10:30",
+     "endTime": "10:15",
      "segment": "morning",
      "kind": "sight",
      "status": "pick",
-     "title": "東大寺大佛殿",
+     "title": "東大寺 南大門、大佛殿",
      "spotId": "todaiji",
      "cost": {
       "min": 800,
@@ -652,7 +653,7 @@
     },
     {
      "id": "d3-06",
-     "time": "10:50",
+     "time": "10:35",
      "endTime": "11:50",
      "segment": "morning",
      "kind": "meal",
@@ -666,7 +667,7 @@
      "phraseScene": "restaurant",
      "booking": {
       "required": false,
-      "note": "不收訂位，**10:50 去排**（11:00 開門）"
+      "note": "不收訂位，**10:35 去排**（11:00 開門，搶第一輪）"
      },
      "transit": {
       "mode": "walk",
@@ -677,7 +678,7 @@
     {
      "id": "d3-07",
      "time": "12:00",
-     "endTime": "13:15",
+     "endTime": "13:00",
      "segment": "noon",
      "kind": "sight",
      "status": "pick",
@@ -695,12 +696,12 @@
     },
     {
      "id": "d3-08",
-     "time": "13:30",
-     "endTime": "14:45",
+     "time": "13:15",
+     "endTime": "15:00",
      "segment": "noon",
      "kind": "sight",
      "status": "normal",
-     "title": "奈良國立博物館「お水取り」特別陳列",
+     "title": "奈良國立博物館「お水取り」特別陳列＋佛像館",
      "spotId": "narahaku",
      "cost": {
       "min": 700,
@@ -855,10 +856,10 @@
    "weekday": "四",
    "kanji": "肆",
    "title": "東山一日 · 稻荷、清水寺、祇園懷石",
-   "summary": "天亮前搭 JR 到伏見稻荷，趁沒人走千本鳥居。接著三十三間堂、清水寺和二年坂三年坂，中午在知恩院旁的祇園 ゆやま 吃懷石。下午知恩院三門（京の冬の旅）、八坂神社、花見小路、白川，傍晚逛錦市場，晚餐あぶりや燒肉吃到飽。",
+   "summary": "天亮前搭 JR 到伏見稻荷，趁沒人走千本鳥居到四ツ辻。接著趁早上人少去清水寺和三年坂、二年坂，再到三十三間堂，中午在知恩院旁的祇園 ゆやま 吃懷石。下午知恩院大方丈和方丈庭園（京の冬の旅）、八坂神社、花見小路、白川，傍晚逛錦市場，晚餐あぶりや燒肉吃到飽。",
    "costEstimate": {
-    "min": 14000,
-    "max": 15500
+    "min": 14230,
+    "max": 15730
    },
    "tipIds": [
     "tp-bus",
@@ -905,7 +906,7 @@
     {
      "id": "d4-03",
      "time": "06:15",
-     "endTime": "08:20",
+     "endTime": "07:45",
      "segment": "morning",
      "kind": "sight",
      "status": "pick",
@@ -915,12 +916,15 @@
       "min": 0,
       "max": 0
      },
-     "pay": "free"
+     "pay": "free",
+     "tips": [
+      "走到**四ツ辻**來回約 60–90 分就有市景，不用爬到山頂"
+     ]
     },
     {
      "id": "d4-04",
-     "time": "08:20",
-     "endTime": "08:40",
+     "time": "07:45",
+     "endTime": "08:05",
      "segment": "morning",
      "kind": "meal",
      "status": "normal",
@@ -932,29 +936,69 @@
     },
     {
      "id": "d4-05",
-     "time": "08:40",
-     "endTime": "09:00",
+     "time": "08:05",
+     "endTime": "08:40",
      "segment": "morning",
      "kind": "transit",
      "status": "normal",
-     "title": "京阪 伏見稻荷 → 七條",
+     "title": "京阪 伏見稻荷 → 清水五條，走上清水寺",
      "cost": {
       "min": 220,
       "max": 220
      },
      "pay": "ic",
-     "mapQuery": "三十三間堂",
+     "mapQuery": "清水寺",
      "transit": {
       "mode": "train",
-      "detail": "京阪本線（約 10 分），七條站走 7 分",
-      "minutes": 17
+      "detail": "京阪本線到**清水五条**（約 10 分），走上清水寺約 25 分（上坡）",
+      "minutes": 35
+     }
+    },
+    {
+     "id": "d4-08",
+     "time": "08:40",
+     "endTime": "10:45",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "pick",
+     "title": "清水寺 → 三年坂、二年坂、八坂塔",
+     "spotId": "kiyomizu",
+     "cost": {
+      "min": 500,
+      "max": 500
+     },
+     "pay": "cash",
+     "tips": [
+      "早上人少，先上清水舞台（65 分），再慢慢逛坂道（60 分）",
+      "坂道店家 9–10 點陸續開"
+     ]
+    },
+    {
+     "id": "d4-07",
+     "time": "10:45",
+     "endTime": "11:00",
+     "segment": "morning",
+     "kind": "transit",
+     "status": "normal",
+     "title": "八坂塔一帶 → 三十三間堂",
+     "cost": {
+      "min": 230,
+      "max": 230
+     },
+     "pay": "ic",
+     "mapQuery": "三十三間堂",
+     "guideId": "kyoto-bus",
+     "transit": {
+      "mode": "bus",
+      "detail": "市巴士 **206** 清水道 → 博物館三十三間堂前（約 10 分）；太擠就**走路約 20 分**（見備忘）",
+      "minutes": 10
      }
     },
     {
      "id": "d4-06",
-     "time": "09:00",
-     "endTime": "10:00",
-     "segment": "morning",
+     "time": "11:00",
+     "endTime": "11:45",
+     "segment": "noon",
      "kind": "sight",
      "status": "pick",
      "title": "三十三間堂",
@@ -966,60 +1010,30 @@
      "pay": "cash"
     },
     {
-     "id": "d4-07",
-     "time": "10:00",
-     "endTime": "10:20",
-     "segment": "morning",
-     "kind": "transit",
-     "status": "normal",
-     "title": "三十三間堂 → 清水寺",
-     "cost": {
-      "min": 230,
-      "max": 230
-     },
-     "pay": "ic",
-     "mapQuery": "清水寺",
-     "guideId": "kyoto-bus",
-     "transit": {
-      "mode": "bus",
-      "detail": "市巴士 **206** → 五條坂，走上清水寺；太擠就改**走路約 25 分**（見備忘）",
-      "minutes": 20
-     }
-    },
-    {
-     "id": "d4-08",
-     "time": "10:20",
-     "endTime": "11:40",
-     "segment": "morning",
-     "kind": "sight",
-     "status": "pick",
-     "title": "清水寺 → 二年坂、三年坂、八坂塔",
-     "spotId": "kiyomizu",
-     "cost": {
-      "min": 500,
-      "max": 500
-     },
-     "pay": "cash"
-    },
-    {
      "id": "d4-09",
-     "time": "11:40",
-     "endTime": "12:00",
+     "time": "11:50",
+     "endTime": "12:15",
      "segment": "noon",
      "kind": "transit",
      "status": "normal",
-     "title": "八坂塔 → 知恩院方向",
+     "title": "三十三間堂 → 祇園 ゆやま",
      "mapQuery": "祇園 ゆやま",
      "transit": {
-      "mode": "walk",
-      "detail": "經八坂神社旁往北，約 15 分",
-      "minutes": 15
-     }
+      "mode": "bus",
+      "detail": "市巴士 **206** → 祇園（約 15 分），走約 8 分；或**京阪 七條 → 祇園四條**再走約 12 分（見備忘）",
+      "minutes": 23
+     },
+     "cost": {
+      "min": 220,
+      "max": 230
+     },
+     "pay": "ic",
+     "guideId": "kyoto-bus"
     },
     {
      "id": "d4-10",
-     "time": "12:00",
-     "endTime": "13:20",
+     "time": "12:15",
+     "endTime": "13:35",
      "segment": "noon",
      "kind": "meal",
      "status": "pick",
@@ -1033,7 +1047,7 @@
      "phraseScene": "restaurant",
      "booking": {
       "required": true,
-      "note": "⚠ 2 月初一休開放後預約 3/4 12:00 1 名，備註甲殼類過敏"
+      "note": "⚠ 2 月初一休開放後預約 3/4 **12:15** 1 名，備註甲殼類過敏"
      },
      "tips": [
       "**只收現金**，準備 ¥6,000"
@@ -1041,12 +1055,12 @@
     },
     {
      "id": "d4-11",
-     "time": "13:30",
-     "endTime": "14:25",
+     "time": "13:45",
+     "endTime": "14:30",
      "segment": "noon",
      "kind": "sight",
      "status": "normal",
-     "title": "知恩院三門（京の冬の旅）",
+     "title": "知恩院 大方丈・方丈庭園（京の冬の旅）",
      "spotId": "chionin",
      "cost": {
       "min": 800,
@@ -1054,7 +1068,8 @@
      },
      "pay": "cash",
      "tips": [
-      "16:00 前入場"
+      "**15:30 前入場**",
+      "⚠ 三門樓上只開到 1/28，3/4 開的是大方丈和庭園"
      ],
      "transit": {
       "mode": "walk",
@@ -1165,8 +1180,8 @@
    "title": "嵐山早晨 · 北野梅苑 · 金閣寺 · 東寺",
    "summary": "一早搭 JR 到嵯峨嵐山，8 點前走竹林小徑，接著天龍寺庭園、渡月橋。搭嵐電到北野天滿宮看梅苑，午餐桜井屋湯豆腐，下午金閣寺，回京都站後去東寺看平常不開放的五重塔初層。晚餐在京都站隨便吃。",
    "costEstimate": {
-    "min": 9500,
-    "max": 11000
+    "min": 10200,
+    "max": 11700
    },
    "tipIds": [
     "tp-bus",
@@ -1234,7 +1249,7 @@
     {
      "id": "d5-04",
      "time": "08:30",
-     "endTime": "09:25",
+     "endTime": "09:20",
      "segment": "morning",
      "kind": "sight",
      "status": "normal",
@@ -1248,8 +1263,8 @@
     },
     {
      "id": "d5-05",
-     "time": "09:30",
-     "endTime": "10:10",
+     "time": "09:20",
+     "endTime": "09:45",
      "segment": "morning",
      "kind": "sight",
      "status": "normal",
@@ -1263,8 +1278,8 @@
     },
     {
      "id": "d5-06",
-     "time": "10:15",
-     "endTime": "10:40",
+     "time": "09:45",
+     "endTime": "10:15",
      "segment": "morning",
      "kind": "transit",
      "status": "normal",
@@ -1283,23 +1298,26 @@
     },
     {
      "id": "d5-07",
-     "time": "10:45",
-     "endTime": "11:55",
+     "time": "10:20",
+     "endTime": "12:00",
      "segment": "morning",
      "kind": "sight",
      "status": "pick",
      "title": "北野天滿宮 梅苑＋寶物殿（京の冬の旅）",
      "spotId": "kitano",
      "cost": {
-      "min": 1800,
-      "max": 1800
+      "min": 2500,
+      "max": 2500
      },
      "pay": "cash",
      "transit": {
       "mode": "walk",
       "detail": "走約 5 分",
       "minutes": 5
-     }
+     },
+     "tips": [
+      "先看**寶物殿**（10:00 開，¥1,000），再梅苑（¥1,500 含茶點），最後本殿、臥牛"
+     ]
     },
     {
      "id": "d5-08",
@@ -1343,7 +1361,7 @@
     {
      "id": "d5-10",
      "time": "13:40",
-     "endTime": "14:40",
+     "endTime": "14:35",
      "segment": "noon",
      "kind": "sight",
      "status": "pick",
@@ -1357,8 +1375,8 @@
     },
     {
      "id": "d5-11",
-     "time": "14:45",
-     "endTime": "15:30",
+     "time": "14:35",
+     "endTime": "15:20",
      "segment": "afternoon",
      "kind": "transit",
      "status": "normal",
@@ -1377,8 +1395,8 @@
     },
     {
      "id": "d5-12",
-     "time": "15:30",
-     "endTime": "15:50",
+     "time": "15:20",
+     "endTime": "15:40",
      "segment": "afternoon",
      "kind": "transit",
      "status": "normal",
@@ -1397,7 +1415,7 @@
     },
     {
      "id": "d5-13",
-     "time": "15:50",
+     "time": "15:40",
      "endTime": "16:50",
      "segment": "afternoon",
      "kind": "sight",
@@ -1450,7 +1468,7 @@
    "weekday": "六",
    "kanji": "陸",
    "title": "宇治平等院 · 伴手禮 · 回台",
-   "summary": "退房寄行李，搭 JR 到宇治，8:30 一開門就看平等院鳳凰堂，逛表參道、在中村藤吉吃抹茶甜點。中午回京都站吃飯、買伴手禮，16:22 搭 HARUKA 到關西機場，19:00 起飛。",
+   "summary": "退房寄行李，搭 JR 到宇治，8:45 一開門就去排平等院鳳凰堂內部參觀券，逛表參道、在中村藤吉吃抹茶甜點。中午回京都站吃飯、買伴手禮，16:22 搭 HARUKA 到關西機場，19:00 起飛。",
    "costEstimate": {
     "min": 9500,
     "max": 11500
@@ -1478,7 +1496,7 @@
     {
      "id": "d6-02",
      "time": "07:40",
-     "endTime": "08:20",
+     "endTime": "08:30",
      "segment": "morning",
      "kind": "transit",
      "status": "normal",
@@ -1498,25 +1516,27 @@
     {
      "id": "d6-03",
      "time": "08:30",
-     "endTime": "10:00",
+     "endTime": "10:10",
      "segment": "morning",
      "kind": "sight",
      "status": "pick",
      "title": "平等院（鳳凰堂）",
      "spotId": "byodoin",
      "cost": {
-      "min": 700,
+      "min": 1000,
       "max": 1000
      },
      "pay": "cash",
      "tips": [
-      "週六人多，**一進門先買鳳凰堂內部梯次券**"
+      "**8:45 開門**，一進門直接去「鳳凰堂内部拝観受付」排隊",
+      "內部參觀券 **9:10 開賣**、¥300 只收現金，每梯 35 人、裡面約 15 分",
+      "等梯次的時間逛庭園和鳳翔館（9:00 開）"
      ]
     },
     {
      "id": "d6-04",
-     "time": "10:00",
-     "endTime": "10:15",
+     "time": "10:10",
+     "endTime": "10:55",
      "segment": "morning",
      "kind": "sight",
      "status": "normal",
@@ -1531,8 +1551,8 @@
     },
     {
      "id": "d6-05",
-     "time": "10:15",
-     "endTime": "11:00",
+     "time": "10:55",
+     "endTime": "11:50",
      "segment": "morning",
      "kind": "meal",
      "status": "normal",
@@ -1545,8 +1565,8 @@
     },
     {
      "id": "d6-06",
-     "time": "11:15",
-     "endTime": "11:45",
+     "time": "11:55",
+     "endTime": "12:25",
      "segment": "noon",
      "kind": "transit",
      "status": "normal",
@@ -1565,8 +1585,8 @@
     },
     {
      "id": "d6-07",
-     "time": "11:45",
-     "endTime": "12:40",
+     "time": "12:25",
+     "endTime": "13:25",
      "segment": "noon",
      "kind": "meal",
      "status": "normal",
@@ -1578,8 +1598,8 @@
     },
     {
      "id": "d6-08",
-     "time": "12:45",
-     "endTime": "15:20",
+     "time": "13:25",
+     "endTime": "14:55",
      "segment": "noon",
      "kind": "shopping",
      "status": "normal",
@@ -1592,6 +1612,16 @@
      "tips": [
       "結帳前說「免税でお願いします」，要帶**護照**"
      ]
+    },
+    {
+     "id": "d6-13",
+     "time": "14:55",
+     "endTime": "15:30",
+     "segment": "afternoon",
+     "kind": "free",
+     "status": "normal",
+     "title": "空檔約 35 分",
+     "desc": "咖啡、休息，或伴手禮沒買齊時用。"
     },
     {
      "id": "d6-09",
