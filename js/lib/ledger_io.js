@@ -2,6 +2,7 @@
 // 記帳頁（最新 3 筆）、帳務分析頁（完整明細）、行程卡底部面板都用這一份，畫法才會一致。
 // 只放不碰 IndexedDB 的東西。
 
+import { store } from './store.js';
 import { escapeHtml } from './md.js';
 import { yen, md as mdDate } from './fmt.js';
 
@@ -163,4 +164,4 @@ export async function copyCSV(csv) {
 }
 
 export const LS_LAST_EXPORT = 'ledger.lastExport';   // YYYY-MM-DD
-export function markExported(dateStr) { try { localStorage.setItem(LS_LAST_EXPORT, dateStr); } catch {} }
+export function markExported(dateStr) { try { store.setItem(LS_LAST_EXPORT, dateStr); } catch {} }

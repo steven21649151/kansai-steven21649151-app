@@ -8,7 +8,7 @@
 // 唯一會讓瀏覽器重跑 install、重抓資源的觸發點——沒 bump 就會拿舊快取。
 // 新增或替換 photos/ 裡的照片也要 bump APP_VERSION，舊照片才會被換掉。
 
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.1.0';
 const CACHE_SHELL = `kansai-shell-v${APP_VERSION}`;
 const CACHE_DATA = `kansai-data-v${APP_VERSION}`;
 
@@ -42,6 +42,9 @@ const SHELL_ASSETS = [
   './js/lib/collage.js',
   './js/lib/ui.js',
   './js/lib/applinks.js',
+  './js/lib/store.js',
+  './js/lib/migrate.js',
+  './js/lib/budget.js',
   './js/views/itinerary.js',
   './js/views/spot.js',
   './js/views/story.js',
@@ -115,9 +118,11 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
+    // 只清「關西自己的」舊快取。福岡 app 在同一個網站（steven21649151.github.io），
+    // 它的 fukuoka-* 快取不能動，不然福岡 app 離線會壞掉。
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter(k => k !== CACHE_SHELL && k !== CACHE_DATA)
+      .filter(k => k.startsWith('kansai-') && k !== CACHE_SHELL && k !== CACHE_DATA)
       .map(k => caches.delete(k)));
     await self.clients.claim();
   })());

@@ -1,5 +1,5 @@
 // IndexedDB 極小 Promise 包裝
-// db: fukuoka
+// db: kansai（v1.1.0 起；之前誤用福岡 app 的 'fukuoka' 資料庫，搬移見 lib/migrate.js）
 //   v1: 建 ledger（keyPath id, index byDate）
 //   v2: 新增 journal（keyPath id, index byDay + bySpot）——不動 ledger
 //   v3: 新增 tickets（keyPath id, index byDay）——不動 ledger/journal
@@ -7,7 +7,7 @@
 // 隱私模式或 iOS 極端情況下開不了 db，try/catch 到 open()。
 // 上層 view 用 isAvailable() 檢查，開不了就顯示替代訊息。
 
-const DB_NAME = 'fukuoka';
+export const DB_NAME = 'kansai';
 const DB_VER  = 3;
 let _dbPromise = null;
 let _lastError = null;

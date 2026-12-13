@@ -5,12 +5,13 @@
 // - ?edit=<id>：一進來就載入那一筆，存完回上一頁
 // - ?date=…&item=…：預填日期和行程項目（行程卡「再記一筆」用）
 
+import { store } from '../lib/store.js';
 import { escapeHtml } from '../lib/md.js';
 import { yen, twdExact } from '../lib/fmt.js';
 import { isAvailable, putLedger, deleteLedger, getAllLedger } from '../lib/db.js';
 import { getRate, onChange as onRateChange } from '../lib/rate.js';
 import { findNowContext, todayISO } from '../lib/nowitem.js';
-import { DAILY_BUDGET_TWD } from '../lib/ledger_chart.js';
+import { dayBudgetJpy } from '../lib/ledger_chart.js';
 import { getPrevHash } from '../router.js';
 import {
   rowHtml, confirmDelete, deleteMsg, toast, buildCSV, downloadCSV, markExported, LS_LAST_EXPORT, PAY_LIST,
@@ -32,7 +33,7 @@ const RECENT_N = 3;
 const LS_LAST_PAY = 'ledger.lastPay';
 
 function lastPay() {
-  try { const v = localStorage.getItem(LS_LAST_PAY); return PAY_LIST.some(p => p.key === v) ? v : null; }
+  try { const v = store.getItem(LS_LAST_PAY); return PAY_LIST.some(p => p.key === v) ? v : null; }
   catch { return null; }
 }
 // 付款方式預設值：① 行程項目 pay 是現金 → 現金；嗶卡／刷卡類 → Visa；景點收全支付 → 全支付
@@ -69,7 +70,7 @@ export async function render(root, params, ctx) {
   const defaultDate = qDate || nowCtx.todayStr || todayISO();
   const defaultItemId = qDate ? (qItemObj ? qItem : '') : (nowCtx.item?.id || '');
   const defaultCat = suggestCategoryFromItem(qDate ? qItemObj : nowCtx.item);
-  const defaultReimb = (defaultCat === 'hotel');
+  // 關西自費旅行：不預設勾「可報帳」
   const defaultPay = defaultPayFor(qDate ? qItemObj : nowCtx.item, ctx.data.spots);
 
   root.innerHTML = `
@@ -116,9 +117,10 @@ export async function render(root, params, ctx) {
           </label>
         </div>
 
-        <label class="ldg-reimb">
-          <input type="checkbox" id="ldgReimb" ${defaultReimb ? 'checked' : ''}>
-          <span>可報帳（例如 Comfort Inn 住宿）</span>
+        <!-- 關西是自費旅行，沒有報帳：勾選框藏起來（欄位保留，匯入舊備份不會壞） -->
+        <label class="ldg-reimb" style="display:none">
+          <input type="checkbox" id="ldgReimb">
+          <span>可報帳</span>
         </label>
 
         <label class="ldg-note-row">
@@ -177,8 +179,7 @@ export async function render(root, params, ctx) {
     btn.setAttribute('aria-current', 'true');
     currentCat = btn.getAttribute('data-cat');
     // 分類切成 hotel → 預設打勾；其他 → 不動使用者已改過的
-    if (currentCat === 'hotel' && !reimbInput.dataset.userTouched) reimbInput.checked = true;
-    if (currentCat !== 'hotel' && !reimbInput.dataset.userTouched) reimbInput.checked = false;
+
   });
   reimbInput.addEventListener('change', () => { reimbInput.dataset.userTouched = '1'; });
 
@@ -287,7 +288,7 @@ export async function render(root, params, ctx) {
       alert('儲存失敗：' + (e.message || e));
       return;
     }
-    if (currentPay) { try { localStorage.setItem(LS_LAST_PAY, currentPay); } catch {} }
+    if (currentPay) { try { store.setItem(LS_LAST_PAY, currentPay); } catch {} }
     resetForm();
     if (leaveAfterSave) { leave(); return; }
     amountInput.focus();
@@ -407,8 +408,12 @@ export async function render(root, params, ctx) {
     const totalTwd   = rows.reduce((s, r) => s + r.twd, 0);
     const reimbJpy   = rows.filter(r => r.reimbursable).reduce((s, r) => s + r.jpy, 0);
     const reimbTwd   = rows.filter(r => r.reimbursable).reduce((s, r) => s + r.twd, 0);
-    const pct = Math.min(100, Math.round(todayTwd / DAILY_BUDGET_TWD * 100));
-    const over = todayTwd > DAILY_BUDGET_TWD;
+    // 日預算＝那天行程的預估上限（日圓）；不在行程內的日期用固定值
+    const rateNow = getRate().jpyToTwd;
+    const capJpy = dayBudgetJpy(ctx.data.days.find(d => d.date === today), undefined, rateNow);
+    const capTwd = Math.round(capJpy * rateNow);
+    const pct = capJpy > 0 ? Math.min(100, Math.round(todayJpy / capJpy * 100)) : 0;
+    const over = todayJpy > capJpy;
     summaryEl.innerHTML = `
       <div class="ldg-sum">
         <div class="ldg-sum-row">
@@ -418,18 +423,18 @@ export async function render(root, params, ctx) {
         </div>
         <div class="ldg-budget${over ? ' over' : ''}">
           <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
-          <div class="txt">日預算 <span class="mono">NT$${DAILY_BUDGET_TWD.toLocaleString()}</span> · ${pct}%</div>
+          <div class="txt">日預算 <span class="mono">${yen(capJpy)}</span> ≈ NT$${capTwd.toLocaleString()} · ${pct}%</div>
         </div>
         <div class="ldg-sum-row muted">
           <span class="k">全程累計</span>
           <span class="v mono nw">${yen(totalJpy)}</span>
           <span class="approx">≈ NT$${totalTwd.toLocaleString()}</span>
         </div>
-        <div class="ldg-sum-row reimb">
+        ${reimbJpy > 0 ? `<div class="ldg-sum-row reimb">
           <span class="k">可報帳合計</span>
           <span class="v mono nw">${yen(reimbJpy)}</span>
           <span class="approx">≈ NT$${reimbTwd.toLocaleString()}</span>
-        </div>
+        </div>` : ''}
       </div>
     `;
   }
@@ -487,7 +492,7 @@ export async function render(root, params, ctx) {
 
   async function onExportAll() {
     if (!rows.length) { alert('沒有可匯出的資料'); return; }
-    await downloadCSV(buildCSV(rows, ctx.data.daysLookup), `fukuoka-ledger-${todayISO().replace(/-/g,'')}.csv`);
+    await downloadCSV(buildCSV(rows, ctx.data.daysLookup), `kansai-ledger-${todayISO().replace(/-/g,'')}.csv`);
     markExported(todayISO());
     nudgeEl.hidden = true;
   }
@@ -496,7 +501,7 @@ export async function render(root, params, ctx) {
     const h = new Date().getHours();
     if (h < 20) return;
     let last;
-    try { last = localStorage.getItem(LS_LAST_EXPORT); } catch {}
+    try { last = store.getItem(LS_LAST_EXPORT); } catch {}
     if (last === todayISO()) return;
     if (!rows.length) return;
     nudgeEl.hidden = false;

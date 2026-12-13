@@ -23,7 +23,17 @@ https://steven21649151.github.io/kansai-steven21649151-app/
 2. `git push` 到 main（GitHub Pages 一分鐘左右生效）
 3. 等生效後在手機上開一次 App，看到「行程有更新」提示條點下去
 
-**票券、記帳、手帳照片只存在手機裡**（IndexedDB），不會進 repo。GitHub Pages 是公開站，任何被 `git add` 進來的檔案都會公開。
+**票券、記帳、手帳照片只存在手機裡**（IndexedDB），不會進 repo。
+
+### 跟福岡 app 分開存（v1.1.0 起）
+
+福岡 app 和這個 app 都在 `steven21649151.github.io` 底下，瀏覽器把它們當成同一個網站，
+localStorage、IndexedDB、Cache Storage 都是共用的。所以：
+
+- IndexedDB 用 `kansai`（不是 `fukuoka`），localStorage 一律走 `js/lib/store.js`（自動加 `kansai.` 前綴），**不要直接寫 `localStorage.xxx`**
+- Service Worker 只清 `kansai-*` 開頭的舊快取，福岡的 `fukuoka-*` 不能動
+- `js/lib/migrate.js` 第一次開會把 12/12 之後記的帳、手帳、票券從舊的共用資料庫搬過來，福岡的資料只讀不刪
+- 首頁「預計總花費」讀 `data/days.json` 的 `budget`，每日右上的預算讀各天的 `costEstimate`；改行程預算時兩邊一起改GitHub Pages 是公開站，任何被 `git add` 進來的檔案都會公開。
 
 ## 字型
 

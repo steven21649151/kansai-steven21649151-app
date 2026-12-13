@@ -1,4 +1,5 @@
 // 設定頁：主題、匯率覆寫、一鍵匯出全部資料、儲存用量與持久化、版本／檢查更新
+import { store } from '../lib/store.js';
 import { escapeHtml } from '../lib/md.js';
 import { getTheme, setTheme } from '../lib/theme.js';
 import { getRate, setOverride, clearOverride, onChange as onRateChange } from '../lib/rate.js';
@@ -95,10 +96,10 @@ function wireAutoSave(root) {
   const box = root.querySelector('#setAutoSave');
   if (!box) return;
   let on = true;
-  try { on = localStorage.getItem('jrn.autoSave') !== '0'; } catch {}
+  try { on = store.getItem('jrn.autoSave') !== '0'; } catch {}
   box.checked = on;
   box.addEventListener('change', () => {
-    try { localStorage.setItem('jrn.autoSave', box.checked ? '1' : '0'); } catch {}
+    try { store.setItem('jrn.autoSave', box.checked ? '1' : '0'); } catch {}
   });
 }
 
@@ -225,10 +226,10 @@ function wireExport(root, ctx) {
     btn.disabled = true; state.textContent = '打包中…';
     try {
       const blob = await buildAllZip(ctx);
-      const fname = `fukuoka-備份-${todayStamp()}.zip`;
+      const fname = `kansai-備份-${todayStamp()}.zip`;
       await downloadOrShare(blob, fname);
       state.textContent = '完成。';
-      try { localStorage.setItem('ledger.lastExport', new Date().toISOString().slice(0,10)); } catch {}
+      try { store.setItem('ledger.lastExport', new Date().toISOString().slice(0,10)); } catch {}
     } catch (e) {
       state.textContent = '失敗：' + (e.message || e);
     } finally { btn.disabled = false; }
@@ -270,7 +271,7 @@ async function buildAllZip(ctx) {
   // 設定
   const settings = {
     theme: getTheme(),
-    rateOverride: (() => { try { return localStorage.getItem('rate.override'); } catch { return null; } })(),
+    rateOverride: (() => { try { return store.getItem('rate.override'); } catch { return null; } })(),
     exportedAt: new Date().toISOString(),
   };
   zip.addString('設定.json', JSON.stringify(settings, null, 2));
@@ -284,7 +285,7 @@ function buildPackingCSV(groups) {
   for (const g of groups) {
     for (const it of (g.items || [])) {
       let done = false;
-      try { done = localStorage.getItem('packing.' + it.id) === '1'; } catch {}
+      try { done = store.getItem('packing.' + it.id) === '1'; } catch {}
       lines.push([g.label || g.key, it.text || '', done ? '是' : '', it.deadline || '', it.detail || '']
         .map(csvSafe).join(','));
     }

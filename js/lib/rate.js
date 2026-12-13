@@ -9,6 +9,7 @@
 //   getRate();                 // 任何時候取現值 { jpyToTwd, tag, source, asOf }
 //   setOverride(v)/clearOverride()
 //   onChange(fn)               // 監聽變動（背景 API 回來、手動覆寫、恢復）→ 通知 view 重繪
+import { store } from './store.js';
 
 const LS_OVERRIDE = 'rate.override';
 const LS_CACHE    = 'rate.cache';        // { rate, fetchedAt(ISO) }
@@ -21,7 +22,7 @@ const _listeners = new Set();
 
 function readOverride() {
   try {
-    const v = localStorage.getItem(LS_OVERRIDE);
+    const v = store.getItem(LS_OVERRIDE);
     if (v == null) return null;
     const n = Number(v);
     return Number.isFinite(n) && n > 0 ? n : null;
@@ -29,7 +30,7 @@ function readOverride() {
 }
 function readCache() {
   try {
-    const raw = localStorage.getItem(LS_CACHE);
+    const raw = store.getItem(LS_CACHE);
     if (!raw) return null;
     const o = JSON.parse(raw);
     if (!o || !Number.isFinite(o.rate) || !o.fetchedAt) return null;
@@ -38,7 +39,7 @@ function readCache() {
 }
 function writeCache(rate) {
   try {
-    localStorage.setItem(LS_CACHE, JSON.stringify({ rate, fetchedAt: new Date().toISOString() }));
+    store.setItem(LS_CACHE, JSON.stringify({ rate, fetchedAt: new Date().toISOString() }));
   } catch {}
 }
 
@@ -119,12 +120,12 @@ export function getRate() {
 }
 
 export function setOverride(rate, baseFromJson) {
-  try { localStorage.setItem(LS_OVERRIDE, String(rate)); } catch {}
+  try { store.setItem(LS_OVERRIDE, String(rate)); } catch {}
   _current = compose(baseFromJson);
   notify();
 }
 export function clearOverride(baseFromJson) {
-  try { localStorage.removeItem(LS_OVERRIDE); } catch {}
+  try { store.removeItem(LS_OVERRIDE); } catch {}
   _current = compose(baseFromJson);
   notify();
   tryFetch(baseFromJson);

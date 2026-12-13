@@ -1,13 +1,14 @@
 // 現金錢包：帶出門的日幣現金 ＋ 之後補的現金 − 付現金的支出
 // 只存在這支手機的 localStorage['ledger.cashWallet']（{ start, topups:[{id,date,jpy}] }）；
 // 讀寫都包 try/catch，壞掉就當作還沒設定，不影響記帳。
+import { store } from './store.js';
 
 const KEY = 'ledger.cashWallet';
 export const LOW_CASH_YEN = 3000;
 
 export function loadWallet() {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const raw = JSON.parse(store.getItem(KEY) || 'null');
     if (!raw || typeof raw !== 'object') return { start: null, topups: [] };
     const start = Number.isFinite(raw.start) && raw.start >= 0 ? raw.start : null;
     const topups = Array.isArray(raw.topups)
@@ -19,7 +20,7 @@ export function loadWallet() {
 }
 
 export function saveWallet(w) {
-  try { localStorage.setItem(KEY, JSON.stringify({ start: w.start, topups: w.topups })); return true; }
+  try { store.setItem(KEY, JSON.stringify({ start: w.start, topups: w.topups })); return true; }
   catch { return false; }
 }
 

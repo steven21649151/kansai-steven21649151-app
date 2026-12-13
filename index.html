@@ -18,8 +18,8 @@
 </head>
 <body>
   <div class="page">
-    <!-- Hero 一定在最上面，只是背景裝飾（router 決定要不要顯示） -->
-    <section class="hero" id="hero" aria-hidden="true" hidden>
+    <!-- Hero 一定在最上面（router 決定要不要顯示）；預計總花費由 js/lib/budget.js 填 -->
+    <section class="hero" id="hero" hidden>
       <svg class="hero-art" viewBox="0 0 150 176" aria-hidden="true">
         <circle class="sun" cx="98" cy="58" r="34"></circle>
         <g class="pagoda">
@@ -32,9 +32,10 @@
         </g>
       </svg>
       <div class="hero-text">
-        <div class="hero-en">OSAKA · NARA · KYOTO</div>
+        <div class="hero-en" aria-hidden="true">OSAKA · NARA · KYOTO</div>
         <div class="hero-title">關西六日</div>
         <div class="hero-sub">二〇二七 · 早春 · 3/1–3/6</div>
+        <div class="hero-total" id="heroTotal" hidden></div>
       </div>
     </section>
 
