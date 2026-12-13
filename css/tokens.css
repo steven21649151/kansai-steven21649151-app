@@ -27,7 +27,7 @@
   /* ---- 新色票 ---- */
   --bg: #FFF6F1;            /* 櫻白 */
   --ink: #2E2A2B;           /* 墨 */
-  --mut: #7D6E6B;           /* 次要文字（定稿 #8A7B78 在櫻白上對比 3.9，加深到 4.6 才過 4.5:1） */
+  --mut: #746562;           /* 次要文字（定稿 #8A7B78 在櫻白上對比只有 3.8，加深到 5.2 才過 4.5:1） */
   --frame: #5A4A47;         /* 卡片框線 */
   --rule: #E3C9C2;          /* 分隔線 */
   --card: #FFFDFB;
@@ -105,7 +105,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #1F1A1B; --ink: #F3E9E6; --mut: #BBA9A5; --frame: #6B5A57; --rule: #4A3D3B; --card: #2A2324;
-    --indigo: #A9C3C6; --indigo-ink: #1F1A1B; --accent: #E0505F; --accent-ink: #F08A95; --accent-on: #1F1A1B;
+    --indigo: #A9C3C6; --indigo-ink: #1F1A1B; --accent: #E0505F; --accent-ink: #F08A95; --accent-on: #140E0F;
     --accent-soft: #4A2A2F; --mark: rgba(224,80,95,.32); --tip-bg: #2C302A; --blossom: #F3B9C1; --blossom2: #F6E7E9;
     --branch: #CDBAB5; --rail-move: #7E9799; --sev-crit: #E0505F; --sev-imp: #E08A4C; --sev-info: #8FB0B3; --sev-imp-ink: #EDB07F;
     --dayhead-from: #2A2324; --dayhead-to: #34282A; --pattern-a: rgba(243,185,193,.09); --pattern-b: rgba(143,175,146,.07);
@@ -118,7 +118,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #1F1A1B; --ink: #F3E9E6; --mut: #BBA9A5; --frame: #6B5A57; --rule: #4A3D3B; --card: #2A2324;
-  --indigo: #A9C3C6; --indigo-ink: #1F1A1B; --accent: #E0505F; --accent-ink: #F08A95; --accent-on: #1F1A1B;
+  --indigo: #A9C3C6; --indigo-ink: #1F1A1B; --accent: #E0505F; --accent-ink: #F08A95; --accent-on: #140E0F;
   --accent-soft: #4A2A2F; --mark: rgba(224,80,95,.32); --tip-bg: #2C302A; --blossom: #F3B9C1; --blossom2: #F6E7E9;
   --branch: #CDBAB5; --rail-move: #7E9799; --sev-crit: #E0505F; --sev-imp: #E08A4C; --sev-info: #8FB0B3; --sev-imp-ink: #EDB07F;
   --dayhead-from: #2A2324; --dayhead-to: #34282A; --pattern-a: rgba(243,185,193,.09); --pattern-b: rgba(143,175,146,.07);

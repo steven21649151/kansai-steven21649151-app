@@ -821,7 +821,7 @@ body.ro-open { overflow: hidden; }
   flex-direction: column;
   gap: 4px;
 }
-.ldg-field .k { font-size: var(--f-pill); color: var(--faint); letter-spacing: .05em; }
+.ldg-field .k { font-size: var(--f-xs); color: var(--faint); letter-spacing: .05em; }
 .ldg-field input, .ldg-field select {
   padding: 8px 12px;
   border: 1px solid var(--line);
@@ -1136,7 +1136,7 @@ body.cap-open { overflow: hidden; }
 }
 .cap-preview img { max-width: 100%; max-height: 100%; display: block; }
 .cap-field { display: flex; flex-direction: column; gap: 4px; }
-.cap-field .k { font-size: var(--f-pill); color: var(--faint); letter-spacing: .05em; }
+.cap-field .k { font-size: var(--f-xs); color: var(--faint); letter-spacing: .05em; }
 .cap-field input {
   padding: 12px 12px;
   border: 1px solid var(--line);
@@ -1440,7 +1440,7 @@ body.cap-open { overflow: hidden; }
 .tk-how-inline.warn { color: var(--shu); font-weight: 700; }
 .tk-row .chev { color: var(--faint); font-size: var(--f-l); flex-shrink: 0; }
 
-.tk-form .cap-field .k { font-size: var(--f-pill); color: var(--faint); letter-spacing: .05em; }
+.tk-form .cap-field .k { font-size: var(--f-xs); color: var(--faint); letter-spacing: .05em; }
 .tk-form .cap-field select {
   padding: 12px 12px;
   border: 1px solid var(--line);

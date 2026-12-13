@@ -704,3 +704,10 @@ body.script-open .routeline { display: none !important; }
 /* 交通列：導航鈕固定在第一行右邊，文字不會把它擠到下一行 */
 .mv-line { position: relative; padding-right: 40px; }
 .mv-line > .mapmini { position: absolute; right: 0; top: 0; margin: 0; }
+
+/* 字級收斂：11 只留給小膠囊 */
+.hero .hero-en, .routeline .kanji, .day-money .dm-pct, .spot-figure .photo-credit { font-size: var(--f-xs); }
+/* 點擊範圍至少 32px */
+.fl-inline-link { display: inline-flex; align-items: center; min-height: 32px; }
+.pk-more { min-height: 32px; min-width: 32px; }
+.updatebar { white-space: nowrap; width: max-content; }

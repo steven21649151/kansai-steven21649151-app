@@ -1,6 +1,6 @@
 # 關西六日 · 隨身 App
 
-2027/3/1–3/6 大阪・奈良・京都六日行程的離線 PWA。架構沿用福岡 app（`fukuoka-steven21649151-app`），美術換成「京都和風・和紙朱印」。
+2027/3/1–3/6 大阪・奈良・京都六日行程的離線 PWA。架構沿用福岡 app（`fukuoka-steven21649151-app`），美術是「早春繪卷手帳」（櫻白和紙、韓紅、藍墨、梅枝、朱印；v1.2.0 起）。
 開發用 `serve.ps1` 或 `python -m http.server 8080` 開，正式站是 GitHub Pages：
 https://steven21649151.github.io/kansai-steven21649151-app/
 
@@ -10,7 +10,7 @@ https://steven21649151.github.io/kansai-steven21649151-app/
 - `data/days_rain.json`：雨天版（D2 動物園 → 天守閣、D5 方案 B）
 - `data/spots.json`：景點、餐廳、飯店（含大阪兩筆重複訂單提醒）
 - `data/tips.json`、`packing.json`、`guides.json`、`phrases.json`：攻略、待辦打包、機場流程、日英字卡
-- 行程改版時：改 `data/*.json`，有新字就跑 `tools/subset_serif.py` 重做標題字型
+- 行程改版時：改 `data/*.json`，有新字就跑 `tools/subset_fonts.py` 重做字型子集
 
 ## 開發
 
@@ -35,10 +35,20 @@ localStorage、IndexedDB、Cache Storage 都是共用的。所以：
 - `js/lib/migrate.js` 第一次開會把 12/12 之後記的帳、手帳、票券從舊的共用資料庫搬過來，福岡的資料只讀不刪
 - 首頁「預計總花費」讀 `data/days.json` 的 `budget`，每日右上的預算讀各天的 `costEstimate`；改行程預算時兩邊一起改GitHub Pages 是公開站，任何被 `git add` 進來的檔案都會公開。
 
+## 外觀
+
+- `css/tokens.css`：顏色、字級（只用 26／20／16／14／12，小膠囊 11）、間距（4／8／12／16／24）、圓角、陰影、深色「夜櫻」
+- `css/notebook.css`：早春繪卷手帳的版面（頁首、膠囊分頁、路線點、時間軸、行程卡、今天要注意、小插圖）和內頁共用外觀
+- `js/lib/icons.js`：全部圖示（內嵌 SVG 線條圖示）；畫面上殘留的 emoji 會被自動換成同一套圖示
+- `js/lib/art.js`：梅枝和每天最下面的小插圖
+
 ## 字型
 
-- 標題：Noto Serif TC 子集（`fonts/kansai-serif-*.woff2`，SIL OFL 1.1）
-- 手帳疊字：霞鶩文楷 TC 子集（`fonts/wenkai-tc-*.woff2`，SIL OFL 1.1，見 `fonts/OFL.txt`）
+全部放 `fonts/`，SIL OFL 1.1（見 `fonts/OFL.txt`），不連 Google Fonts。來源是 npm 的 @fontsource 套件，`tools/subset_fonts.py` 會重新產生：
+
+- 標題、分頁、時段、對話框、手帳疊字：霞鶩文楷 TC（`wenkai-tc-*.woff2`，Big5 常用字＋App 用到的字）
+- 內文：Noto Sans TC（`noto-sans-tc-*.woff2`，只含 App 用到的字）
+- 數字、時間、金額：Outfit（`outfit-*.woff2`）
 
 ## 照片
 

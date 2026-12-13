@@ -103,7 +103,7 @@ export async function render(root, params, ctx, opts = {}) {
   if (!opts.restored && nowInfo.highlightId) {
     requestAnimationFrame(() => {
       const el = root.querySelector(`[data-item-id="${nowInfo.highlightId}"]`);
-      if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (el) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   }
 }

@@ -476,7 +476,7 @@ export async function render(root, params, ctx) {
     cancelBtn.hidden = false;
     paintPreview();
     amountInput.focus();
-    amountInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    amountInput.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
   }
 
   async function onDelete(id) {

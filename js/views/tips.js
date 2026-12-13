@@ -92,7 +92,7 @@ export async function render(root, params, ctx) {
     const el = listEl.querySelector(`.tip-item[data-id="${CSS.escape(highlightId)}"]`);
     if (!el) return;
     requestAnimationFrame(() => {
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   }
 

@@ -88,6 +88,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const scrollMemory = new Map();   // hash → scrollY
 let lastHash = location.hash || '#/';
 let prevHash = null;              // 上一頁的 hash（給返回鍵決定要回哪）
+let booted = false;               // 第一次 run() 之後才開始記捲動位置
 
 function normalizeHash(h) { return h || '#/'; }
 
@@ -99,8 +100,10 @@ export function initRouter(ctx) {
   const hero = document.getElementById('hero');
 
   async function run() {
-    // 離開這頁之前把位置記下來
-    scrollMemory.set(normalizeHash(lastHash), window.scrollY);
+    // 離開這頁之前把位置記下來（第一次開 App 還沒有「上一頁」，不記，
+    // 否則打開的那一頁會被當成「返回」，不會自動捲到正在進行的卡）
+    if (booted) scrollMemory.set(normalizeHash(lastHash), window.scrollY);
+    booted = true;
 
     const currentHash = normalizeHash(location.hash);
     const prevRoute = parseHash(lastHash);
@@ -129,11 +132,15 @@ export function initRouter(ctx) {
     }
 
     const saved = scrollMemory.get(currentHash);
-    // 用 setTimeout 而不是 rAF：tab 在背景時 rAF 會被 throttle，
-    // 但捲動位置仍要準確
-    setTimeout(() => {
-      window.scrollTo({ top: saved ?? 0, behavior: 'instant' });
-    }, 0);
+    if (saved != null) {
+      // 返回：回到原本位置。用 setTimeout 而不是 rAF：tab 在背景時 rAF 會被 throttle，但捲動位置仍要準確
+      setTimeout(() => {
+        window.scrollTo({ top: saved, behavior: 'instant' });
+      }, 0);
+    } else {
+      // 新開的頁：馬上回到最上面；行程頁之後會在下一個 frame 自己捲到正在進行的卡
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     updateTabbar(route);
   }
 
