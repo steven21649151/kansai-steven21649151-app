@@ -260,8 +260,7 @@ function renderCard(it, nowInfo, ctx) {
   const tags = [];
   if (isNow)  tags.push(`<span class="pill now">正在進行</span>`);
   if (isNext) tags.push(`<span class="pill next">接下來</span>`);
-  // 時間固定的項目（status: fixed，例如航班、HARUKA、修二會）：韓紅框小章
-  if (status === 'fixed' && !isNow) tags.push(`<span class="stamp-fixed">時間固定</span>`);
+  // status: fixed 不另外蓋小章（使用者 12/14 選「不顯示」）
 
   const spot = it.spotId ? ctx.data.spots.find(s => s.id === it.spotId) : null;
   const desc = it.desc || spot?.oneLine || '';

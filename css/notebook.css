@@ -91,12 +91,15 @@ body {
 .hero .ht-v { font-family: var(--num); font-size: var(--f-m); font-weight: 700; color: var(--indigo); letter-spacing: 0; }
 .hero .ht-sub { font-family: var(--num); font-size: var(--f-xs); color: var(--mut); text-shadow: none; letter-spacing: 0; }
 
-/* ---------- 時間條＋膠囊分頁＋路線點：黏在上緣 ---------- */
+/* ---------- 膠囊分頁＋路線點黏在上緣；時間條跟著捲走 ---------- */
+/* topbar 往上多黏一個時間條的高度，所以捲動後只剩膠囊分頁和路線點留在畫面上 */
 .topbar {
+  --nowbar-h: 40px;
+  top: calc(-1 * var(--nowbar-h));
   background: color-mix(in oklab, var(--bg) 92%, transparent);
   border-bottom: 1px solid var(--rule);
 }
-.nowbar { padding: var(--s1) var(--s4); gap: var(--s2); font-size: var(--f-xs); color: var(--mut); min-height: 40px; }
+.nowbar { padding: 0 var(--s4); gap: var(--s2); font-size: var(--f-xs); color: var(--mut); height: var(--nowbar-h); box-sizing: border-box; overflow: hidden; }
 .nowbar .now { font-family: var(--num); color: var(--ink); font-weight: 500; }
 .nowbar .tripstate {
   margin-left: 0;
@@ -425,18 +428,6 @@ body {
 .pill { font-size: var(--f-pill); padding: 0 var(--s2); line-height: 18px; border-radius: 999px; font-weight: 700; }
 .pill.now { background: var(--accent); color: var(--accent-on); border-color: var(--accent); }
 .pill.next { background: var(--card); color: var(--indigo); border: 1px solid var(--indigo); }
-.stamp-fixed {
-  display: inline-block;
-  padding: 0 var(--s1);
-  border: 1.5px solid var(--accent);
-  border-radius: 4px;
-  color: var(--accent-ink);
-  font-family: var(--dis);
-  font-size: var(--f-pill);
-  font-weight: 700;
-  line-height: 16px;
-  transform: rotate(-4deg);
-}
 .ldg-pill {
   position: relative;
   display: inline-flex; align-items: center; gap: var(--s1);
