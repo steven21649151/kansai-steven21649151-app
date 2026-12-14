@@ -1,4 +1,4 @@
-// 行程列表（首頁）
+// 行程列表（首頁）：早春繪卷手帳版面——每日頭卡（梅枝＋朱印國字）、三欄時間軸、行程卡、今天要注意、當天小插圖
 import { mdInline, escapeHtml, phraseWrap } from '../lib/md.js';
 import { yen, yenRange, md, twdIfBig } from '../lib/fmt.js';
 import { mapsUrl } from '../lib/maps.js';
@@ -7,26 +7,25 @@ import { ticketedItemIds, isAvailable as dbAvailable, getAllLedger } from '../li
 import { openLedgerSheet } from '../lib/ledger_sheet.js';
 import { canLinkCard } from '../lib/plan.js';
 import { renderDayMoney, renderHeroTotal } from '../lib/budget.js';
+import { ic, KIND_ICON, MODE } from '../lib/icons.js';
+import { dayArt, plumBranch } from '../lib/art.js';
 
 const KIND_CAT = {
   flight: 'transit', transit: 'transit', meal: 'food', sight: 'sight',
   conference: 'venue', shopping: 'shop', hotel: 'hotel', free: 'transit',
 };
-const KIND_ICON = {
-  flight: '✈️', transit: '🚇', meal: '🍽', sight: '⛩',
-  conference: '🎤', shopping: '🛍', hotel: '🏨', free: '🕐',
+const KIND_ZH = {
+  flight: '航班', transit: '交通', meal: '吃', sight: '景點',
+  conference: '會議', shopping: '逛街', hotel: '住宿', free: '空檔',
 };
 const SEG_LABEL = {
   morning: '朝 · 早上', noon: '昼 · 中午', afternoon: '午後 · 下午', night: '夜 · 晚上',
 };
-const MODE_ICON = {
-  walk: '🚶', subway: '🚇', train: '🚆', bus: '🚌',
-  taxi: '🚕', boat: '⛴', car: '🚗', shinkansen: '🚄', tram: '🚋',
-};
 const SPOT_BTN = {
-  sight: '看景點 →', food: '看餐廳 →', shop: '看店家 →',
-  venue: '看會場 →', hotel: '看住宿 →',
+  sight: '看景點', food: '看餐廳', shop: '看店家',
+  venue: '看會場', hotel: '看住宿',
 };
+const WEEKDAY_FALLBACK = ['日', '一', '二', '三', '四', '五', '六'];
 
 // pay 對照表：文字、樣式、對應 tip
 const PAY_CHIP = {
@@ -78,10 +77,11 @@ export async function render(root, params, ctx, opts = {}) {
   renderHeroTotal(ctx, ledgerRows);
 
   root.innerHTML = `
-    <div class="wrap">
+    <div class="wrap day-page">
       ${renderDayHeader(day, ctx)}
-      ${renderItems(day, nowInfo, ctx)}
+      <div class="timeline">${renderItems(day, nowInfo, ctx)}</div>
       ${renderTodayTips(day, ctx)}
+      ${renderDayCloser(day)}
     </div>
   `;
 
@@ -103,48 +103,70 @@ export async function render(root, params, ctx, opts = {}) {
   if (!opts.restored && nowInfo.highlightId) {
     requestAnimationFrame(() => {
       const el = root.querySelector(`[data-item-id="${nowInfo.highlightId}"]`);
-      if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (el) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   }
 }
 
 function renderDayHeader(day, ctx) {
-  // 右上角：🎯 預算 ／ 👛 實花 ＋ 圓環（點了到帳務分析）
+  // 預算圓環小卡（點了到帳務分析）＋雨天版切換標籤
   const money = renderDayMoney(day, ctx.__ledgerRows, ctx.data.rate?.jpyToTwd);
+  const plan = renderPlanTag(day, ctx);
+  const wk = day.weekday || WEEKDAY_FALLBACK[new Date(day.date + 'T00:00:00').getDay()] || '';
+  const stay = stayOf(day, ctx);
   return `
     <header class="day-header">
+      <span class="dh-plum" aria-hidden="true">${plumBranch()}</span>
       <div class="day-topline">
-        <div class="k">${escapeHtml(day.kanji)}</div>
-        ${money}
-        <h1>${phraseWrap(day.title || '')}</h1>
-        ${renderPlanTag(day, ctx)}
+        <div class="k" aria-hidden="true"><span>${escapeHtml(day.kanji)}</span></div>
+        <div class="dh-tt">
+          <div class="date">DAY ${day.n} · ${escapeHtml(String(day.date).slice(5).replace('-', '/'))}（${escapeHtml(wk)}）</div>
+          <h1>${phraseWrap(day.title || '')}</h1>
+          ${stay ? `<div class="stay">${ic(stay.home ? 'plane' : 'bed', 'sm')}<span>${escapeHtml(stay.text)}</span></div>` : ''}
+        </div>
       </div>
-      <div class="date">${escapeHtml(md(day.date))}（${escapeHtml(day.weekday || '')}）</div>
       ${day.summary ? `<p class="summary">${mdInline(day.summary)}</p>` : ''}
+      ${(money || plan) ? `<div class="dh-r2">${money}${plan}</div>` : ''}
     </header>
   `;
+}
+
+// 「住 ○○」：當天或之前最後一個有景點資料的住宿項目；最後一天寫回台灣
+function stayOf(day, ctx) {
+  const days = ctx.data.days || [];
+  const idx = days.findIndex(d => d.n === day.n);
+  if (idx < 0) return null;
+  if (idx === days.length - 1) return { text: '回台灣', home: true };
+  for (let i = idx; i >= 0; i--) {
+    const hotels = (days[i].items || []).filter(it => it.kind === 'hotel' && it.spotId);
+    for (let j = hotels.length - 1; j >= 0; j--) {
+      const sp = (ctx.data.spots || []).find(s => s.id === hotels[j].spotId);
+      if (sp) return { text: `住 ${sp.nameZh || sp.name}` };
+    }
+  }
+  return null;
 }
 
 // 只有兩版不一樣的那幾天（D2、D5）顯示目前是哪一版，點了到設定切換
 function renderPlanTag(day, ctx) {
   if (!(ctx.data.rainDayNums || []).includes(day.n)) return '';
   const rain = ctx.data.plan !== 'sunny';
-  return `<a class="plan-tag${rain ? ' rain' : ' sunny'}" href="#/tools/settings" aria-label="切換行程版本">${rain ? '🌧 雨天版' : '☀️ 一般版 · 下雨點這裡'}</a>`;
+  return `<a class="plan-tag${rain ? ' rain' : ' sunny'}" href="#/tools/settings" aria-label="切換行程版本">${rain ? `${ic('rain', 'sm')}雨天版` : `${ic('sun', 'sm')}一般版 · 下雨點這裡`}</a>`;
 }
 
 function renderItems(day, nowInfo, ctx) {
-  const items = (day.items || []).map(it => ({ ...it, dayN: day.n }));   // 📷 按鈕帶這一天
+  const items = (day.items || []).map(it => ({ ...it, dayN: day.n }));   // 拍照按鈕帶這一天
   const parts = [];
   let prevSeg = null;
 
-  items.forEach((it, i) => {
+  items.forEach((it) => {
     if (it.segment && it.segment !== prevSeg) {
       parts.push(`<div class="segdiv"><span class="label">${SEG_LABEL[it.segment] || it.segment}</span></div>`);
       prevSeg = it.segment;
     }
 
     if (it.kind === 'transit' && !it.asCard) {
-      parts.push(renderCommute(it, ctx));
+      parts.push(renderCommute(it, ctx, nowInfo));
       return;
     }
 
@@ -154,130 +176,151 @@ function renderItems(day, nowInfo, ctx) {
                  : (it.mapQuery ? { mapQuery: it.mapQuery } : null);
       parts.push(renderTransit(it.transit, spot));
     }
-    parts.push(renderCard(it, nowInfo, ctx));
+    const isNow = nowInfo.nowId === it.id;
+    parts.push(`
+      <div class="tl-row${isNow ? ' is-now' : ''}" data-kind="${escapeHtml(it.kind || '')}">
+        <div class="tl-time num">${escapeHtml(it.time || '')}</div>
+        <div class="tl-rail" aria-hidden="true"><i></i></div>
+        ${renderCard(it, nowInfo, ctx)}
+      </div>`);
   });
 
   return items.length ? parts.join('') : `<div class="empty">這天還沒有項目</div>`;
 }
 
-function renderCommute(it, ctx) {
-  const modeIcon = MODE_ICON[it.transit?.mode] || '🚇';
+function modeCap(mode) {
+  const m = MODE[mode] || MODE.train;
+  const key = MODE[mode] ? mode : 'train';
+  return `<span class="mode-cap" data-mode="${escapeHtml(key)}">${ic(m[1], 'sm')}${m[0]}</span>`;
+}
+
+function navBtn(query, mode) {
+  return `<a class="mapmini" href="${mapsUrl(query, mode)}" target="_blank" rel="noopener" aria-label="用 Google Maps 導航">${ic('map', 'sm')}</a>`;
+}
+
+// 純通勤（transit、不是 asCard）：不做成卡，一行字＋下一行小字 detail
+function renderCommute(it, ctx, nowInfo) {
   const t = escapeHtml(it.time || '');
   const title = escapeHtml(it.title || '');
-  const detail = it.transit?.detail;
-  const suffix = detail
-    ? ` · ${mdInline(detail)}`
-    : (it.transit?.minutes ? ` · ${it.transit.minutes} 分` : '');
+  const detail = it.transit?.detail
+    ? mdInline(it.transit.detail)
+    : (it.transit?.minutes ? `${it.transit.minutes} 分` : '');
   const costText = (it.pay === 'free' && it.cost && it.cost.max === 0) ? '' : yenRange(it.cost);
   const twdText = twdIfBig(it.cost, ctx.data.rate?.jpyToTwd, 500);
-  const costParts = costText ? `<span class="cost nw">${costText}</span>` : '';
-  const twdSpan = twdText ? ` <span class="approx">≈ ${twdText}</span>` : '';
+  const costParts = costText ? `<span class="cost num nw">${costText}</span>` : '';
+  const twdSpan = twdText ? `<span class="approx num">≈ ${twdText}</span>` : '';
   const pay = renderPayChip(it.pay);
-  const nav = it.mapQuery
-    ? `<a class="mapmini" href="${mapsUrl(it.mapQuery, it.transit?.mode)}" target="_blank" rel="noopener" aria-label="用 Google Maps 導航">🗺</a>`
-    : '';
+  const nav = it.mapQuery ? navBtn(it.mapQuery, it.transit?.mode) : '';
   const meta = (costParts || twdSpan || pay) ? `<span class="meta">${costParts}${twdSpan}${pay}</span>` : '';
+  const isNow = nowInfo && nowInfo.nowId === it.id;
+  const isNext = nowInfo && nowInfo.nextId === it.id;
+  const tag = isNow ? '<span class="pill now">正在進行</span>' : (isNext ? '<span class="pill next">接下來</span>' : '');
 
   return `
-    <div class="commute" data-item-id="${escapeHtml(it.id)}"${it.pay ? ` data-pay="${escapeHtml(it.pay)}"` : ''}>
-      <span class="mode" aria-hidden="true">${modeIcon}</span>
-      <span class="t">${t}</span>
-      <span class="body"><b>${title}</b>${suffix}${meta}</span>
-      ${nav}
+    <div class="tl-row move commute${isNow ? ' is-now' : ''}" data-item-id="${escapeHtml(it.id)}"${it.pay ? ` data-pay="${escapeHtml(it.pay)}"` : ''}>
+      <div class="tl-time num">${t}</div>
+      <div class="tl-rail" aria-hidden="true"><i></i></div>
+      <div class="tl-body">
+        <div class="mv-line">${modeCap(it.transit?.mode)}<b class="mv-title">${title}</b>${tag}${meta}${nav}</div>
+        ${detail ? `<div class="mv-detail">${detail}</div>` : ''}
+      </div>
     </div>
   `;
 }
 
+// 卡片前面的走路／移動列
 function renderTransit(t, destSpot) {
-  const modeIcon = MODE_ICON[t.mode] || '↳';
   const body = t.detail || (t.minutes ? `${t.minutes} 分` : (t.mode || ''));
-  const nav = destSpot?.mapQuery
-    ? `<a class="mapmini" href="${mapsUrl(destSpot.mapQuery, t.mode)}" target="_blank" rel="noopener" aria-label="用 Google Maps 導航">🗺</a>`
-    : '';
+  const nav = destSpot?.mapQuery ? navBtn(destSpot.mapQuery, t.mode) : '';
   const costText = t.cost ? yenRange(t.cost) : '';
   const pay = renderPayChip(t.pay);
   return `
-    <div class="transit-row">
-      <span class="mode">${modeIcon}</span>
-      <span class="body">${mdInline(body)}${(costText || pay) ? `<span class="meta">${costText ? `<span class="cost mono nw">${costText}</span>` : ''}${pay}</span>` : ''}</span>
-      ${nav}
+    <div class="tl-row move transit-row">
+      <div class="tl-time"></div>
+      <div class="tl-rail" aria-hidden="true"><i></i></div>
+      <div class="tl-body">
+        <div class="mv-line">${modeCap(t.mode)}<span class="mv-text">${mdInline(body)}</span>${(costText || pay) ? `<span class="meta">${costText ? `<span class="cost num nw">${costText}</span>` : ''}${pay}</span>` : ''}${nav}</div>
+      </div>
     </div>
   `;
 }
 
 function renderCard(it, nowInfo, ctx) {
   const cat = KIND_CAT[it.kind] || 'transit';
-  const icon = KIND_ICON[it.kind] || '•';
   const status = it.status || 'normal';
   const isNow = nowInfo.nowId === it.id;
   const isNext = nowInfo.nextId === it.id;
   const hlClass = isNow ? ' now' : (isNext ? ' next' : '');
 
   const time = it.time
-    ? `<span class="time mono nw">${escapeHtml(it.time)}${it.endTime ? '–' + escapeHtml(it.endTime) : ''}</span>`
+    ? `<span class="time num nw">${escapeHtml(it.time)}${it.endTime ? '–' + escapeHtml(it.endTime) : ''}</span>`
     : '';
+  const kindZh = KIND_ZH[it.kind] ? `<span class="kind"> · ${KIND_ZH[it.kind]}</span>` : '';
 
   const tags = [];
   if (isNow)  tags.push(`<span class="pill now">正在進行</span>`);
   if (isNext) tags.push(`<span class="pill next">接下來</span>`);
+  // status: fixed 不另外蓋小章（使用者 12/14 選「不顯示」）
 
   const spot = it.spotId ? ctx.data.spots.find(s => s.id === it.spotId) : null;
   const desc = it.desc || spot?.oneLine || '';
+  const jp = spot && spot.name && spot.name !== it.title && spot.name !== spot.nameZh ? spot.name : '';
   const tipsHtml = renderTipsBlock(it.tips);
   const costHtml = renderCostRow(it, ctx, spot);
   const buyHtml = renderBuyLine(it, spot);
   const altsHtml = renderAlts(it, ctx);
 
+  const primary = [];
   const actions = [];
   // 今天以後的行程：手帳照片連到這張卡（不只景點）；機票卡不放
   const cardDate = (ctx.data.days.find(d => d.n === it.dayN) || {}).date || '';
   const linkCard = canLinkCard(cardDate) && it.kind !== 'flight';
   const jrnItem = linkCard ? ` data-jrn-item="${escapeHtml(it.id)}"` : '';
   if (it.spotId && spot) {
-    const label = SPOT_BTN[spot.category] || '看更多 →';
-    actions.push(`<a class="btn" href="#/spot/${encodeURIComponent(it.spotId)}">${label}</a>`);
+    const label = SPOT_BTN[spot.category] || '看更多';
+    primary.push(`<a class="btn btn-primary" href="#/spot/${encodeURIComponent(it.spotId)}">${label}${ic('right', 'sm')}</a>`);
     if (spot.mapQuery) {
-      actions.push(`<a class="btn btn-icon" href="${mapsUrl(spot.mapQuery)}" target="_blank" rel="noopener" aria-label="用 Google Maps 導航">🗺</a>`);
+      actions.push(`<a class="btn btn-icon" href="${mapsUrl(spot.mapQuery)}" target="_blank" rel="noopener" aria-label="用 Google Maps 導航" title="導航">${ic('map')}</a>`);
     }
-    // 手帳：小圖示按鈕，跟 🗺 並排
-    actions.push(`<button type="button" class="btn btn-icon" data-jrn-spot="${escapeHtml(it.spotId)}"${jrnItem} data-jrn-day="${it.dayN || ''}" aria-label="拍照記錄">📷</button>`);
+    // 手帳：小圖示按鈕，跟導航並排
+    actions.push(`<button type="button" class="btn btn-icon" data-jrn-spot="${escapeHtml(it.spotId)}"${jrnItem} data-jrn-day="${it.dayN || ''}" aria-label="拍照記錄" title="拍照記錄">${ic('camera')}</button>`);
   } else if (linkCard) {
-    actions.push(`<button type="button" class="btn btn-icon"${jrnItem} data-jrn-day="${it.dayN || ''}" aria-label="拍照記錄">📷</button>`);
+    actions.push(`<button type="button" class="btn btn-icon"${jrnItem} data-jrn-day="${it.dayN || ''}" aria-label="拍照記錄" title="拍照記錄">${ic('camera')}</button>`);
   }
   // 文A：開啟對話字卡，跳到 phraseScene 指定的場景（沒指定就不顯示）
   const phraseScene = it.phraseScene || null;
   if (phraseScene) {
-    actions.push(`<a class="btn btn-icon btn-trans" href="#/tools/phrases?scene=${encodeURIComponent(phraseScene)}" aria-label="開啟對話字卡"><span class="trans-ico" aria-hidden="true">文<small>A</small></span></a>`);
+    actions.push(`<a class="btn btn-icon btn-trans" href="#/tools/phrases?scene=${encodeURIComponent(phraseScene)}" aria-label="開啟對話字卡" title="對話字卡"><span class="trans-ico" aria-hidden="true">文<small>A</small></span></a>`);
   }
-  // 🎫：這個 item 有票券 → 跳到 tickets 頁
+  // 票券：這個 item 有票券 → 跳到 tickets 頁
   if (ctx.__ticketedItemIds && ctx.__ticketedItemIds.has(it.id)) {
-    actions.push(`<a class="btn btn-icon" href="#/tools/tickets" aria-label="打開票券頁">🎫</a>`);
+    actions.push(`<a class="btn btn-icon" href="#/tools/tickets" aria-label="打開票券頁" title="票券">${ic('ticket')}</a>`);
   }
-  // 特定行程項目的外部 App 連結
+  // 流程怎麼走（機場、公車）：保留文字，做成框線膠囊
   if (it.guideId) {
-    actions.push(`<a class="btn" href="#/guide/${encodeURIComponent(it.guideId)}">✈️ 流程怎麼走 →</a>`);
+    primary.push(`<a class="btn btn-outline" href="#/guide/${encodeURIComponent(it.guideId)}">${ic('plane', 'sm')}流程怎麼走${ic('right', 'sm')}</a>`);
   }
   // 自訂連結：days item 的選填欄位 links: [{ href, label }]
   for (const l of it.links || []) {
-    actions.push(`<a class="btn" href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`);
+    primary.push(`<a class="btn btn-outline" href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`);
   }
 
-  // 右上角：這一格已經記了多少錢（只有 > 0 才顯示）。放在 row1 最右邊、tags 後面，跟 APCCAS 立牌（row1 已退位）與「正在進行」pill 不會重疊
+  // 右上角：這一格已經記了多少錢（只有 > 0 才顯示），點了開記帳明細
   let spendHtml = '';
   try {
     const spent = ctx.__ledgerByItem && ctx.__ledgerByItem.get(it.id);
     if (spent > 0) {
       const date = (ctx.data.days.find(d => d.n === it.dayN) || {}).date || '';
-      spendHtml = `<button type="button" class="ldg-pill" data-ldg-item="${escapeHtml(it.id)}" data-ldg-date="${escapeHtml(date)}" data-ldg-title="${escapeHtml(String(it.title || '').replace(/[*`]/g, ''))}" aria-label="這一格已記 ${yen(spent)}，點了看明細">💴 ${yen(spent)}</button>`;
+      spendHtml = `<button type="button" class="ldg-pill" data-ldg-item="${escapeHtml(it.id)}" data-ldg-date="${escapeHtml(date)}" data-ldg-title="${escapeHtml(String(it.title || '').replace(/[*`]/g, ''))}" aria-label="這一格已記 ${yen(spent)}，點了看明細">${ic('banknote', 'sm')}<span class="num">${yen(spent)}</span></button>`;
     }
   } catch { spendHtml = ''; }
 
-  // 還沒記帳的卡：按鈕列多一顆 💴＋ 直接記一筆（機票、已付、免費的不顯示）；存完回到這一頁同一個位置
+  // 還沒記帳的卡：按鈕列多一顆「記一筆」（機票、已付、免費的不顯示）；存完回到這一頁同一個位置
   try {
     if (!spendHtml && it.kind !== 'flight' && it.pay !== 'paid' && it.pay !== 'free') {
       const date = (ctx.data.days.find(d => d.n === it.dayN) || {}).date || '';
       if (date) {
-        actions.push(`<a class="btn btn-icon" href="#/tools/ledger?date=${encodeURIComponent(date)}&item=${encodeURIComponent(it.id)}&back=1" aria-label="記一筆">💴＋</a>`);
+        actions.push(`<a class="btn btn-icon" href="#/tools/ledger?date=${encodeURIComponent(date)}&item=${encodeURIComponent(it.id)}&back=1" aria-label="記一筆" title="記一筆">${ic('addyen')}</a>`);
       }
     }
   } catch { /* 快速記帳按鈕出錯就不顯示，卡片照常 */ }
@@ -286,17 +329,17 @@ function renderCard(it, nowInfo, ctx) {
     ? ` data-apccas data-apccas-label="${it.apccasHighlight ? '你的報告' : 'APCCAS'}"${it.apccasHighlight ? ' data-apccas-highlight' : ''}`
     : '';
 
+  const allActions = primary.concat(actions);
   return `
-    <article class="card${hlClass}" data-cat="${cat}" data-status="${status}" data-item-id="${escapeHtml(it.id)}"${apccasAttr}>
-      <div class="barleft"></div>
+    <article class="card${hlClass}" data-cat="${cat}" data-kind="${escapeHtml(it.kind || '')}" data-status="${status}" data-item-id="${escapeHtml(it.id)}"${apccasAttr}>
       <div class="inner">
         <div class="row1">
-          ${time}
-          <span class="iconbox" aria-hidden="true">${icon}</span>
-          <span class="tags">${tags.join('')}</span>
-          ${spendHtml}
+          <span class="iconbox" aria-hidden="true">${ic(KIND_ICON[it.kind] || 'clock', 'sm')}</span>
+          <span class="when">${time}${kindZh}</span>
+          <span class="tags">${tags.join('')}${spendHtml}</span>
         </div>
-        <div class="title">${phraseWrap(it.title || '')}</div>
+        <div class="title"><mark>${phraseWrap(it.title || '')}</mark></div>
+        ${jp ? `<div class="jp">${escapeHtml(jp)}</div>` : ''}
         <div class="segs">
           ${desc ? `<div class="desc">${mdInline(desc)}</div>` : ''}
           ${buyHtml}
@@ -304,17 +347,16 @@ function renderCard(it, nowInfo, ctx) {
           ${altsHtml}
           ${costHtml}
         </div>
-        ${actions.length ? `<div class="actions">${actions.join('')}</div>` : ''}
+        ${allActions.length ? `<div class="actions">${allActions.join('')}</div>` : ''}
       </div>
     </article>
   `;
 }
 
-// 每日底部：今天要注意的 N 條（用 tips.days 過濾，days=null 不算）
+// 每日底部：今天要注意的 N 條（用 tips.days 過濾，days=null 不算；雨天版用 rainDays）
 function renderTodayTips(day, ctx) {
   const tips = ctx.data.tips || [];
   const today = day.n;
-  // 選雨天版時，有 rainDays 的 tip 用 rainDays 判斷，沒有的照舊用 days
   const rain = ctx.data.plan === 'rain';
   const list = tips.filter(t => {
     const ds = rain && Array.isArray(t.rainDays) ? t.rainDays : t.days;
@@ -322,22 +364,42 @@ function renderTodayTips(day, ctx) {
   });
   if (!list.length) return '';
   const RANK = { critical: 0, important: 1, info: 2 };
+  const SEV_ZH = { critical: '重要', important: '注意', info: '資訊' };
   list.sort((a, b) => (RANK[a.severity] ?? 9) - (RANK[b.severity] ?? 9));
   const items = list.map(t => {
     const sev = t.severity || 'info';
     return `
       <li class="sev-${sev === 'critical' ? 'crit' : sev === 'important' ? 'imp' : 'info'}">
-        <span class="dot" aria-hidden="true"></span>
-        <a class="text" href="#/tools/tips?highlight=${encodeURIComponent(t.id)}">${escapeHtml(t.title || '')}</a>
-        <span class="chev">›</span>
+        <a class="text" href="#/tools/tips?highlight=${encodeURIComponent(t.id)}">
+          <span class="dot" aria-label="${SEV_ZH[sev] || '資訊'}"></span>
+          <span class="t">${escapeHtml(t.title || '')}</span>
+          <span class="chev" aria-hidden="true">${ic('chevright', 'sm')}</span>
+        </a>
       </li>
     `;
   }).join('');
   return `
     <section class="today-tips">
-      <div class="head">💡 今天要注意的 ${list.length} 條</div>
+      <div class="head">${ic('bulb')}今天要注意的 ${list.length} 條</div>
       <ul>${items}</ul>
     </section>
+  `;
+}
+
+// 最下面：當天小插圖＋對話框（summary 裡含「休、記得、一開門、人少、前」的那句，沒有就用最後一句）
+function renderDayCloser(day) {
+  const parts = String(day.summary || '').replace(/\*\*|`/g, '').split('。').map(x => x.trim()).filter(Boolean);
+  // 關鍵字照這個順序找（「前」最常誤中地名，例如千日前，放最後）
+  const KEYS = ['休', '記得', '一開門', '人少', '前'];
+  let line = '';
+  for (const k of KEYS) { line = parts.find(x => x.includes(k)) || ''; if (line) break; }
+  if (!line) line = parts[parts.length - 1] || '';
+  if (!line) return '';
+  return `
+    <div class="day-closer">
+      <span class="dc-art" aria-hidden="true">${dayArt(day.n)}</span>
+      <p class="bubble">${escapeHtml(line)}。</p>
+    </div>
   `;
 }
 
@@ -345,7 +407,7 @@ function renderTipsBlock(tips) {
   if (!Array.isArray(tips) || tips.length === 0) return '';
   const items = tips.map((t, i) => `
     <li>
-      <span class="lead" aria-hidden="true">${i === 0 ? '💡' : '·'}</span>
+      <span class="lead" aria-hidden="true">${i === 0 ? ic('bulb', 'sm') : '·'}</span>
       <span class="body">${mdInline(t)}</span>
     </li>
   `).join('');
@@ -354,20 +416,22 @@ function renderTipsBlock(tips) {
 
 function renderCostRow(it, ctx, spot) {
   const label = yenRange(it.cost);
-  const payChip = renderPayChip(it.pay) + renderPxChip(spot);
+  // 免費：花費和付款方式都是「免費」時只顯示一次
+  const freeTwice = label === '免費' && it.pay === 'free';
+  const payChip = (freeTwice ? '' : renderPayChip(it.pay)) + renderPxChip(spot);
   if (!label && !payChip) return '';
   const twdText = twdIfBig(it.cost, ctx.data.rate?.jpyToTwd, 500);
-  const money = label ? `<span class="ico">💴</span><span class="nw">${label}</span>` : '';
-  const twdSpan = twdText ? ` <span class="approx">≈ ${twdText}</span>` : '';
+  const money = label ? `<span class="ico" aria-hidden="true">${ic('yen', 'sm')}</span><span class="amt num nw">${label}</span>` : '';
+  const twdSpan = twdText ? `<span class="approx num">≈ ${twdText}</span>` : '';
   return `<div class="cost-row">${money}${twdSpan}${payChip}</div>`;
 }
 
-// 📱全支付：spot 的 pxpay 是 "yes"（確定收 PayPay）或 "some"（部分店家收）。點了跳到 tp-pxpay
+// 全支付：spot 的 pxpay 是 "yes"（確定收 PayPay）或 "some"（部分店家收）。點了跳到 tp-pxpay
 function renderPxChip(spot) {
   const v = spot && spot.pxpay;
   if (v !== 'yes' && v !== 'some') return '';
-  const text = v === 'yes' ? '📱全支付' : '📱部分店家';
-  return `<button type="button" class="paychip pxpay" data-tip="tp-pxpay" aria-label="${text}｜點看攻略">${text}</button>`;
+  const text = v === 'yes' ? '全支付' : '部分店家';
+  return `<button type="button" class="paychip pxpay" data-tip="tp-pxpay" aria-label="${text}｜點看攻略">${ic('phone', 'sm')}${text}</button>`;
 }
 
 function renderPayChip(pay) {
@@ -377,18 +441,17 @@ function renderPayChip(pay) {
   const cls = spec.cls ? ` ${spec.cls}` : '';
   if (spec.tipId) {
     // 有 tip 的：做成鍵盤可達的 <button>，全域 handler 抓 data-tip 跳到那條
-    return `<button type="button" class="paychip${cls}" data-tip="${spec.tipId}" aria-label="${spec.text}｜點看攻略">${spec.text}</button>`;
+    return `<button type="button" class="paychip has-tip${cls}" data-tip="${spec.tipId}" aria-label="${spec.text}｜點看攻略">${spec.text}${ic('chevright', 'xs')}</button>`;
   }
   return `<span class="paychip${cls}">${spec.text}</span>`;
 }
 
-
-// 🛍 推薦：把 spot.buy 每項的短名接成一行，整行連到內頁（不顯示件數、不做勾選）
+// 推薦伴手禮：把 spot.buy 每項的短名接成一行，整行連到內頁（不顯示件數、不做勾選）
 function renderBuyLine(it, spot) {
   const buy = Array.isArray(spot?.buy) ? spot.buy : [];
   if (!it.spotId || buy.length === 0) return '';
   const names = buy.map(b => b.zh || b.name).filter(Boolean).join('、');
-  return `<a class="buy-line" href="#/spot/${encodeURIComponent(it.spotId)}">🛍 推薦：${escapeHtml(names)}</a>`;
+  return `<a class="buy-line" href="#/spot/${encodeURIComponent(it.spotId)}">${ic('bag', 'sm')}<span>推薦：${escapeHtml(names)}</span></a>`;
 }
 
 // 「也可以選：」備選 chip（餐廳卡的 alts：spot id 陣列），點了進該 spot 內頁
@@ -396,6 +459,6 @@ function renderAlts(it, ctx) {
   const alts = (it.alts || []).map(id => (ctx.data.spots || []).find(s => s.id === id)).filter(Boolean);
   if (!alts.length) return '';
   return `<div class="alts-row"><span class="alts-k">也可以選：</span>${
-    alts.map(s => `<a class="alt-chip" href="#/spot/${encodeURIComponent(s.id)}">${escapeHtml(s.nameZh || s.name || s.id)}${s.pxpay === 'yes' ? '<small class="alt-px" aria-label="可用全支付"> 📱</small>' : ''}</a>`).join('')
+    alts.map(s => `<a class="alt-chip" href="#/spot/${encodeURIComponent(s.id)}">${escapeHtml(s.nameZh || s.name || s.id)}${s.pxpay === 'yes' ? `<span class="alt-px" aria-label="可用全支付">${ic('phone', 'xs')}</span>` : ''}</a>`).join('')
   }</div>`;
 }

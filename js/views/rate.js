@@ -9,7 +9,7 @@ export async function render(root, params, ctx) {
   root.innerHTML = `
     <div class="wrap">
       <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
-      <h1 style="font-family:var(--dis);font-size:22px;margin:14px 0 6px">匯率</h1>
+      <h1 class="page-title">匯率</h1>
 
       <div class="rate-hero" id="rateHero"></div>
 
@@ -138,9 +138,9 @@ function fmtAsOf(r) {
 }
 
 function renderCaveat(r) {
-  if (r.tag === 'live')   return `<div class="faint tiny" style="margin-top:6px">即期參考匯率，實際換鈔以銀行現金賣出為準，通常略差 1–2%。</div>`;
-  if (r.tag === 'stale')  return `<div class="faint tiny" style="margin-top:6px">目前離線或抓不到最新值，用的是先前抓到的即期參考。</div>`;
-  if (r.tag === 'base')   return `<div class="faint tiny" style="margin-top:6px">內建基準值。有網路時會自動更新為即期參考。</div>`;
-  if (r.tag === 'override') return `<div class="faint tiny" style="margin-top:6px">你設定的值。按「恢復自動」會回到線上／基準值。</div>`;
+  if (r.tag === 'live')   return `<div class="faint tiny" style="margin-top:8px">即期參考匯率，實際換鈔以銀行現金賣出為準，通常略差 1–2%。</div>`;
+  if (r.tag === 'stale')  return `<div class="faint tiny" style="margin-top:8px">目前離線或抓不到最新值，用的是先前抓到的即期參考。</div>`;
+  if (r.tag === 'base')   return `<div class="faint tiny" style="margin-top:8px">內建基準值。有網路時會自動更新為即期參考。</div>`;
+  if (r.tag === 'override') return `<div class="faint tiny" style="margin-top:8px">你設定的值。按「恢復自動」會回到線上／基準值。</div>`;
   return '';
 }

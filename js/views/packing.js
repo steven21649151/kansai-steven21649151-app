@@ -46,7 +46,7 @@ export async function render(root, params, ctx) {
   root.innerHTML = `
     <div class="wrap">
       <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
-      <h1 style="font-family:var(--dis);font-size:22px;margin:14px 0 6px">打包清單</h1>
+      <h1 class="page-title">打包清單</h1>
       <div class="pk-progress">
         <div class="bar"><div class="fill" id="pkFill" style="width:0%"></div></div>
         <div class="txt"><span id="pkDone">0</span> / <span>${totalCount}</span></div>

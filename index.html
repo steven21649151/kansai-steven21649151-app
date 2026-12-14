@@ -6,7 +6,8 @@
   <title>關西六日 2027</title>
   <meta name="description" content="關西六日（大阪・奈良・京都）行程隨身 App" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#1F1B16" />
+  <meta name="theme-color" content="#FFF6F1" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1F1A1B" media="(prefers-color-scheme: dark)" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -14,40 +15,44 @@
   <link rel="stylesheet" href="./css/tokens.css" />
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/components.css" />
-  <link rel="stylesheet" href="./css/kyoto.css" />
+  <link rel="stylesheet" href="./css/notebook.css" />
 </head>
 <body>
   <div class="page">
-    <!-- Hero 一定在最上面（router 決定要不要顯示）；預計總花費由 js/lib/budget.js 填 -->
+    <!-- 頁首（原本的 hero）：梅花印＋關西六日＋朱印；預計總花費由 js/lib/budget.js 填；只在行程頁顯示（router 決定） -->
     <section class="hero" id="hero" hidden>
-      <svg class="hero-art" viewBox="0 0 150 176" aria-hidden="true">
-        <circle class="sun" cx="98" cy="58" r="34"></circle>
-        <g class="pagoda">
-          <rect x="72" y="18" width="4" height="22"></rect>
-          <path d="M44 44 L104 44 L114 52 L34 52 Z"></path><rect x="54" y="52" width="40" height="14"></rect>
-          <path d="M38 66 L110 66 L120 75 L28 75 Z"></path><rect x="52" y="75" width="44" height="15"></rect>
-          <path d="M32 90 L116 90 L127 100 L21 100 Z"></path><rect x="50" y="100" width="48" height="16"></rect>
-          <path d="M26 116 L122 116 L134 127 L14 127 Z"></path><rect x="48" y="127" width="52" height="17"></rect>
-          <path d="M20 144 L128 144 L142 156 L6 156 Z"></path><rect x="46" y="156" width="56" height="20"></rect>
-        </g>
-      </svg>
-      <div class="hero-text">
-        <div class="hero-en" aria-hidden="true">OSAKA · NARA · KYOTO</div>
-        <div class="hero-title">關西六日</div>
-        <div class="hero-sub">二〇二七 · 早春 · 3/1–3/6</div>
-        <div class="hero-total" id="heroTotal" hidden></div>
+      <div class="hero-brand">
+        <svg class="ume-mark" viewBox="0 0 52 52" aria-hidden="true">
+          <circle cx="26" cy="26" r="23" class="um-ring"></circle>
+          <g transform="translate(26 27)" class="um-petal">
+            <ellipse rx="6" ry="8.8" cy="-8.2" transform="rotate(0)"></ellipse>
+            <ellipse rx="6" ry="8.8" cy="-8.2" transform="rotate(72)"></ellipse>
+            <ellipse rx="6" ry="8.8" cy="-8.2" transform="rotate(144)"></ellipse>
+            <ellipse rx="6" ry="8.8" cy="-8.2" transform="rotate(216)"></ellipse>
+            <ellipse rx="6" ry="8.8" cy="-8.2" transform="rotate(288)"></ellipse>
+            <circle r="3.3" class="um-core"></circle>
+          </g>
+        </svg>
+        <div class="hero-text">
+          <div class="hero-title">關西六日</div>
+          <div class="hero-sub">二〇二七 · 早春 · 3/1–3/6</div>
+          <div class="hero-en">OSAKA · NARA · KYOTO</div>
+        </div>
       </div>
+      <div class="hero-stamp" aria-hidden="true"><span>早春</span><span>関西</span></div>
+      <div class="hero-total" id="heroTotal" hidden></div>
     </section>
 
-    <!-- 分頁在 hero 之下，捲動時 sticky 吸到畫面上緣 -->
+    <!-- 時間條＋膠囊分頁＋路線點選天：捲動時黏在畫面上緣 -->
     <header class="topbar">
       <div class="nowbar">
         <span class="now" id="nowtime">—</span>
         <span class="tripstate" id="tripstate"></span>
         <button class="rate-btn" id="rateBtn" type="button"
-                aria-label="打開匯率換算" title="匯率換算">💱</button>
+                aria-label="打開匯率換算" title="匯率換算"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg><span>匯率</span></button>
       </div>
-      <nav class="tabbar" id="tabbar" aria-label="日期切換"></nav>
+      <nav class="tabbar" id="tabbar" aria-label="分頁"></nav>
+      <nav class="routeline" id="routeline" aria-label="日期切換" hidden></nav>
     </header>
 
     <main id="outlet"><div class="empty">載入中…</div></main>

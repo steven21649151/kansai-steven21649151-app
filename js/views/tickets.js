@@ -26,7 +26,7 @@ export async function render(root, params, ctx) {
     root.innerHTML = `
       <div class="wrap">
         <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
-        <h1 style="font-family:var(--dis);font-size:22px;margin:14px 0 6px">票券</h1>
+        <h1 class="page-title">票券</h1>
         <div class="empty">這個瀏覽器不允許儲存（可能是隱私模式）。票券暫時不能用。</div>
       </div>`;
     return;
@@ -39,7 +39,7 @@ export async function render(root, params, ctx) {
     <div class="wrap">
       <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
       <div class="jrn-topline">
-        <h1 style="font-family:var(--dis);font-size:22px">票券</h1>
+        <h1 class="page-title">票券</h1>
         <div class="spacer"></div>
         <button type="button" class="btn btn-primary" id="tkAdd">＋ 加一張</button>
       </div>

@@ -1,173 +1,139 @@
 /* ============================================================
-   設計 token：京都和風（和紙・墨・朱印）
+   設計 token：早春繪卷手帳（櫻白和紙・韓紅・藍墨・梅枝・朱印）
    淺色：:root
    系統深色（跟隨）：@media prefers-color-scheme: dark 且未手動指定 light
-   手動深色：[data-theme="dark"]
+   手動深色：[data-theme="dark"]（夜櫻）
+   舊變數名（--page、--shu、--matcha…）保留，對到新顏色，內頁不用改也會換成新外觀
    ============================================================ */
 
 :root {
-  /* 底：和紙 */
-  --page: #F4EFE4;
-  --card: #FBF8F1;
-  --soft: #ECE5D6;
+  /* ---- 字級：全 app 只用這 5 種（小膠囊 11） ---- */
+  --f-xl: 26px;   /* app 名稱 */
+  --f-l: 20px;    /* 每日標題、頁面標題 */
+  --f-m: 16px;    /* 店名、景點名 */
+  --f-s: 14px;    /* 內文、說明、交通 */
+  --f-xs: 12px;   /* 時間、日文名、標籤、花費 */
+  --f-pill: 11px; /* 小膠囊 */
 
-  /* 字：墨 */
-  --ink:   #1F1B16;
-  --ink2:  #4A4339;
-  --faint: #6B6152;
-  --line:  #DDD3C0;
+  /* ---- 間距：只用 4、8、12、16、24 ---- */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
 
-  /* 主色：朱印；副色：抹茶 */
-  --shu: #B5332A;
-  --matcha: #5E6B3A;
+  /* ---- 圓角、框線、陰影 ---- */
+  --r-s: 8px; --r-m: 12px; --r-l: 16px;
+  --bw: 1.25px; --bw2: 1.5px;
+  --sh-s: 0 1px 0 rgba(90,74,71,.18), 0 6px 14px -8px rgba(90,74,71,.35);
+  --sh-l: 0 2px 0 rgba(90,74,71,.15), 0 10px 24px -12px rgba(90,74,71,.4);
 
-  /* 頁首：墨底、五重塔剪影、朱色太陽 */
-  --hero-bg: #1F1B16;
-  --hero-ink: #F4EFE4;
-  --hero-sub: #C9BFA9;
-  --hero-pagoda: #3A332B;
-  --hero-sun: #B5332A;
+  /* ---- 新色票 ---- */
+  --bg: #FFF6F1;            /* 櫻白 */
+  --ink: #2E2A2B;           /* 墨 */
+  --mut: #746562;           /* 次要文字（定稿 #8A7B78 在櫻白上對比只有 3.8，加深到 5.2 才過 4.5:1） */
+  --frame: #5A4A47;         /* 卡片框線 */
+  --rule: #E3C9C2;          /* 分隔線 */
+  --card: #FFFDFB;
+  --indigo: #264348;        /* 藍墨：標題、主要按鈕、金額 */
+  --indigo-ink: #FFF6F1;    /* 藍墨底上的字 */
+  --accent: #C91F37;        /* 韓紅：唯一強調色 */
+  --accent-ink: #A8182D;    /* 韓紅文字 */
+  --accent-on: #FFF6F1;     /* 韓紅底上的字 */
+  --accent-soft: #FBE3E6;
+  --mark: #F9D3D8;          /* 螢光筆淡櫻 */
+  --tip-bg: #F4F7EF;        /* 小提醒底 */
+  --blossom: #F3B9C1;       /* 梅花櫻色 */
+  --blossom2: #FFFDFB;      /* 白梅 */
+  --branch: #5A4A47;        /* 梅枝墨線 */
+  --rail-move: #9FB3B5;     /* 交通圓點藍灰 */
+  --sev-crit: #C91F37; --sev-imp: #C66B27; --sev-info: #6E8F92;
+  --sev-imp-ink: #8F4A16;   /* 金茶當文字用（加深到對比 4.5 以上） */
+  --dayhead-from: #FFFDFB; --dayhead-to: #FFF1EE;
+  --pattern-a: rgba(246,201,207,.35);
+  --pattern-b: rgba(107,147,98,.1);
 
-  /* 卡片陰影：和紙上只留很淡的影 */
-  --shadow-card: 0 1px 0 rgba(31,27,22,.04), 0 8px 18px -16px rgba(31,27,22,.35);
+  /* 類別底色 */
+  --cat-food: #F7D9DD; --cat-sight: #F3E2B3; --cat-shop: #DCE8D3; --cat-hotel: #D5E2E4;
+  --cat-transit: #D5E2E4; --cat-free: #F1E6E1;
+  /* 交通膠囊 */
+  --mode-train: #D5E2E4; --mode-subway: #E4DAEA; --mode-bus: #DCE8D3; --mode-tram: #F6DFC8; --mode-walk: #F1E6E1;
 
-  /* 字型：標題用明體（Noto Serif TC 子集），內文用系統黑體 */
-  --dis:  "KansaiSerif", "Noto Serif TC", "Songti TC", "PMingLiU", "MingLiU", serif;
-  --sans: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
-  --mono: ui-monospace, "SF Mono", Consolas, "Courier New", monospace;
+  /* ---- 舊變數名 → 新顏色 ---- */
+  --page: var(--bg);
+  --soft: #F6EAE5;
+  --ink2: #5A4A47;
+  --faint: var(--mut);
+  --line: var(--rule);
+  --shu: var(--accent);
+  --matcha: var(--indigo);
 
-  /* 分類色 */
-  --cat-food-main:  #B5332A;  --cat-food-soft:  #F6E4DF;
-  --cat-sight-main: #5E6B3A;  --cat-sight-soft: #E9ECDD;
-  --cat-venue-main: #3A5A72;  --cat-venue-soft: #E5EBEF;
-  --cat-transit-main: #6A6257; --cat-transit-soft: #EDE8DE;
-  --cat-shop-main:  #8E5A12;  --cat-shop-soft:  #F3E8D3;
-  --cat-hotel-main: #5F5480;  --cat-hotel-soft: #EAE6F0;
+  --hero-bg: transparent;
+  --hero-ink: var(--indigo);
+  --hero-sub: var(--mut);
+  --hero-pagoda: transparent;
+  --hero-sun: transparent;
 
-  /* 「當前」與「接下來」的高亮 */
-  --hl-now-bg:    #FBEFD8;
-  --hl-now-line:  #C9922E;
-  --hl-next-bg:   #EEF0E3;
-  --hl-next-line: #7F8F5A;
+  --shadow-card: var(--sh-s);
 
-  /* 卡片內三段：介紹／小叮嚀／價格 */
-  --tip-line: #C9922E;
-  --tip-ink:  #6E4A0E;
-  --cost-ink: #6E4A0E;
+  /* 字型：標題、分頁、時段、對話框用霞鶩文楷；內文 Noto Sans TC；數字 Outfit（全部 fonts/ 子集，SIL OFL 1.1） */
+  --dis:  "WenKaiTC", "LXGW WenKai TC", "Kaiti TC", "DFKai-SB", serif;
+  --sans: "NotoSansTCLocal", "Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --num:  "OutfitLocal", "Outfit", "NotoSansTCLocal", system-ui, sans-serif;
+  --mono: var(--num);
 
-  /* 會場立牌（關西版沒用到） */
-  --flag-venue-bg:  #3A5A72;
-  --flag-venue-ink: #FFFFFF;
+  /* 分類色（main 只拿來當細線和字，統一用藍墨，強調色只留韓紅） */
+  --cat-food-main:  var(--indigo);  --cat-food-soft:  var(--cat-food);
+  --cat-sight-main: var(--indigo);  --cat-sight-soft: var(--cat-sight);
+  --cat-venue-main: var(--indigo);  --cat-venue-soft: var(--cat-hotel);
+  --cat-transit-main: var(--indigo); --cat-transit-soft: var(--cat-transit);
+  --cat-shop-main:  var(--indigo);  --cat-shop-soft:  var(--cat-shop);
+  --cat-hotel-main: var(--indigo);  --cat-hotel-soft: var(--cat-hotel);
+
+  /* 「當前」與「接下來」 */
+  --hl-now-bg:    var(--accent-soft);
+  --hl-now-line:  var(--accent);
+  --hl-next-bg:   var(--tip-bg);
+  --hl-next-line: var(--sev-info);
+
+  /* 卡片內：小叮嚀／價格 */
+  --tip-line: var(--rule);
+  --tip-ink:  var(--ink);
+  --cost-ink: var(--indigo);
+
+  --flag-venue-bg:  var(--indigo);
+  --flag-venue-ink: var(--indigo-ink);
 }
 
-/* 系統深色（沒手動指定 light 才生效） */
+/* 夜櫻（深色）：系統深色且沒手動指定 light，或手動指定 dark */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #17140F;
-    --card: #211D17;
-    --soft: #2B261F;
-    --ink:   #EEE6D6;
-    --ink2:  #C3B8A4;
-    --faint: #9A8F7D;
-    --line:  #3A342B;
-    --shu: #E0674F;
-    --matcha: #A3B27A;
-    --hero-bg: #0E0C09;
-    --hero-ink: #EEE6D6;
-    --hero-sub: #A89D88;
-    --hero-pagoda: #2A251E;
-    --hero-sun: #A83A2C;
-    --shadow-card: 0 1px 2px rgba(0,0,0,.35), 0 12px 24px -14px rgba(0,0,0,.6);
-    --cat-food-main:  #E0674F;
-    --cat-sight-main: #A3B27A;
-    --cat-shop-main:  #D0A766;
-    --cat-hotel-main: #A79BD0;
-    --cat-transit-main: #B3A994;
-    --cat-food-soft:  #3A2420;
-    --cat-sight-soft: #2A2F1F;
-    --cat-venue-soft: #22303B;
-    --cat-transit-soft: #2A2620;
-    --cat-shop-soft:  #3A2E1C;
-    --cat-hotel-soft: #2B2736;
-    --hl-now-bg:    #3A3020;
-    --hl-now-line:  #C89550;
-    --hl-next-bg:   #262B1E;
-    --hl-next-line: #8C9C66;
-    --tip-line: #C89550;
-    --tip-ink:  #D9B27A;
-    --cost-ink: #D0A766;
-    --flag-venue-bg:  #5A7F9A;
-    --flag-venue-ink: #FFFFFF;
+    --bg: #1F1A1B; --ink: #F3E9E6; --mut: #BBA9A5; --frame: #6B5A57; --rule: #4A3D3B; --card: #2A2324;
+    --indigo: #A9C3C6; --indigo-ink: #1F1A1B; --accent: #E0505F; --accent-ink: #F08A95; --accent-on: #140E0F;
+    --accent-soft: #4A2A2F; --mark: rgba(224,80,95,.32); --tip-bg: #2C302A; --blossom: #F3B9C1; --blossom2: #F6E7E9;
+    --branch: #CDBAB5; --rail-move: #7E9799; --sev-crit: #E0505F; --sev-imp: #E08A4C; --sev-info: #8FB0B3; --sev-imp-ink: #EDB07F;
+    --dayhead-from: #2A2324; --dayhead-to: #34282A; --pattern-a: rgba(243,185,193,.09); --pattern-b: rgba(143,175,146,.07);
+    --cat-food: #4A3036; --cat-sight: #4A4130; --cat-shop: #33402F; --cat-hotel: #2E3D40; --cat-transit: #2E3D40; --cat-free: #3D3331;
+    --mode-train: #2E3D40; --mode-subway: #3B3343; --mode-bus: #33402F; --mode-tram: #4A3A2C; --mode-walk: #3D3331;
+    --soft: #332B2C; --ink2: #DCCBC7;
+    --sh-s: 0 1px 0 rgba(0,0,0,.35), 0 6px 14px -8px rgba(0,0,0,.6);
+    --sh-l: 0 2px 0 rgba(0,0,0,.3), 0 10px 24px -12px rgba(0,0,0,.7);
   }
 }
-
-/* 手動深色（覆蓋系統） */
 :root[data-theme="dark"] {
-  --page: #17140F;
-  --card: #211D17;
-  --soft: #2B261F;
-  --ink:   #EEE6D6;
-  --ink2:  #C3B8A4;
-  --faint: #9A8F7D;
-  --line:  #3A342B;
-  --shu: #E0674F;
-  --matcha: #A3B27A;
-  --hero-bg: #0E0C09;
-  --hero-ink: #EEE6D6;
-  --hero-sub: #A89D88;
-  --hero-pagoda: #2A251E;
-  --hero-sun: #A83A2C;
-  --shadow-card: 0 1px 2px rgba(0,0,0,.35), 0 12px 24px -14px rgba(0,0,0,.6);
-  --cat-food-main:  #E0674F;
-  --cat-sight-main: #A3B27A;
-  --cat-shop-main:  #D0A766;
-  --cat-hotel-main: #A79BD0;
-  --cat-transit-main: #B3A994;
-  --cat-food-soft:  #3A2420;
-  --cat-sight-soft: #2A2F1F;
-  --cat-venue-soft: #22303B;
-  --cat-transit-soft: #2A2620;
-  --cat-shop-soft:  #3A2E1C;
-  --cat-hotel-soft: #2B2736;
-  --hl-now-bg:    #3A3020;
-  --hl-now-line:  #C89550;
-  --hl-next-bg:   #262B1E;
-  --hl-next-line: #8C9C66;
-  --tip-line: #C89550;
-  --tip-ink:  #D9B27A;
-  --cost-ink: #D0A766;
-  --flag-venue-bg:  #5A7F9A;
-  --flag-venue-ink: #FFFFFF;
+  --bg: #1F1A1B; --ink: #F3E9E6; --mut: #BBA9A5; --frame: #6B5A57; --rule: #4A3D3B; --card: #2A2324;
+  --indigo: #A9C3C6; --indigo-ink: #1F1A1B; --accent: #E0505F; --accent-ink: #F08A95; --accent-on: #140E0F;
+  --accent-soft: #4A2A2F; --mark: rgba(224,80,95,.32); --tip-bg: #2C302A; --blossom: #F3B9C1; --blossom2: #F6E7E9;
+  --branch: #CDBAB5; --rail-move: #7E9799; --sev-crit: #E0505F; --sev-imp: #E08A4C; --sev-info: #8FB0B3; --sev-imp-ink: #EDB07F;
+  --dayhead-from: #2A2324; --dayhead-to: #34282A; --pattern-a: rgba(243,185,193,.09); --pattern-b: rgba(143,175,146,.07);
+  --cat-food: #4A3036; --cat-sight: #4A4130; --cat-shop: #33402F; --cat-hotel: #2E3D40; --cat-transit: #2E3D40; --cat-free: #3D3331;
+  --mode-train: #2E3D40; --mode-subway: #3B3343; --mode-bus: #33402F; --mode-tram: #4A3A2C; --mode-walk: #3D3331;
+  --soft: #332B2C; --ink2: #DCCBC7;
+  --sh-s: 0 1px 0 rgba(0,0,0,.35), 0 6px 14px -8px rgba(0,0,0,.6);
+  --sh-l: 0 2px 0 rgba(0,0,0,.3), 0 10px 24px -12px rgba(0,0,0,.7);
 }
 
-/* 霞鶩文楷 TC（SIL OFL 1.1，子集化）：只有手帳疊字、拼貼、分享輸出用，一般 UI 不換字 */
-@font-face {
-  font-family: 'WenKaiTC';
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  src: url('../fonts/wenkai-tc-regular.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'WenKaiTC';
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  src: url('../fonts/wenkai-tc-bold.woff2') format('woff2');
-}
-
-/* 標題明體：Noto Serif TC 子集（SIL OFL 1.1），只含 App 用到的字，缺字回落到系統明體 */
-@font-face {
-  font-family: 'KansaiSerif';
-  font-weight: 400 600;
-  font-style: normal;
-  font-display: swap;
-  src: url('../fonts/kansai-serif-500.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'KansaiSerif';
-  font-weight: 700 900;
-  font-style: normal;
-  font-display: swap;
-  src: url('../fonts/kansai-serif-700.woff2') format('woff2');
-}
+/* ---- 字型（全部放 fonts/，不連 Google Fonts） ---- */
+@font-face { font-family: 'WenKaiTC'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/wenkai-tc-regular.woff2') format('woff2'); }
+@font-face { font-family: 'WenKaiTC'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/wenkai-tc-bold.woff2') format('woff2'); }
+@font-face { font-family: 'NotoSansTCLocal'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/noto-sans-tc-400.woff2') format('woff2'); }
+@font-face { font-family: 'NotoSansTCLocal'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/noto-sans-tc-700.woff2') format('woff2'); }
+@font-face { font-family: 'OutfitLocal'; font-weight: 500; font-style: normal; font-display: swap; src: url('../fonts/outfit-500.woff2') format('woff2'); }
+@font-face { font-family: 'OutfitLocal'; font-weight: 600; font-style: normal; font-display: swap; src: url('../fonts/outfit-600.woff2') format('woff2'); }
+@font-face { font-family: 'OutfitLocal'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/outfit-700.woff2') format('woff2'); }

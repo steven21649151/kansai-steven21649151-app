@@ -16,12 +16,12 @@ export function dayBudgetJpy(day, dailyBudgetTwd = DAILY_BUDGET_TWD, jpyToTwd = 
 }
 
 export const CHART_CATS = [
-  { key: 'food',    label: '餐飲', emoji: '🍽', color: '#C4452F' },
-  { key: 'transit', label: '交通', emoji: '🚇', color: '#6E6863' },
-  { key: 'shop',    label: '購物', emoji: '🛍', color: '#A97C1E' },
-  { key: 'ticket',  label: '門票', emoji: '🎟', color: '#4F7A4A' },
-  { key: 'hotel',   label: '住宿', emoji: '🏨', color: '#6A5E8C' },
-  { key: 'other',   label: '其他', emoji: '🧾', color: '#3A5A72' },
+  { key: 'food',    label: '餐飲', emoji: '🍽', color: '#C9707B' },
+  { key: 'transit', label: '交通', emoji: '🚇', color: '#6E8F92' },
+  { key: 'shop',    label: '購物', emoji: '🛍', color: '#C69A4A' },
+  { key: 'ticket',  label: '門票', emoji: '🎟', color: '#6B9362' },
+  { key: 'hotel',   label: '住宿', emoji: '🏨', color: '#8C7AA6' },
+  { key: 'other',   label: '其他', emoji: '🧾', color: '#8A7B78' },
 ];
 const KIND_TO_CAT = {
   meal: 'food', transit: 'transit', flight: 'transit', sight: 'ticket',

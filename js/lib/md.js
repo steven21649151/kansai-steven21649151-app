@@ -32,17 +32,18 @@ export function mdInline(s) {
 
 // 標題用：把字串切成「詞組」，每組包成 inline-block，讓換行只發生在詞組之間。
 // 空白保留成普通空白（放在 span 外面，才不會被 inline-block 吃掉）。
-// 切點：（ ( 「 ＋ → 的前面；） ) 」 ： ， 、 的後面。不用 lookbehind，舊版 iOS 也能跑。
+// 切點：（ ( 「 ＋ → 的前面；） ) 」 ： ， 、 · × 的後面。不用 lookbehind，舊版 iOS 也能跑。
 export function phraseWrap(s) {
-  return String(s ?? '').split(/(\s+)/).map(tok => {
+  // 結尾很短的英數（例如「關西機場 T1」的 T1）黏在前一個詞上，不要自己掉到下一行
+  return String(s ?? '').replace(/\s+(?=[A-Za-z0-9]{1,3}$)/, '\u0001').split(/(\s+)/).map(tok => {
     if (!tok) return '';
     if (/^\s+$/.test(tok)) return ' ';
     return tok
       .replace(/([（(「＋→])/g, '\u0000$1')
-      .replace(/([）)」：，、])/g, '$1\u0000')
+      .replace(/([）)」：，、·×]+)/g, '$1\u0000')
       .split('\u0000')
       .filter(Boolean)
-      .map(c => `<span class="ph">${escapeHtml(c)}</span>`)
+      .map(c => `<span class="ph">${escapeHtml(c).replace(/\u0001/g, '&nbsp;')}</span>`)
       .join('');
   }).join('');
 }

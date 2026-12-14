@@ -14,7 +14,7 @@ export async function render(root, params, ctx) {
   root.innerHTML = `
     <div class="wrap">
       <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
-      <h1 style="font-family:var(--dis);font-size:22px;margin:14px 0 6px">航班</h1>
+      <h1 class="page-title">航班</h1>
 
       <section class="fl-section">
         <div class="fl-section-h">✈️ 兩班機（預定）</div>
@@ -23,7 +23,7 @@ export async function render(root, params, ctx) {
         </div>
       </section>
 
-      <div class="fl-note faint" style="margin:-4px 0 14px">⚠ 機票還沒買（最晚 1/9）。現在顯示的是預定的華航早班，買好後告訴我班號，我更新這頁。</div>
+      <div class="fl-note faint" style="margin:-4px 0 12px">⚠ 機票還沒買（最晚 1/9）。現在顯示的是預定的華航早班，買好後告訴我班號，我更新這頁。</div>
 
       <section class="fl-section fl-baggage">
         <div class="fl-section-h">🧳 行李規定</div>

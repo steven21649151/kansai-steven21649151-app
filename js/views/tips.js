@@ -24,8 +24,8 @@ export async function render(root, params, ctx) {
   root.innerHTML = `
     <div class="wrap">
       <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
-      <h1 style="font-family:var(--dis);font-size:22px;margin:14px 0 6px">攻略 Tips</h1>
-      <p class="small faint" style="margin-bottom:10px">
+      <h1 class="page-title">攻略 Tips</h1>
+      <p class="small faint" style="margin-bottom:8px">
         點標題展開；紅色的是「不知道會出事」，優先看。
       </p>
 
@@ -92,7 +92,7 @@ export async function render(root, params, ctx) {
     const el = listEl.querySelector(`.tip-item[data-id="${CSS.escape(highlightId)}"]`);
     if (!el) return;
     requestAnimationFrame(() => {
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   }
 

@@ -5,19 +5,20 @@ import { pendingBeforeStats } from './packing.js';
 import { todayLedgerYen } from './ledger.js';
 import { ledgerTotalYen } from './stats.js';
 import { yen } from '../lib/fmt.js';
+import { ic } from '../lib/icons.js';
 
 const TOOLS = [
-  { key: 'sos',     emoji: '🚨', label: '出事了' },
-  { key: 'tickets', emoji: '🎫', label: '票券' },
-  { key: 'phrases', emoji: '🗣', label: '日英字卡' },
-  { key: 'tips',    emoji: '💡', label: '攻略 Tips' },
-  { key: 'packing', emoji: '🎒', label: '打包清單' },
-  { key: 'flight',  emoji: '✈️', label: '航班' },
-  { key: 'ledger',  emoji: '💰', label: '記帳' },
-  { key: 'stats',   emoji: '📊', label: '帳務分析' },
-  { key: 'journal', emoji: '📷', label: '手帳' },
-  { key: 'rate',    emoji: '💱', label: '匯率' },
-  { key: 'settings',emoji: '⚙️', label: '設定' },
+  { key: 'sos',     icon: 'siren', label: '出事了' },
+  { key: 'tickets', icon: 'ticket', label: '票券' },
+  { key: 'phrases', icon: 'speech', label: '日英字卡' },
+  { key: 'tips',    icon: 'bulb', label: '攻略 Tips' },
+  { key: 'packing', icon: 'backpack', label: '打包清單' },
+  { key: 'flight',  icon: 'plane', label: '航班' },
+  { key: 'ledger',  icon: 'wallet', label: '記帳' },
+  { key: 'stats',   icon: 'chart', label: '帳務分析' },
+  { key: 'journal', icon: 'book', label: '手帳' },
+  { key: 'rate',    icon: 'swap', label: '匯率' },
+  { key: 'settings',icon: 'gear', label: '設定' },
 ];
 
 export async function render(root, params, ctx) {
@@ -38,37 +39,37 @@ export async function render(root, params, ctx) {
     root.innerHTML = `
       <div class="wrap">
         <div class="topnav"><a class="back" href="#/">← 回行程</a></div>
-        <h1 style="font-family:var(--dis);font-size:22px;margin:14px 0 6px">小工具</h1>
+        <h1 class="page-title">小工具</h1>
         ${reminder}
         <div class="tool-menu">
           ${TOOLS.map(t => renderTile(t, { packingDone, packingTotal, tipCount, ledgerToday, ledgerTotal })).join('')}
         </div>
 
         <section style="margin-top:24px">
-          <div class="set-h" style="margin-bottom:8px">🔗 常用 App</div>
+          <div class="set-h" style="margin-bottom:8px">${ic('link', 'sm')}常用 App</div>
           <div class="ext-row">
             <a class="ext-btn" href="https://translate.google.com/?sl=ja&tl=zh-TW&op=translate" target="_blank" rel="noopener">
-              <span class="ico">🌐</span><span class="lbl">Google 翻譯</span>
+              <span class="ico">${ic('globe')}</span><span class="lbl">Google 翻譯</span>
               <span class="ext-hint">會開 App 或網頁版</span>
             </a>
             <a class="ext-btn" href="https://services.digital.go.jp/visit-japan-web/" target="_blank" rel="noopener">
-              <span class="ico">🛂</span><span class="lbl">Visit Japan Web</span>
+              <span class="ico">${ic('passport')}</span><span class="lbl">Visit Japan Web</span>
               <span class="ext-hint">會開 App 或網頁版</span>
             </a>
             <a class="ext-btn" href="https://www.google.com/maps/" target="_blank" rel="noopener">
-              <span class="ico">🗺</span><span class="lbl">Google 地圖</span>
+              <span class="ico">${ic('map')}</span><span class="lbl">Google 地圖</span>
               <span class="ext-hint">會開 App 或網頁版</span>
             </a>
             <a class="ext-btn" href="https://world.jorudan.co.jp/mln/zh-TW/" target="_blank" rel="noopener">
-              <span class="ico">🚆</span><span class="lbl">Jorudan 轉乘</span>
+              <span class="ico">${ic('train')}</span><span class="lbl">Jorudan 轉乘</span>
               <span class="ext-hint">網頁版</span>
             </a>
             <a class="ext-btn" href="https://www.hotpepper.jp/strJ003624554/" target="_blank" rel="noopener">
-              <span class="ico">🍣</span><span class="lbl">HotPepper Rikusui</span>
+              <span class="ico">${ic('fish')}</span><span class="lbl">HotPepper Rikusui</span>
               <span class="ext-hint">3/2 晚餐訂位</span>
             </a>
             <a class="ext-btn" href="https://restaurant.ikyu.com/102108/" target="_blank" rel="noopener">
-              <span class="ico">🍱</span><span class="lbl">一休 祇園 ゆやま</span>
+              <span class="ico">${ic('bento')}</span><span class="lbl">一休 祇園 ゆやま</span>
               <span class="ext-hint">3/4 午餐訂位</span>
             </a>
           </div>
@@ -85,9 +86,9 @@ export async function render(root, params, ctx) {
     <div class="wrap">
       <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
       <div class="empty">
-        <div style="font-size:44px;margin-bottom:10px">${item?.emoji || '🚧'}</div>
-        <div style="font-family:var(--dis);font-size:18px;color:var(--ink)">${escapeHtml(item?.label || sub)}</div>
-        <div class="small" style="margin-top:6px">這個功能還在準備中</div>
+        <div style="font-size:var(--f-xl);margin-bottom:8px">${ic(item?.icon || 'cone')}</div>
+        <div style="font-family:var(--dis);font-size:var(--f-m);color:var(--ink)">${escapeHtml(item?.label || sub)}</div>
+        <div class="small" style="margin-top:8px">這個功能還在準備中</div>
       </div>
     </div>
   `;
@@ -109,7 +110,7 @@ function renderTile(t, s) {
   }
   return `
     <a href="${href}" class="tool-tile">
-      <span class="emoji">${t.emoji}</span>
+      <span class="emoji tile-ic" data-tool="${t.key}">${ic(t.icon)}</span>
       <span class="label">${escapeHtml(t.label)}</span>
       ${meta || status}
     </a>
@@ -136,7 +137,7 @@ function renderReminder(stats) {
     : '';
   return `
     <a class="pk-reminder" href="#/tools/packing">
-      <span class="ico">⏰</span>
+      <span class="ico">${ic('alarm')}</span>
       <div class="body">
         出發前還有 <b>${stats.pending}</b> 件事沒做。<br>
         <span class="small">${line}</span>
