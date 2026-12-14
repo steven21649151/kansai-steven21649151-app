@@ -3,6 +3,7 @@
 // - iconize(root)：把畫面上殘留的 emoji 換成同一套圖示（舊頁面、資料裡的 ⚠ 🟡 之類）
 //   「文A」是文字不是 emoji，不會被換掉。輸入框、選單選項、使用者自己寫的文字（[data-raw]）不動。
 // 圖形參考 Lucide（ISC License）；鳥居、梅花、鹿等是自己畫的。
+import { keepTogether } from './nobreak.js';
 
 const P = {
   map: '<path d="M14.1 5.1 9 3 3 5v16l6-2 6 2 6-2V3z" stroke-linejoin="round"/><path d="M9 3v16M15 5v16"/>',
@@ -170,7 +171,10 @@ function skipEl(el) {
 
 export function iconize(root) {
   if (!root) return;
-  if (root.nodeType === 3) { if (!skipEl(root.parentNode)) replaceIn(root); return; }
+  if (root.nodeType === 3) {
+    if (!skipEl(root.parentNode)) { const p = root.parentNode; replaceIn(root); keepTogether(p); }
+    return;
+  }
   if (root.nodeType !== 1 || skipEl(root)) return;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) => (skipEl(n.parentNode) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
@@ -178,6 +182,7 @@ export function iconize(root) {
   const list = [];
   for (let n = walker.nextNode(); n; n = walker.nextNode()) list.push(n);
   list.forEach(replaceIn);
+  keepTogether(root);
 }
 
 // 整份文件：之後畫出來的新節點也一起換（底部面板、浮層、提示條）

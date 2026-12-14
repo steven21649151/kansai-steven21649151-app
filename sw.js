@@ -46,6 +46,7 @@ const SHELL_ASSETS = [
   './js/lib/migrate.js',
   './js/lib/budget.js',
   './js/lib/icons.js',
+  './js/lib/nobreak.js',
   './js/lib/art.js',
   './js/views/itinerary.js',
   './js/views/spot.js',

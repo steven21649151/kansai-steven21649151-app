@@ -57,7 +57,7 @@ export async function render(root, params, ctx) {
           <li>
             <b>如果是卡遺失或被吞</b>——立刻打國際免付費電話掛失：
             <div class="sos-line">
-              打<b>發卡銀行</b>卡片背面的國際客服電話（出發前先存進手機聯絡人）
+              <span>打<b>發卡銀行</b>卡片背面的國際客服電話（出發前先存進手機聯絡人）</span>
             </div>
             <div class="small faint">從日本打會收國際電話費，但比帳戶被盜刷便宜太多。</div>
           </li>
@@ -88,7 +88,7 @@ export async function render(root, params, ctx) {
             告訴你要怎麼去。
             ${info.japanVisitorHotline ? `
               <div class="sos-line">
-                ${escapeHtml(info.japanVisitorHotline.name)}
+                <span>${escapeHtml(info.japanVisitorHotline.name)}</span>
                 <a class="tel" href="tel:${escapeHtml(tel(info.japanVisitorHotline.tel))}">${escapeHtml(info.japanVisitorHotline.tel)}</a>
               </div>
             ` : ''}
@@ -115,7 +115,7 @@ function renderOfficeContacts(office) {
   return `
     <div class="sos-line-block">
       <div class="sos-line">
-        ${escapeHtml(office.name)}
+        <span>${escapeHtml(office.name)}</span>
         ${office.tel ? `<a class="tel" href="tel:${escapeHtml(cleanA)}">${escapeHtml(office.tel)}</a>` : ''}
       </div>
       ${office.emergency ? `

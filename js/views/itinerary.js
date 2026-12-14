@@ -122,7 +122,7 @@ function renderDayHeader(day, ctx) {
         <div class="dh-tt">
           <div class="date">DAY ${day.n} · ${escapeHtml(String(day.date).slice(5).replace('-', '/'))}（${escapeHtml(wk)}）</div>
           <h1>${phraseWrap(day.title || '')}</h1>
-          ${stay ? `<div class="stay">${ic(stay.home ? 'plane' : 'bed', 'sm')}${escapeHtml(stay.text)}</div>` : ''}
+          ${stay ? `<div class="stay">${ic(stay.home ? 'plane' : 'bed', 'sm')}<span>${escapeHtml(stay.text)}</span></div>` : ''}
         </div>
       </div>
       ${day.summary ? `<p class="summary">${mdInline(day.summary)}</p>` : ''}
@@ -451,7 +451,7 @@ function renderBuyLine(it, spot) {
   const buy = Array.isArray(spot?.buy) ? spot.buy : [];
   if (!it.spotId || buy.length === 0) return '';
   const names = buy.map(b => b.zh || b.name).filter(Boolean).join('、');
-  return `<a class="buy-line" href="#/spot/${encodeURIComponent(it.spotId)}">${ic('bag', 'sm')}推薦：${escapeHtml(names)}</a>`;
+  return `<a class="buy-line" href="#/spot/${encodeURIComponent(it.spotId)}">${ic('bag', 'sm')}<span>推薦：${escapeHtml(names)}</span></a>`;
 }
 
 // 「也可以選：」備選 chip（餐廳卡的 alts：spot id 陣列），點了進該 spot 內頁

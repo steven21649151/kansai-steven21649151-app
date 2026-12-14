@@ -702,3 +702,24 @@ body.script-open .routeline { display: none !important; }
 .fl-inline-link { display: inline-flex; align-items: center; min-height: 32px; }
 .pk-more { min-height: 32px; min-width: 32px; }
 .updatebar { white-space: nowrap; width: max-content; }
+
+/* ---------- 換行：不留孤字、不拆開數字和單位 ---------- */
+/* pretty：瀏覽器會調整最後幾行，避免最後一行只剩一兩個字；strict：日文小假名、長音不放行首 */
+body { text-wrap: pretty; line-break: strict; }
+h1, h2, h3, .page-title, .dh-tt h1, .card .title, .spot-header .nameZh, .story-title { text-wrap: balance; }
+/* nobreak.js 包起來的「約 35 分」「¥2,000」「3/2 18:00」「（截圖）」 */
+.nb { white-space: nowrap; }
+
+/* 打包清單：期限和星號移到文字下方，文字可以用整行寬度 */
+.pk-item { grid-template-columns: auto auto 1fr auto; row-gap: 0; column-gap: var(--s2); }
+.pk-item > .pk-check { grid-column: 1 / 4; grid-row: 1; }
+.pk-item > .pk-more { grid-column: 4; grid-row: 1 / span 2; align-self: start; }
+.pk-item > .pk-deadline { grid-column: 1; grid-row: 2; justify-self: start; margin: var(--s1) 0 0 32px; }
+.pk-item > .pk-crit { grid-column: 2; grid-row: 2; margin-top: var(--s1); display: inline-flex; align-items: center; }
+.pk-item > .pk-check + .pk-crit { grid-column: 1; margin-left: 32px; }
+.pk-item > .pk-detail { grid-row: 3; }
+.pk-check input[type="checkbox"] { margin: 0; }
+
+/* 行距統一：14px 內文 1.7、12px 小字 1.6（按鈕和膠囊不動） */
+.card .desc, .spot-header .oneline, .day-closer .bubble, .section li, .story-section p, .set-check { line-height: 1.7; }
+.mv-detail, .card .tips span.body, .small:not(.btn), .sos-addr { line-height: 1.6; }
