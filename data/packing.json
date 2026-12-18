@@ -1,7 +1,7 @@
 {
  "_meta": {
   "version": "1.0",
-  "updated": "2026-12-12",
+  "updated": "2026-12-18",
   "note": "打包清單。checked 狀態存 localStorage（key: packing.<id>）。deadline 有值的按日期排序，逾期標紅。"
  },
  "groups": [
@@ -14,7 +14,7 @@
      "id": "pk-flight",
      "text": "買機票：華航 09:45 去＋19:00 回（或星宇早班）",
      "deadline": "2027-01-09",
-     "detail": "每日查價還在追。**最晚 1/9**，越接近越貴。\n買完把班號、訂位代號告訴我，我更新 App 的航班頁。",
+     "detail": "每日查價還在追（12/17 華航早班 15,062，追蹤以來最低）。12/18 你選先不買。**最晚 1/9**。\n買完把班號、訂位代號告訴我，我更新 App 的航班頁。",
      "critical": true
     },
     {
@@ -26,29 +26,36 @@
     {
      "id": "pk-yuyama",
      "text": "一休預約 祇園 ゆやま 3/4 12:00【八坂】1 名",
-     "deadline": "2027-02-10",
-     "detail": "**2 月初一休開放 3/4 後**就訂。備註寫「甲殻類アレルギー」。\n[一休 祇園 ゆやま](https://restaurant.ikyu.com/102108/)",
+     "deadline": "2026-12-31",
+     "detail": "**一休已開放 3/4**（只有 11:30、12:00 兩場，選 12:00）。備註寫「甲殻類アレルギー」。3 天前 00:00 起取消收 80%。\n[一休 祇園 ゆやま](https://restaurant.ikyu.com/102108/)",
      "critical": true
     },
     {
      "id": "pk-rikusui",
      "text": "HotPepper 預約 Rikusui 3/2 18:00【渦潮】1 名",
-     "deadline": "2027-02-15",
-     "detail": "開放 3/2 訂位就訂，**先看有沒有 16:00–17:00 早割**（含飲料喝到飽 ¥4,180）。備註甲殼類過敏。\n[HotPepper Rikusui 方案](https://www.hotpepper.jp/strJ003624554/course/)",
+     "deadline": "2027-01-05",
+     "detail": "**1/1 起** HotPepper 開放 3 月訂位就訂（早割只到 12/30，3 月沒有）。備註甲殼類過敏。\n[HotPepper Rikusui 方案](https://www.hotpepper.jp/strJ003624554/course/)",
      "critical": true
+    },
+    {
+     "id": "pk-genpin",
+     "text": "試訂 玄品 京都烏丸 3/5 18:30 河豚 1 名",
+     "deadline": "2027-02-05",
+     "critical": true,
+     "detail": "1 月底 HotPepper／一休開到 3 月時，看 3 月河豚套餐和價格、試訂 1 名，備註甲殼類過敏。**不能一人訂就改回京都站拉麵**，跟我說一聲。"
     },
     {
      "id": "pk-hotel-cancel",
      "text": "⚠ 取消大阪重複的一筆訂單（建議取消紅屋頂、留東方）",
-     "deadline": "2027-02-24",
-     "detail": "Trip.com「我的訂單」→ 紅屋頂 → 取消。紅屋頂的可取消期限可能提早到 **2/24 22:00**、東方是 2/26，**2/24 前做完最保險**。\n取消後跟我說，我把 App 的大阪住宿改成留下的那家。",
+     "deadline": "2027-02-26",
+     "detail": "Trip.com「我的訂單」→ 紅屋頂 → 取消。照你的訂單：東方免費取消到 **2/26**、紅屋頂到 2/28（但 2/26 扣款），**2/26 前做完**。\n取消後跟我說，我把 App 的大阪住宿改成留下的那家。",
      "critical": true
     },
     {
      "id": "pk-kaiyukan",
      "text": "買海遊館電子票（3/2 13:30 時段）",
-     "deadline": "2027-02-23",
-     "detail": "票價浮動，接近日期才看得到。[海遊館官網](https://www.kaiyukan.com/info/ticket/kaiyukan/)",
+     "deadline": "2027-02-10",
+     "detail": "**1/31 開賣**（使用日前 30 天）。先看 3/2 的票價：¥3,200 檔的日子網路只能訂 15:00 後，遇到就跟我說要不要改時間。[海遊館官網](https://www.kaiyukan.com/info/ticket/kaiyukan/)",
      "critical": true
     },
     {

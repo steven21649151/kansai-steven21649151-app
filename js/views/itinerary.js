@@ -9,6 +9,9 @@ import { canLinkCard } from '../lib/plan.js';
 import { renderDayMoney, renderHeroTotal } from '../lib/budget.js';
 import { ic, KIND_ICON, MODE } from '../lib/icons.js';
 import { dayArt, plumBranch } from '../lib/art.js';
+import { pendingBeforeStats, isChecked } from './packing.js';
+
+const TRIP_START = '2027-03-01';
 
 const KIND_CAT = {
   flight: 'transit', transit: 'transit', meal: 'food', sight: 'sight',
@@ -78,6 +81,7 @@ export async function render(root, params, ctx, opts = {}) {
 
   root.innerHTML = `
     <div class="wrap day-page">
+      ${renderCountdown(today, ctx)}
       ${renderDayHeader(day, ctx)}
       <div class="timeline">${renderItems(day, nowInfo, ctx)}</div>
       ${renderTodayTips(day, ctx)}
@@ -106,6 +110,65 @@ export async function render(root, params, ctx, opts = {}) {
       if (el) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   }
+}
+
+// A1：出發前，行程頁最上面放「下一件要辦的事」（倒數天數頁首已經有），3/1 起自動消失
+function renderCountdown(today, ctx) {
+  if (!today || today >= TRIP_START) return '';
+  const days = Math.round((new Date(TRIP_START + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
+  let stats = null;
+  try { stats = pendingBeforeStats(ctx); } catch { stats = null; }
+  const next = stats && stats.next;
+  const md2 = (iso) => iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}` : '';
+  const line = next
+    ? (next.overdue
+        ? `<b>已逾期</b>：${escapeHtml(next.text)}（${md2(next.deadline)}）`
+        : `下一件：${escapeHtml(next.text)}${next.deadline ? `（${md2(next.deadline)} 前）` : ''}`)
+    : '出發前的事都辦完了';
+  return `
+    <a class="pk-reminder countdown-card" href="#/tools/packing">
+      <span class="ico">${ic('calendar')}</span>
+      <div class="body">
+        ${stats && stats.pending ? `出發前還有 <b class="num">${stats.pending}</b> 件事沒做` : `再 <b class="num">${days}</b> 天出發`}<br>
+        <span class="small">${line}</span>
+      </div>
+      <span class="go">待辦</span>
+    </a>
+  `;
+}
+
+// A2：晚到就進不去的時間點。當天會多一句「還有多久」
+function renderCutoff(it, ctx) {
+  const c = it.cutoff;
+  if (!c || !c.time) return '';
+  let left = '';
+  const date = (ctx.data.days.find(d => d.n === it.dayN) || {}).date || '';
+  if (date && date === todayISO()) {
+    const [h, m] = String(c.time).split(':').map(Number);
+    const now = new Date();
+    const diff = h * 60 + m - (now.getHours() * 60 + now.getMinutes());
+    if (diff > 0) left = `<span class="co-left">還有 ${diff >= 60 ? `${Math.floor(diff / 60)} 小時 ` : ''}${diff % 60} 分</span>`;
+    else left = `<span class="co-left past">已過</span>`;
+  }
+  return `<div class="cutoff-line">${ic('alarm', 'sm')}<span><b class="num">${escapeHtml(c.time)}</b> ${escapeHtml(c.label || '')}</span>${left}</div>`;
+}
+
+// A3：要預約的卡顯示「還沒訂／已訂」，跟待辦清單的打勾同步（booking.packId）
+function bookingState(it) {
+  const b = it.booking;
+  if (!b || !b.required) return null;
+  const done = b.packId ? isChecked(b.packId) : false;
+  return { done, note: b.note || '' };
+}
+function renderBookingPill(st) {
+  if (!st) return '';
+  return st.done
+    ? `<a class="pill book-ok" href="#/tools/packing" aria-label="已訂，點了看待辦清單">${ic('check', 'xs')}已訂</a>`
+    : `<a class="pill book-no" href="#/tools/packing" aria-label="還沒訂，點了看待辦清單">還沒訂</a>`;
+}
+function renderBookingNote(st) {
+  if (!st || st.done || !st.note) return '';
+  return `<div class="book-note">${ic('calendar', 'sm')}<span>${mdInline(st.note)}</span></div>`;
 }
 
 function renderDayHeader(day, ctx) {
@@ -260,6 +323,8 @@ function renderCard(it, nowInfo, ctx) {
   const tags = [];
   if (isNow)  tags.push(`<span class="pill now">正在進行</span>`);
   if (isNext) tags.push(`<span class="pill next">接下來</span>`);
+  const book = bookingState(it);
+  if (book) tags.push(renderBookingPill(book));
   // status: fixed 不另外蓋小章（使用者 12/14 選「不顯示」）
 
   const spot = it.spotId ? ctx.data.spots.find(s => s.id === it.spotId) : null;
@@ -341,6 +406,8 @@ function renderCard(it, nowInfo, ctx) {
         <div class="title"><mark>${phraseWrap(it.title || '')}</mark></div>
         ${jp ? `<div class="jp">${escapeHtml(jp)}</div>` : ''}
         <div class="segs">
+          ${renderCutoff(it, ctx)}
+          ${renderBookingNote(book)}
           ${desc ? `<div class="desc">${mdInline(desc)}</div>` : ''}
           ${buyHtml}
           ${tipsHtml}
