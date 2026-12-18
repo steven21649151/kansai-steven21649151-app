@@ -723,3 +723,27 @@ h1, h2, h3, .page-title, .dh-tt h1, .card .title, .spot-header .nameZh, .story-t
 /* 行距統一：14px 內文 1.7、12px 小字 1.6（按鈕和膠囊不動） */
 .card .desc, .spot-header .oneline, .day-closer .bubble, .section li, .story-section p, .set-check { line-height: 1.7; }
 .mv-detail, .card .tips span.body, .small:not(.btn), .sos-addr { line-height: 1.6; }
+
+/* v1.3.0：出發倒數卡（A1）、關門時間（A2）、預約狀態（A3） */
+.day-page .countdown-card { margin: 0 0 var(--s3); text-decoration: none; }
+.day-page .countdown-card .small { color: var(--mut); font-size: var(--f-xs); }
+.cutoff-line {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2);
+  margin: 0 0 var(--s2); padding: var(--s1) var(--s2);
+  border-radius: var(--r-s);
+  background: color-mix(in oklab, var(--sev-imp) 10%, var(--card));
+  color: var(--sev-imp-ink); font-size: var(--f-s); line-height: 1.5;
+}
+.cutoff-line b { font-weight: 700; }
+.cutoff-line .co-left { margin-left: auto; font-size: var(--f-xs); font-weight: 700; }
+.cutoff-line .co-left.past { color: var(--mut); }
+.book-note {
+  display: flex; align-items: flex-start; gap: var(--s2);
+  margin: 0 0 var(--s2); padding: var(--s1) var(--s2);
+  border-radius: var(--r-s);
+  background: var(--accent-soft); color: var(--accent-ink);
+  font-size: var(--f-s); line-height: 1.5;
+}
+.book-note svg { flex-shrink: 0; margin-top: 3px; }
+.pill.book-no { background: var(--accent); color: var(--accent-on); border: 1px solid var(--accent); text-decoration: none; }
+.pill.book-ok { background: var(--card); color: var(--indigo); border: 1px solid var(--indigo); text-decoration: none; gap: 2px; }

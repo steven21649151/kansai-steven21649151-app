@@ -1,22 +1,24 @@
 {
  "_meta": {
   "version": "1.0",
-  "updated": "2026-12-13",
-  "source": "3月出國/10_詳細行程_v7.md（12/13 版，依 19_景點停留時間校準_v1）",
+  "updated": "2026-12-18",
+  "source": "3月出國/10_詳細行程_v9.md（12/18 版，依 12_行程優化_1218）",
   "note": "六天行程骨架。items 用 spotId 參照 spots.json；用 guideId 參照 guides.json。",
   "kind": "flight｜transit｜meal｜sight｜shopping｜hotel｜free",
   "status": "fixed｜pick｜normal — 資料層分類，UI 不會顯示文字",
   "segment": "morning｜noon｜afternoon｜night",
-  "cost": "幣別一律 JPY。沒有 cost 表示不用錢或已付"
+  "cost": "幣別一律 JPY。沒有 cost 表示不用錢或已付",
+  "cutoff": "cutoff：{time, label} 晚到就進不去或一定要準時的時間點，行程卡上顯示（A2）",
+  "booking": "booking.packId：對應 packing.json 的待辦 id，打勾＝已訂（A3）"
  },
  "budget": {
-  "totalTwd": 37900,
-  "asOf": "2026-12-13",
-  "source": "3月出國/10_詳細行程_v7.md「04 預算 · 總預算」（¥1≈NT$0.21）",
+  "totalTwd": 39000,
+  "asOf": "2026-12-18",
+  "source": "3月出國/10_詳細行程_v9.md「04 預算 · 總預算」（¥1≈NT$0.21）",
   "note": "prepaid＝出發前就付掉的（機票、飯店），其餘是在日本當地花的。改行程時一起改這裡。",
   "lines": [
    {
-    "label": "機票（華航早班含 23kg）",
+    "label": "機票（華航早班含 23kg，還沒買）",
     "short": "機票",
     "twd": 15200,
     "prepaid": true
@@ -32,12 +34,12 @@
     "twd": 320
    },
    {
-    "label": "餐費（≈¥37,350）",
-    "twd": 7800
+    "label": "餐費（≈¥42,050）",
+    "twd": 8830
    },
    {
     "label": "交通",
-    "twd": 2550
+    "twd": 2660
    },
    {
     "label": "門票（≈¥14,100）",
@@ -208,6 +210,10 @@
       "mode": "walk",
       "detail": "走約 5 分",
       "minutes": 5
+     },
+     "cutoff": {
+      "time": "17:00",
+      "label": "後多數店陸續關門"
      }
     },
     {
@@ -467,7 +473,8 @@
      "pay": "qr",
      "booking": {
       "required": true,
-      "note": "⚠ 出發前一週買電子票，選 **13:30 時段**"
+      "packId": "pk-kaiyukan",
+      "note": "**1/31 開賣**（使用日前 30 天），選 **13:30 時段**；¥3,200 檔的日子網路只能訂 15:00 後"
      }
     },
     {
@@ -527,7 +534,8 @@
      "phraseScene": "restaurant",
      "booking": {
       "required": true,
-      "note": "⚠ HotPepper 網訂 1 名，備註甲殼類過敏；2 月看有沒有 16:00–17:00 早割"
+      "packId": "pk-rikusui",
+      "note": "**1/1 起** HotPepper 網訂 1 名，備註甲殼類過敏（3 月沒有早割）"
      },
      "tips": [
       "**一定要另點 1 杯飲料**（或加飲料喝到飽）",
@@ -743,15 +751,16 @@
      "segment": "afternoon",
      "kind": "shopping",
      "status": "normal",
-     "title": "興福寺五重塔、中谷堂、買柿葉壽司",
+     "title": "興福寺五重塔、中谷堂、買柿葉壽司（たなか）",
      "spotId": "kakinoha",
      "cost": {
       "min": 1500,
       "max": 2300
      },
-     "desc": "興福寺五重塔外觀免費；中谷堂看搗麻糬、吃現做艾草麻糬；順便買今晚的柿葉壽司。",
+     "desc": "興福寺五重塔外觀免費；中谷堂看搗麻糬、吃現做艾草麻糬；在近鐵奈良站旁的**柿の葉すし本舗たなか**買今晚的柿葉壽司。",
      "tips": [
       "🟡 柿葉壽司選**鯖魚＋鮭魚**的盒裝，有些綜合盒有蝦",
+      "たなか 9:00–19:00、無休，近鐵奈良走 1 分；想吃總本家就去**平宗**（走 8–10 分，8 入 ¥1,840）",
       "找地方喝茶、上廁所，等一下要站 1.5 小時"
      ],
      "transit": {
@@ -793,7 +802,11 @@
       "**18:00 左右就不能再進場**（2026 年規定），17:35 前到",
       "邊等邊吃柿葉壽司",
       "人多的地方不能撐大傘，下雨帶雨衣"
-     ]
+     ],
+     "cutoff": {
+      "time": "18:00",
+      "label": "左右就不能再進場"
+     }
     },
     {
      "id": "d3-13",
@@ -957,7 +970,7 @@
     {
      "id": "d4-08",
      "time": "08:40",
-     "endTime": "10:45",
+     "endTime": "10:25",
      "segment": "morning",
      "kind": "sight",
      "status": "pick",
@@ -969,14 +982,14 @@
      },
      "pay": "cash",
      "tips": [
-      "早上人少，先上清水舞台（65 分），再慢慢逛坂道（60 分）",
+      "早上人少，先上清水舞台（65 分），再逛坂道（40 分）",
       "坂道店家 9–10 點陸續開"
      ]
     },
     {
      "id": "d4-07",
-     "time": "10:45",
-     "endTime": "11:00",
+     "time": "10:25",
+     "endTime": "10:40",
      "segment": "morning",
      "kind": "transit",
      "status": "normal",
@@ -996,8 +1009,8 @@
     },
     {
      "id": "d4-06",
-     "time": "11:00",
-     "endTime": "11:45",
+     "time": "10:40",
+     "endTime": "11:25",
      "segment": "noon",
      "kind": "sight",
      "status": "pick",
@@ -1011,17 +1024,17 @@
     },
     {
      "id": "d4-09",
-     "time": "11:50",
-     "endTime": "12:15",
+     "time": "11:30",
+     "endTime": "12:00",
      "segment": "noon",
      "kind": "transit",
      "status": "normal",
      "title": "三十三間堂 → 祇園 ゆやま",
      "mapQuery": "祇園 ゆやま",
      "transit": {
-      "mode": "bus",
-      "detail": "市巴士 **206** → 祇園（約 15 分），走約 8 分；或**京阪 七條 → 祇園四條**再走約 12 分（見備忘）",
-      "minutes": 23
+      "mode": "train",
+      "detail": "走到**京阪 七條**（約 7 分）→ 祇園四條（2 站），再走約 12 分；不想走就市巴士 206 → 祇園，要 11:25 前上車（見備忘）",
+      "minutes": 30
      },
      "cost": {
       "min": 220,
@@ -1032,8 +1045,8 @@
     },
     {
      "id": "d4-10",
-     "time": "12:15",
-     "endTime": "13:35",
+     "time": "12:00",
+     "endTime": "13:30",
      "segment": "noon",
      "kind": "meal",
      "status": "pick",
@@ -1047,7 +1060,8 @@
      "phraseScene": "restaurant",
      "booking": {
       "required": true,
-      "note": "⚠ 2 月初一休開放後預約 3/4 **12:15** 1 名，備註甲殼類過敏"
+      "packId": "pk-yuyama",
+      "note": "**已可訂**：一休 3/4 **12:00**【八坂】1 名，備註甲殼類過敏（3 天前起取消收 80%）"
      },
      "tips": [
       "**只收現金**，準備 ¥6,000"
@@ -1075,6 +1089,10 @@
       "mode": "walk",
       "detail": "走 2 分",
       "minutes": 2
+     },
+     "cutoff": {
+      "time": "15:30",
+      "label": "停止受理"
      }
     },
     {
@@ -1180,8 +1198,8 @@
    "title": "嵐山早晨 · 北野梅苑 · 金閣寺 · 東寺",
    "summary": "一早搭 JR 到嵯峨嵐山，8 點前走竹林小徑，接著天龍寺庭園、渡月橋。搭嵐電到北野天滿宮看梅苑，午餐桜井屋湯豆腐，下午金閣寺，回京都站後去東寺看平常不開放的五重塔初層。晚餐在京都站隨便吃。",
    "costEstimate": {
-    "min": 10200,
-    "max": 11700
+    "min": 15000,
+    "max": 17300
    },
    "tipIds": [
     "tp-bus",
@@ -1292,7 +1310,7 @@
      "mapQuery": "北野白梅町駅",
      "transit": {
       "mode": "tram",
-      "detail": "嵐電（京福電鐵），通常在**帷子ノ辻**換北野線，看月台指示（≈）",
+      "detail": "嵐電（京福電鐵），在**帷子ノ辻**換北野線；全程 ¥250，ICOCA 可刷",
       "minutes": 25
      }
     },
@@ -1317,7 +1335,11 @@
      },
      "tips": [
       "先看**寶物殿**（10:00 開，¥1,000），再梅苑（¥1,500 含茶點），最後本殿、臥牛"
-     ]
+     ],
+     "cutoff": {
+      "time": "15:40",
+      "label": "梅苑停止受理"
+     }
     },
     {
      "id": "d5-08",
@@ -1429,12 +1451,16 @@
      "pay": "cash",
      "tips": [
       "**16:30 停止受理**，晚到就進不去"
-     ]
+     ],
+     "cutoff": {
+      "time": "16:30",
+      "label": "停止受理"
+     }
     },
     {
      "id": "d5-14",
      "time": "16:50",
-     "endTime": "18:50",
+     "endTime": "18:10",
      "segment": "afternoon",
      "kind": "hotel",
      "status": "normal",
@@ -1448,16 +1474,60 @@
     },
     {
      "id": "d5-15",
-     "time": "19:00",
+     "time": "18:30",
      "endTime": "20:00",
      "segment": "night",
      "kind": "meal",
-     "status": "normal",
-     "title": "晚餐：京都站 拉麵小路或伊勢丹 B1 熟食",
-     "spotId": "ramen-koji",
+     "status": "pick",
+     "title": "晚餐：玄品 京都烏丸 河豚套餐",
+     "spotId": "genpin-karasuma",
      "cost": {
-      "min": 1200,
-      "max": 1800
+      "min": 5500,
+      "max": 6900
+     },
+     "pay": "card",
+     "phraseScene": "restaurant",
+     "booking": {
+      "required": true,
+      "packId": "pk-genpin",
+      "note": "1 月底看 3 月菜單，試訂 3/5 18:30 1 名；**不能一人訂就改回京都站拉麵小路**"
+     },
+     "tips": [
+      "河豚套餐沒有蝦蟹，但店裡有螃蟹料理，還是跟店員說「エビとカニのアレルギーがあります」",
+      "生魚片和河豚皮是重點，最後的雜炊（粥）別錯過"
+     ],
+     "alts": [
+      "ramen-koji"
+     ],
+     "transit": {
+      "mode": "subway",
+      "detail": "18:15 地下鐵烏丸線 京都 → 四條（2 站），3 號出口走 3 分",
+      "minutes": 15,
+      "cost": {
+       "min": 260,
+       "max": 260
+      },
+      "pay": "ic"
+     }
+    },
+    {
+     "id": "d5-16",
+     "time": "20:00",
+     "endTime": "20:20",
+     "segment": "night",
+     "kind": "transit",
+     "status": "normal",
+     "title": "四條 → 京都，回飯店",
+     "cost": {
+      "min": 260,
+      "max": 260
+     },
+     "pay": "ic",
+     "mapQuery": "ホテル法華クラブ京都",
+     "transit": {
+      "mode": "subway",
+      "detail": "地下鐵烏丸線 四條 → 京都（2 站），中央口出站就是飯店",
+      "minutes": 15
      }
     }
    ]
@@ -1531,7 +1601,11 @@
       "**8:45 開門**，一進門直接去「鳳凰堂内部拝観受付」排隊",
       "內部參觀券 **9:10 開賣**、¥300 只收現金，每梯 35 人、裡面約 15 分",
       "等梯次的時間逛庭園和鳳翔館（9:00 開）"
-     ]
+     ],
+     "cutoff": {
+      "time": "09:10",
+      "label": "鳳凰堂內部券開賣"
+     }
     },
     {
      "id": "d6-04",
@@ -1659,6 +1733,10 @@
       "mode": "train",
       "detail": "JR 特急 HARUKA，約 75 分",
       "minutes": 74
+     },
+     "cutoff": {
+      "time": "16:22",
+      "label": "發車（指定席）"
      }
     },
     {
