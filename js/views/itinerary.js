@@ -21,8 +21,9 @@ const KIND_ZH = {
   flight: '航班', transit: '交通', meal: '吃', sight: '景點',
   conference: '會議', shopping: '逛街', hotel: '住宿', free: '空檔',
 };
+// 時段分隔：短冊上的字＋墨線上方的說明（外觀在 css/serif.css）
 const SEG_LABEL = {
-  morning: '朝 · 早上', noon: '昼 · 中午', afternoon: '午後 · 下午', night: '夜 · 晚上',
+  morning: ['朝', '早上'], noon: ['昼', '中午'], afternoon: ['午後', '下午'], night: ['夜', '晚上'],
 };
 const SPOT_BTN = {
   sight: '看景點', food: '看餐廳', shop: '看店家',
@@ -224,7 +225,8 @@ function renderItems(day, nowInfo, ctx) {
 
   items.forEach((it) => {
     if (it.segment && it.segment !== prevSeg) {
-      parts.push(`<div class="segdiv"><span class="label">${SEG_LABEL[it.segment] || it.segment}</span></div>`);
+      const [tz, desc] = SEG_LABEL[it.segment] || [it.segment, ''];
+      parts.push(`<div class="segdiv"><span class="tz">${escapeHtml(tz)}</span><span class="seg-rule">${desc ? `<span class="seg-desc">${desc}</span>` : ''}</span></div>`);
       prevSeg = it.segment;
     }
 
@@ -318,7 +320,7 @@ function renderCard(it, nowInfo, ctx) {
   const time = it.time
     ? `<span class="time num nw">${escapeHtml(it.time)}${it.endTime ? '–' + escapeHtml(it.endTime) : ''}</span>`
     : '';
-  const kindZh = KIND_ZH[it.kind] ? `<span class="kind"> · ${KIND_ZH[it.kind]}</span>` : '';
+  const kindZh = KIND_ZH[it.kind] ? `<span class="kind-tag">${KIND_ZH[it.kind]}</span>` : '';   // 類型小籤（顏色在 css/kinds.css）
 
   const tags = [];
   if (isNow)  tags.push(`<span class="pill now">正在進行</span>`);

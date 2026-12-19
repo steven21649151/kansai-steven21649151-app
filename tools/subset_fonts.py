@@ -4,14 +4,16 @@
 資料或畫面文字有新字時跑一次：
     pip install fonttools brotli
     mkdir -p /tmp/fontsrc && cd /tmp/fontsrc
-    npm pack @fontsource/noto-sans-tc @fontsource/lxgw-wenkai-tc @fontsource/outfit
-    for p in noto-sans-tc lxgw-wenkai-tc outfit; do mkdir -p $p && tar xzf fontsource-$p-*.tgz -C $p; done
+    npm pack @fontsource/noto-sans-tc @fontsource/lxgw-wenkai-tc @fontsource/outfit @fontsource/noto-serif-tc @fontsource/noto-serif-jp
+    for p in noto-sans-tc lxgw-wenkai-tc outfit noto-serif-tc noto-serif-jp; do mkdir -p $p && tar xzf fontsource-$p-*.tgz -C $p; done
     python tools/subset_fonts.py
 
 輸出：
     fonts/noto-sans-tc-400.woff2、noto-sans-tc-700.woff2  內文（只含 App 用到的字，使用者自己打的字回落到系統黑體）
     fonts/wenkai-tc-regular.woff2、wenkai-tc-bold.woff2    標題、分頁、時段、對話框、手帳疊字（Big5 常用字＋App 用到的字）
     fonts/outfit-500.woff2、outfit-600.woff2、outfit-700.woff2  數字、時間、金額（拉丁子集）
+    fonts/noto-serif-tc-600.woff2、noto-serif-tc-700.woff2  明朝體：只給每日大卡片標題、頂部「關西六日」、時段短冊（只含這幾處的字）
+    fonts/noto-serif-jp-600.woff2                         只有「昼」一個字（Noto Serif TC 沒有這個日文字形，從 JP 版補）
 """
 import glob, json, os, re, shutil
 from fontTools.ttLib import TTFont
@@ -29,6 +31,19 @@ def app_chars():
     chars |= set('０１２３４５６７８９（）【】「」『』、。，．・…—–～！？：；／＋－×·%°¥')
     chars |= set(chr(c) for c in range(0x20, 0x7f))
     return {c for c in chars if ord(c) >= 0x20}
+
+
+def serif_chars():
+    """明朝體只用在三個地方：每日標題（一般版＋雨天版）、頂部「關西六日」、時段短冊（朝・昼・午後・夜）。"""
+    chars = set('關西六日朝昼午後夜')
+    for name in ('days.json', 'days_rain.json'):
+        data = json.load(open(f'{REPO}/data/{name}', encoding='utf-8'))
+        days = data['days'] if isinstance(data, dict) else data
+        for d in days:
+            chars |= set(d.get('title') or '')
+    chars |= set(chr(c) for c in range(0x20, 0x7f))
+    chars |= set('·・×＋、，（）「」…—–')
+    return {ord(c) for c in chars if ord(c) >= 0x20}
 
 
 def big5_common():
@@ -104,6 +119,10 @@ def main():
     latin = {c for c in range(0x20, 0x7f)} | {ord(c) for c in '¥·–—…°×'}
     for w in ('500', '600', '700'):
         build('outfit', w, latin, f'{REPO}/fonts/outfit-{w}.woff2')
+    serif = serif_chars()
+    for w in ('600', '700'):
+        build('noto-serif-tc', w, serif, f'{REPO}/fonts/noto-serif-tc-{w}.woff2')
+    build('noto-serif-jp', '600', {ord('昼')}, f'{REPO}/fonts/noto-serif-jp-600.woff2')
 
 
 if __name__ == '__main__':

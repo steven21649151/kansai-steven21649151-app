@@ -1,0 +1,82 @@
+/* ============================================================
+   行程卡依類型換外觀（點子 2，v1.4.0）
+   只改外觀：左側 4px 色條（卡片內側，用 inset 陰影畫，不佔寬度）＋類型小籤＋時間軸圓點同色。
+   航班、交通、空檔：不加色條，改 1px 虛線外框、背景更淡，圓點維持空心。
+   顏色集中在這裡；夜櫻（深色）另有一組，對比都在 4.5:1 以上。
+   ============================================================ */
+:root {
+  --k-sight-bar: #C73E3A; --k-sight-bg: #FBE9E7; --k-sight-ink: #9E2A26;
+  --k-food-bar:  #D98A2B; --k-food-bg:  #FCEFD9; --k-food-ink:  #8A5414;
+  --k-shop-bar:  #B5739D; --k-shop-bg:  #F6E6F0; --k-shop-ink:  #7E4268;
+  --k-hotel-bar: #3E6B5A; --k-hotel-bg: #E3EEE9; --k-hotel-ink: #2B4D40;
+  /* 航班、交通、空檔的小籤：中性 */
+  --k-plain-bg:  #F6EAE5; --k-plain-ink: #5A4A47;
+  --k-bar-w: 4px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --k-sight-bar: #D9605B; --k-sight-bg: #4A2A2B; --k-sight-ink: #F3A39F;
+    --k-food-bar:  #E09A45; --k-food-bg:  #45331F; --k-food-ink:  #EDB97A;
+    --k-shop-bar:  #C98BB2; --k-shop-bg:  #41303B; --k-shop-ink:  #E3AACB;
+    --k-hotel-bar: #6FA08C; --k-hotel-bg: #26372F; --k-hotel-ink: #9CCBB8;
+    --k-plain-bg:  #332B2C; --k-plain-ink: #DCCBC7;
+  }
+}
+:root[data-theme="dark"] {
+  --k-sight-bar: #D9605B; --k-sight-bg: #4A2A2B; --k-sight-ink: #F3A39F;
+  --k-food-bar:  #E09A45; --k-food-bg:  #45331F; --k-food-ink:  #EDB97A;
+  --k-shop-bar:  #C98BB2; --k-shop-bg:  #41303B; --k-shop-ink:  #E3AACB;
+  --k-hotel-bar: #6FA08C; --k-hotel-bg: #26372F; --k-hotel-ink: #9CCBB8;
+  --k-plain-bg:  #332B2C; --k-plain-ink: #DCCBC7;
+}
+
+/* 每種類型對到一組顏色（卡片和它那一列的時間軸圓點共用） */
+[data-kind="sight"]    { --k-bar: var(--k-sight-bar); --k-bg: var(--k-sight-bg); --k-ink: var(--k-sight-ink); }
+[data-kind="meal"]     { --k-bar: var(--k-food-bar);  --k-bg: var(--k-food-bg);  --k-ink: var(--k-food-ink); }
+[data-kind="shopping"] { --k-bar: var(--k-shop-bar);  --k-bg: var(--k-shop-bg);  --k-ink: var(--k-shop-ink); }
+[data-kind="hotel"]    { --k-bar: var(--k-hotel-bar); --k-bg: var(--k-hotel-bg); --k-ink: var(--k-hotel-ink); }
+
+/* 色條：inset 陰影畫在框線內側，跟著卡片圓角，不改變卡片寬度和換行 */
+.card[data-kind="sight"], .card[data-kind="meal"], .card[data-kind="shopping"], .card[data-kind="hotel"] {
+  box-shadow: inset var(--k-bar-w) 0 0 var(--k-bar), var(--sh-s);
+}
+
+/* 航班、交通、空檔：虛線外框、背景更淡（往頁面底色靠） */
+.card[data-kind="flight"], .card[data-kind="transit"], .card[data-kind="free"] {
+  border: 1px dashed var(--frame);
+  background: color-mix(in srgb, var(--card) 35%, var(--bg));
+}
+.card.now[data-kind="flight"], .card.now[data-kind="transit"], .card.now[data-kind="free"],
+.card.next[data-kind="flight"], .card.next[data-kind="transit"], .card.next[data-kind="free"] {
+  background: color-mix(in srgb, var(--card) 35%, var(--bg));
+}
+
+/* 類型小籤（取代原本「· 景點」小字的位置） */
+.card .kind-tag {
+  display: inline-block;
+  margin-left: var(--s2);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--k-bg, var(--k-plain-bg));
+  color: var(--k-ink, var(--k-plain-ink));
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  vertical-align: 1px;
+}
+
+/* 時間軸圓點：有顏色的類型改成實心同色；交通／航班維持原本空心 */
+.tl-row[data-kind="sight"] .tl-rail i, .tl-row[data-kind="meal"] .tl-rail i,
+.tl-row[data-kind="shopping"] .tl-rail i, .tl-row[data-kind="hotel"] .tl-rail i {
+  border-color: var(--k-bar);
+  background: var(--k-bar);
+}
+/* 正在進行：實心圓點外加一圈韓紅，跟原本「填滿」一樣看得出來 */
+.tl-row.is-now[data-kind="sight"] .tl-rail i, .tl-row.is-now[data-kind="meal"] .tl-rail i,
+.tl-row.is-now[data-kind="shopping"] .tl-rail i, .tl-row.is-now[data-kind="hotel"] .tl-rail i {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+/* 卡片左上的類型小圓圈：底色跟小籤同一套（12/19 選定），一張卡只剩一套類型顏色 */
+.card[data-kind] .iconbox { background: var(--k-bg, var(--k-plain-bg)); color: var(--k-ink, var(--k-plain-ink)); }
