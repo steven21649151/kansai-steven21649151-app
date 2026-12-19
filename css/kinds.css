@@ -77,3 +77,6 @@
 .tl-row.is-now[data-kind="shopping"] .tl-rail i, .tl-row.is-now[data-kind="hotel"] .tl-rail i {
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 }
+
+/* 卡片左上的類型小圓圈：底色跟小籤同一套（12/19 選定），一張卡只剩一套類型顏色 */
+.card[data-kind] .iconbox { background: var(--k-bg, var(--k-plain-bg)); color: var(--k-ink, var(--k-plain-ink)); }
