@@ -21,6 +21,7 @@ const SHELL_ASSETS = [
   './css/base.css',
   './css/components.css',
   './css/notebook.css',
+  './css/kinds.css',
   './css/serif.css',
   './js/app.js',
   './js/router.js',

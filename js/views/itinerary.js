@@ -320,7 +320,7 @@ function renderCard(it, nowInfo, ctx) {
   const time = it.time
     ? `<span class="time num nw">${escapeHtml(it.time)}${it.endTime ? '–' + escapeHtml(it.endTime) : ''}</span>`
     : '';
-  const kindZh = KIND_ZH[it.kind] ? `<span class="kind"> · ${KIND_ZH[it.kind]}</span>` : '';
+  const kindZh = KIND_ZH[it.kind] ? `<span class="kind-tag">${KIND_ZH[it.kind]}</span>` : '';   // 類型小籤（顏色在 css/kinds.css）
 
   const tags = [];
   if (isNow)  tags.push(`<span class="pill now">正在進行</span>`);
