@@ -4,18 +4,22 @@
 資料或畫面文字有新字時跑一次：
     pip install fonttools brotli
     mkdir -p /tmp/fontsrc && cd /tmp/fontsrc
-    npm pack @fontsource/noto-sans-tc @fontsource/lxgw-wenkai-tc @fontsource/outfit @fontsource/noto-serif-tc @fontsource/noto-serif-jp
-    for p in noto-sans-tc lxgw-wenkai-tc outfit noto-serif-tc noto-serif-jp; do mkdir -p $p && tar xzf fontsource-$p-*.tgz -C $p; done
+    npm pack @fontsource/noto-sans-tc @fontsource/lxgw-wenkai-tc @fontsource/outfit @fontsource/noto-serif-tc @fontsource/noto-serif-jp @fontsource/yuji-boku
+    for p in noto-sans-tc lxgw-wenkai-tc outfit noto-serif-tc noto-serif-jp yuji-boku; do mkdir -p $p && tar xzf fontsource-$p-*.tgz -C $p; done
     python tools/subset_fonts.py
 
 輸出：
     fonts/noto-sans-tc-400.woff2、noto-sans-tc-700.woff2  內文（只含 App 用到的字，使用者自己打的字回落到系統黑體）
-    fonts/wenkai-tc-regular.woff2、wenkai-tc-bold.woff2    標題、分頁、時段、對話框、手帳疊字（Big5 常用字＋App 用到的字）
+    fonts/wenkai-tc-*-core.woff2                          標題、分頁、對話框真的會顯示的字（開 App 就載，每個約 0.2 MB）
+    fonts/wenkai-tc-*-ext.woff2                           其餘 Big5 常用字（手帳疊字用；畫面上出現 core 沒有的字才會載，每個約 1.5 MB）
+    css/fonts.css                                         上面四個檔的 @font-face（core 的 unicode-range 由這支程式產生，不要手改）
     fonts/outfit-500.woff2、outfit-600.woff2、outfit-700.woff2  數字、時間、金額（拉丁子集）
     fonts/noto-serif-tc-600.woff2、noto-serif-tc-700.woff2  明朝體：只給每日大卡片標題、頂部「關西六日」、時段短冊（只含這幾處的字）
     fonts/noto-serif-jp-600.woff2                         只有「昼」一個字（Noto Serif TC 沒有這個日文字形，從 JP 版補）
+    fonts/yuji-boku-400.woff2                             毛筆字：只給集印帳的御朱印（只含 js/lib/stamps.js、omikuji.js 裡的字）
 """
-import glob, json, os, re, shutil
+import glob, json, os, re, sys
+from concurrent.futures import ProcessPoolExecutor
 from fontTools.ttLib import TTFont
 from fontTools import subset
 from fontTools.merge import Merger
@@ -44,6 +48,79 @@ def serif_chars():
     chars |= set(chr(c) for c in range(0x20, 0x7f))
     chars |= set('·・×＋、，（）「」…—–')
     return {ord(c) for c in chars if ord(c) >= 0x20}
+
+
+def strip_comments(js):
+    js = re.sub(r'/\*.*?\*/', '', js, flags=re.S)
+    return re.sub(r'(^|\s)//.*$', '', js, flags=re.M)
+
+
+def wenkai_core_chars():
+    """文楷真的會用到的字：介面文字（js、index.html）＋資料裡會當標題的欄位。
+    漏掉的字不會壞，只是那個字第一次出現時會多載 ext 檔。"""
+    chars = set()
+    for f in glob.glob(REPO + '/js/**/*.js', recursive=True):
+        chars |= set(strip_comments(open(f, encoding='utf-8').read()))
+    chars |= set(open(REPO + '/index.html', encoding='utf-8').read())
+    load = lambda name: json.load(open(f'{REPO}/data/{name}.json', encoding='utf-8'))
+    for name in ('days', 'days_rain'):
+        for d in load(name)['days']:
+            for k in ('title', 'summary', 'kanji', 'weekday'):
+                chars |= set(str(d.get(k) or ''))
+    for sp in load('spots')['spots']:
+        for k in ('nameZh', 'name', 'reading'):
+            chars |= set(str(sp.get(k) or ''))
+        chars |= set((sp.get('story') or {}).get('title') or '' if isinstance(sp.get('story'), dict) else '')
+    for t in load('tips')['tips']:
+        chars |= set(t.get('title') or '')
+    for g in load('guides')['guides']:
+        chars |= set(g.get('title') or '') | set(g.get('lead') or '')
+        for st in g.get('steps') or []:
+            chars |= set((st.get('title') or '') if isinstance(st, dict) else str(st))
+    for g in load('packing')['groups']:
+        chars |= set(g.get('label') or '')
+    for sc in load('phrases')['scenes']:
+        chars |= set(sc.get('label') or '')
+    chars |= set('，。、：；！？「」『』（）·—–…～％')
+    return {ord(c) for c in chars if ord(c) >= 0x20}
+
+
+def brush_chars():
+    """御朱印的毛筆字：集印帳與御神籤模組裡出現的所有字（去掉註解）。"""
+    chars = set('〇一二三四五六七八九十月日令和年奉拝参上ごちそうさま')
+    for name in ('stamps', 'omikuji'):
+        f = f'{REPO}/js/lib/{name}.js'
+        if os.path.exists(f):
+            for m in re.findall(r"brush:\s*'([^']*)'", open(f, encoding='utf-8').read()):
+                chars |= set(m)
+    return {ord(c) for c in chars}
+
+
+def unicode_range(cps):
+    out, run = [], []
+    for cp in sorted(cps):
+        if run and cp == run[-1] + 1:
+            run.append(cp)
+            continue
+        if run:
+            out.append(run)
+        run = [cp]
+    out.append(run)
+    return ','.join(f'U+{r[0]:X}' if len(r) == 1 else f'U+{r[0]:X}-{r[-1]:X}' for r in out)
+
+
+def write_fonts_css(core):
+    rng = unicode_range(core)
+    face = lambda w, part, extra='': (
+        f"@font-face {{ font-family: 'WenKaiTC'; font-weight: {w}; font-style: normal; font-display: swap; "
+        f"src: url('../fonts/wenkai-tc-{w}-{part}.woff2') format('woff2');{extra} }}\n")
+    css = ('/* 由 tools/subset_fonts.py 產生，不要手改。\n'
+           '   霞鶩文楷拆成兩份：core＝畫面上真的會用到的字，開 App 就載；ext＝其餘常用字，出現 core 沒有的字才載（例如手帳疊字）。\n'
+           '   後面宣告的優先，所以 ext 寫前面、core 寫後面。 */\n')
+    for w in ('400', '700'):
+        css += face(w, 'ext') + face(w, 'core', f' unicode-range: {rng};')
+    open(f'{REPO}/css/fonts.css', 'w', encoding='utf-8').write(css)
+    print('css/fonts.css', round(len(css) / 1024, 1), 'KB', len(core), 'core chars')
 
 
 def big5_common():
@@ -97,7 +174,7 @@ def build(pkg, weight, cps, dest):
         s.populate(unicodes=cps)
         s.subset(f)
         f.flavor = None
-        p = f'{SRC}/tmp_{pkg}_{weight}_{i}.ttf'
+        p = f'{SRC}/tmp_{os.path.basename(dest)}_{i}.ttf'
         f.save(p)
         tmp.append(p)
     if len(tmp) == 1:
@@ -106,23 +183,34 @@ def build(pkg, weight, cps, dest):
         font = Merger().merge(tmp)
     font.flavor = 'woff2'
     font.save(dest)
+    for p in tmp:
+        os.remove(p)
     print(dest, len(files), 'chunks', round(os.path.getsize(dest) / 1024), 'KB')
 
 
 def main():
+    """全部重做：python tools/subset_fonts.py；只重做一種：後面加檔名開頭，例如 wenkai、yuji、noto-sans"""
+    only = tuple(sys.argv[1:])
     app = {ord(c) for c in app_chars()}
     wk = app | {ord(c) for c in big5_common()}
-    for w in ('400', '700'):
-        build('noto-sans-tc', w, app, f'{REPO}/fonts/noto-sans-tc-{w}.woff2')
-    build('lxgw-wenkai-tc', '400', wk, f'{REPO}/fonts/wenkai-tc-regular.woff2')
-    build('lxgw-wenkai-tc', '700', wk, f'{REPO}/fonts/wenkai-tc-bold.woff2')
+    core = wenkai_core_chars() & wk
     latin = {c for c in range(0x20, 0x7f)} | {ord(c) for c in '¥·–—…°×'}
-    for w in ('500', '600', '700'):
-        build('outfit', w, latin, f'{REPO}/fonts/outfit-{w}.woff2')
     serif = serif_chars()
-    for w in ('600', '700'):
-        build('noto-serif-tc', w, serif, f'{REPO}/fonts/noto-serif-tc-{w}.woff2')
-    build('noto-serif-jp', '600', {ord('昼')}, f'{REPO}/fonts/noto-serif-jp-600.woff2')
+    jobs = []
+    for w in ('400', '700'):
+        jobs += [('noto-sans-tc', w, app, f'noto-sans-tc-{w}'),
+                 ('lxgw-wenkai-tc', w, core, f'wenkai-tc-{w}-core'),
+                 ('lxgw-wenkai-tc', w, wk - core, f'wenkai-tc-{w}-ext')]
+    jobs += [('outfit', w, latin, f'outfit-{w}') for w in ('500', '600', '700')]
+    jobs += [('noto-serif-tc', w, serif, f'noto-serif-tc-{w}') for w in ('600', '700')]
+    jobs += [('noto-serif-jp', '600', {ord('昼')}, 'noto-serif-jp-600'),
+             ('yuji-boku', '400', brush_chars(), 'yuji-boku-400')]
+    jobs = [j for j in jobs if not only or j[3].startswith(only)]
+    with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
+        for r in [pool.submit(build, pkg, w, cps, f'{REPO}/fonts/{name}.woff2') for pkg, w, cps, name in jobs]:
+            r.result()
+    if any(j[3].startswith('wenkai') for j in jobs):
+        write_fonts_css(core)
 
 
 if __name__ == '__main__':

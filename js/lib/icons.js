@@ -126,10 +126,13 @@ const EMOJI = {
 const FLAGS = { '🇯🇵': '日', '🇬🇧': '英', '🇺🇸': '英', '🇹🇼': '中' };
 const KEYS = Object.keys(EMOJI).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 const RE = new RegExp(`(${Object.keys(FLAGS).join('|')}|${KEYS.join('|')})[\\uFE0E\\uFE0F]?`, 'gu');
+// 先用便宜的範圍篩掉絕大多數沒有 emoji 的文字，再跑上面那條長的
+const MAYBE = /[\u2190-\u2BFF\uD83C-\uDBFF]/;
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'svg', 'SVG', 'CANVAS', 'TITLE']);
 
 function replaceIn(node) {
   const text = node.nodeValue;
+  if (!MAYBE.test(text)) return;
   RE.lastIndex = 0;
   if (!RE.test(text)) return;
   const parent = node.parentNode;
@@ -176,8 +179,10 @@ export function iconize(root) {
     return;
   }
   if (root.nodeType !== 1 || skipEl(root)) return;
+  const seen = new Map();   // 同一個父元素只往上爬一次
+  const skip = (el) => { let v = seen.get(el); if (v === undefined) { v = skipEl(el); seen.set(el, v); } return v; };
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => (skipEl(n.parentNode) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    acceptNode: (n) => (skip(n.parentNode) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
   });
   const list = [];
   for (let n = walker.nextNode(); n; n = walker.nextNode()) list.push(n);
@@ -190,12 +195,24 @@ export function watchIconize(target = document.body) {
   iconize(target);
   let queued = new Set();
   let scheduled = false;
-  const flush = () => { scheduled = false; const q = queued; queued = new Set(); q.forEach(n => { if (n.isConnected) iconize(n); }); };
-  new MutationObserver((muts) => {
+  const flush = () => {
+    scheduled = false;
+    const q = queued; queued = new Set();
+    // 整棵一起加進來時，只處理最外層；裡面的節點不用再各跑一次
+    // iconized：建頁面的人已經自己換好了（滑動換日先建好的那一頁）
+    q.forEach(n => { if (n.isConnected && !n.iconized && !hasQueuedParent(n, q)) iconize(n); });
+    observer.takeRecords();   // 自己剛剛換出來的圖示和 <span> 不用再處理一輪
+  };
+  const observer = new MutationObserver((muts) => {
     for (const m of muts) {
       if (m.type === 'characterData') queued.add(m.target);
       else m.addedNodes.forEach(n => queued.add(n));
     }
     if (!scheduled) { scheduled = true; queueMicrotask(flush); }
-  }).observe(target, { childList: true, subtree: true, characterData: true });
+  });
+  observer.observe(target, { childList: true, subtree: true, characterData: true });
+}
+function hasQueuedParent(n, q) {
+  for (let e = n.parentNode; e; e = e.parentNode) if (q.has(e)) return true;
+  return false;
 }

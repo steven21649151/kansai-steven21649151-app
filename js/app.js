@@ -8,6 +8,10 @@ import { warmUpJaVoice } from './lib/tts.js';
 import { initRate, getRate, onChange as onRateChange } from './lib/rate.js';
 import { openRateOverlay } from './lib/rate_overlay.js';
 import { initTheme } from './lib/theme.js';
+import { initFx } from './lib/fx.js';
+import { initEmaki } from './lib/emaki.js';
+import { initReveal } from './lib/reveal.js';
+import { initScene } from './lib/scene.js';
 import { migrateOnce } from './lib/migrate.js';
 import { renderHeroTotal } from './lib/budget.js';
 import { ic, watchIconize } from './lib/icons.js';
@@ -22,6 +26,7 @@ async function boot() {
   // 先搬舊資料（localStorage 部分是同步的，所以主題偏好在 initTheme 前就到位）
   const migrated = migrateOnce();
   initTheme(); // 越早越好，避免亮到深色的閃爍
+  initFx();    // 動態效果等級（關閉／低調／適中／華麗）
   requestPersist();
   const outlet = document.getElementById('outlet');
   let data;
@@ -48,7 +53,10 @@ async function boot() {
   wireRateButton(ctx);
   wireGlobalTipLinks(ctx);
   wireGlobalJournalButtons(ctx);
+  initEmaki(ctx);      // 換日（滑動、路線點）與頁首全景繪卷
+  initReveal(ctx);     // 卡片滑入、墨線、小旅人
   initRouter(ctx);
+  initScene(ctx);      // 櫻花、雨
   watchIconize(document.body);   // 舊頁面和資料裡殘留的 emoji 換成同一套 SVG 圖示
   warmUpJaVoice();
   registerSW();

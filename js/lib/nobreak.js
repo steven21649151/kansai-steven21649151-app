@@ -12,7 +12,24 @@ const PAREN = String.raw`（[^（）\n]{1,10}）|\([^()\n]{1,12}\)`;
 const RE = new RegExp(`(${PAREN}|${MONEY}|${DATETIME}|${TIME}|${UNIT})`, 'gu');
 
 const SKIP_SEL = 'script,style,textarea,input,select,option,svg,.nb,.bigcard,.script-page,[data-raw],[contenteditable]';
-const isInline = (el) => getComputedStyle(el).display.startsWith('inline');
+
+// 一次處理期間的快取：同一個元素的 display、是否跳過、屬於哪個區塊只算一次。
+// （原本每個文字節點都往上爬、每層都問 getComputedStyle，換一天要多花一百多毫秒）
+// 只在 keepTogether 執行中有效：過程中只會插入 <span>，不會改變既有元素的 display。
+let displays = null;
+let skips = null;
+let owners = null;
+function displayOf(el) {
+  let d = displays?.get(el);
+  if (d === undefined) { d = getComputedStyle(el).display; displays?.set(el, d); }
+  return d;
+}
+function isSkipped(el) {
+  let v = skips?.get(el);
+  if (v === undefined) { v = !!el.closest(SKIP_SEL); skips?.set(el, v); }
+  return v;
+}
+const isInline = (el) => displayOf(el).startsWith('inline');
 
 function makeNb(t, cls = 'nb') {
   const s = document.createElement('span');
@@ -26,9 +43,9 @@ function wrapText(node) {
   let raw = node.nodeValue;
   if (!raw || !raw.trim()) return;
   const parent = node.parentNode;
-  if (!parent || parent.nodeType !== 1 || parent.closest(SKIP_SEL)) return;
+  if (!parent || parent.nodeType !== 1 || isSkipped(parent)) return;
   // flex／grid 容器裡直接放的字會變成一個個項目，插 span 會把一行字拆成好幾塊，所以不動
-  if (/flex|grid/.test(getComputedStyle(parent).display)) return;
+  if (/flex|grid/.test(displayOf(parent))) return;
   // 「約 」「≈」後面緊接著已經包好的數字（.nw／.nb）時，把這個字搬進去，不要被斷開
   const nx = node.nextSibling;
   const pre = raw.match(/(約\s?|≈\s?|NT\$|¥)$/);
@@ -61,7 +78,7 @@ const WANT = 5;
 const countTokens = (t) => (t.match(TOKEN) || []).filter(x => x.trim()).length;
 
 function fixBlockTail(block) {
-  if (!block || block.closest(SKIP_SEL) || /flex|grid/.test(getComputedStyle(block).display)) return;
+  if (!block || isSkipped(block) || /flex|grid/.test(displayOf(block))) return;
   if ((block.textContent || '').trim().length < 14) return;
   // 段落裡夾著區塊元素（例如 li 裡的說明文字後面接一排按鈕）時，每一段行內文字各自處理
   const kids = [...block.childNodes].filter(n => !(n.nodeType === 3 && !n.nodeValue.trim()) && n.nodeType !== 8);
@@ -139,13 +156,24 @@ function tailIn(container, want, fullLen, kidsIn) {
 }
 
 function blockOf(n) {
-  let e = n.parentElement;
+  const start = n.parentElement;
+  const hit = owners?.get(start);
+  if (hit !== undefined) return hit;
+  let e = start;
   while (e && e !== document.body && isInline(e)) e = e.parentElement;
+  owners?.set(start, e);
   return e;
 }
 
 export function keepTogether(root) {
   if (!root) return;
+  const outer = !displays;               // 巢狀呼叫時沿用外層的快取
+  if (outer) { displays = new Map(); skips = new Map(); owners = new Map(); }
+  try { run(root); }
+  finally { if (outer) displays = skips = owners = null; }
+}
+
+function run(root) {
   if (root.nodeType === 3) { const b = blockOf(root); wrapText(root); if (b) fixBlockTail(b); return; }
   if (root.nodeType !== 1 || root.closest(SKIP_SEL)) return;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

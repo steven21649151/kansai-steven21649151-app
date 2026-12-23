@@ -44,6 +44,9 @@ const PAY_CHIP = {
   paid:   { text: '已付',       cls: 'paid',  tipId: null },
 };
 
+// 先畫頭卡＋前幾列（比一個螢幕多一點），其餘等第一個畫面出來再補：整天五千多像素一次排完會卡一下
+export const HEAD_ROWS = 8;
+
 export async function render(root, params, ctx, opts = {}) {
   const { days } = ctx.data;
   const today = todayISO();
@@ -58,51 +61,18 @@ export async function render(root, params, ctx, opts = {}) {
   const day = days.find(d => d.n === n) || days[0];
   const nowInfo = computeNowInDay(day, today);
 
-  // 拿一次「哪些 item 有票」，渲染卡片時決定是否顯示 🎫
-  let tkSet = new Set();
-  try {
-    if (await dbAvailable()) tkSet = await ticketedItemIds();
-  } catch {}
-  ctx.__ticketedItemIds = tkSet;
+  await loadDayState(ctx);
+  renderHeroTotal(ctx, ctx.__ledgerRows);
 
-  // 每個行程項目已經記了多少錢（只讀；失敗就當作空的，行程頁照常顯示）
-  const ledgerByItem = new Map();
-  let ledgerRows = [];
-  try {
-    if (await dbAvailable()) {
-      ledgerRows = await getAllLedger();
-      for (const r of ledgerRows) {
-        if (r && r.itemId) ledgerByItem.set(r.itemId, (ledgerByItem.get(r.itemId) || 0) + (Number(r.jpy) || 0));
-      }
-    }
-  } catch { ledgerByItem.clear(); ledgerRows = []; }
-  ctx.__ledgerByItem = ledgerByItem;
-  ctx.__ledgerRows = ledgerRows;
-  renderHeroTotal(ctx, ledgerRows);
-
-  root.innerHTML = `
-    <div class="wrap day-page">
-      ${renderCountdown(today, ctx)}
-      ${renderDayHeader(day, ctx)}
-      <div class="timeline">${renderItems(day, nowInfo, ctx)}</div>
-      ${renderTodayTips(day, ctx)}
-      ${renderDayCloser(day)}
-    </div>
-  `;
-
-  // 💴 pill：不換頁，跳出這一格的記帳明細（底部面板）。出錯只顯示提示，不影響行程頁
-  root.querySelector('.wrap').addEventListener('click', (e) => {
-    const pill = e.target.closest('.ldg-pill[data-ldg-item]');
-    if (!pill) return;
-    openLedgerSheet({
-      itemId: pill.dataset.ldgItem,
-      date: pill.dataset.ldgDate,
-      title: pill.dataset.ldgTitle,
-      lookup: ctx.data.daysLookup,
-      // 面板裡刪了東西：行程頁重畫一次，pill 金額跟著變（刪到 0 筆 pill 就消失）
-      onChange: () => { render(root, params, ctx, { restored: true }); },
-    }).catch((err) => console.error('記帳面板開不起來', err));
-  });
+  // 要回到原本位置、或要自動捲到正在進行的卡時，一次畫完；其他情況分兩段
+  const whole = opts.restored || !!nowInfo.highlightId;
+  const ready = opts.page;                                 // 滑動換日時已經先建好了；期間有新記帳就重建
+  const page = ready && Number(ready.dataset.day) === day.n && ready.sig === ctx.__daySig
+    ? ready
+    : buildDayPage(day, ctx, { rows: whole ? Infinity : HEAD_ROWS, today });
+  page.reload = () => render(root, params, ctx, { restored: true });
+  root.replaceChildren(page);
+  if (page.fill) { if (whole) page.fill(); else afterPaint(() => page.isConnected && page.fill && page.fill()); }
 
   // 只有第一次進到某一天才自動對焦當前時段；返回時尊重 router 的捲動記憶
   if (!opts.restored && nowInfo.highlightId) {
@@ -111,6 +81,78 @@ export async function render(root, params, ctx, opts = {}) {
       if (el) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   }
+}
+
+// 行程頁要從 IndexedDB 讀的兩件事：哪些項目有票券、每個項目記了多少錢（只讀；失敗就當作空的，行程頁照常顯示）
+export async function loadDayState(ctx) {
+  let tkSet = new Set();
+  let ledgerRows = [];
+  try {
+    if (await dbAvailable()) {
+      [tkSet, ledgerRows] = await Promise.all([
+        ticketedItemIds().catch(() => new Set()),
+        getAllLedger().catch(() => []),
+      ]);
+    }
+  } catch { /* 開不了資料庫（無痕模式等） */ }
+  const ledgerByItem = new Map();
+  let sum = 0;
+  for (const r of ledgerRows) {
+    sum += Number(r?.jpy) || 0;
+    if (r && r.itemId) ledgerByItem.set(r.itemId, (ledgerByItem.get(r.itemId) || 0) + (Number(r.jpy) || 0));
+  }
+  ctx.__daySig = `${tkSet.size}/${ledgerRows.length}/${sum}`;   // 先建好的頁面還能不能用，看這個有沒有變
+  ctx.__ticketedItemIds = tkSet;
+  ctx.__ledgerByItem = ledgerByItem;
+  ctx.__ledgerRows = ledgerRows;
+}
+
+// 建好某一天的整頁（還沒放進畫面）。rows：先建幾列，剩下的呼叫 page.fill() 補上
+export function buildDayPage(day, ctx, { rows = Infinity, today = todayISO() } = {}) {
+  const items = renderItems(day, computeNowInDay(day, today), ctx);
+  const tail = () => `${renderTodayTips(day, ctx)}${renderDayCloser(day)}`;
+  const cut = items.length > rows + 2 ? rows : Infinity;     // 只多一兩列就不分段了
+  const page = document.createElement('div');
+  page.className = 'wrap day-page';
+  page.dataset.day = day.n;
+  page.sig = ctx.__daySig;
+  page.innerHTML = `
+      ${renderCountdown(today, ctx)}
+      ${renderDayHeader(day, ctx)}
+      <div class="timeline">${items.slice(0, cut).join('')}</div>
+      ${cut === Infinity ? tail() : ''}
+  `;
+  if (cut !== Infinity) {
+    page.fill = () => {
+      page.fill = null;
+      page.querySelector('.timeline').insertAdjacentHTML('beforeend', items.slice(cut).join(''));
+      page.insertAdjacentHTML('beforeend', tail());
+      page.dispatchEvent(new CustomEvent('dayfilled'));
+    };
+  }
+
+  // 💴 pill：不換頁，跳出這一格的記帳明細（底部面板）。出錯只顯示提示，不影響行程頁
+  page.addEventListener('click', (e) => {
+    const pill = e.target.closest('.ldg-pill[data-ldg-item]');
+    if (!pill) return;
+    openLedgerSheet({
+      itemId: pill.dataset.ldgItem,
+      date: pill.dataset.ldgDate,
+      title: pill.dataset.ldgTitle,
+      lookup: ctx.data.daysLookup,
+      // 面板裡刪了東西：行程頁重畫一次，pill 金額跟著變（刪到 0 筆 pill 就消失）
+      onChange: () => { page.reload?.(); },
+    }).catch((err) => console.error('記帳面板開不起來', err));
+  });
+  return page;
+}
+
+// 等第一個畫面真的畫出來再做；分頁在背景時 rAF 不會跑，所以另外有個保底時間
+function afterPaint(fn) {
+  let done = false;
+  const go = () => { if (!done) { done = true; fn(); } };
+  requestAnimationFrame(() => setTimeout(go, 0));
+  setTimeout(go, 400);
 }
 
 // A1：出發前，行程頁最上面放「下一件要辦的事」（倒數天數頁首已經有），3/1 起自動消失
@@ -218,6 +260,7 @@ function renderPlanTag(day, ctx) {
   return `<a class="plan-tag${rain ? ' rain' : ' sunny'}" href="#/tools/settings" aria-label="切換行程版本">${rain ? `${ic('rain', 'sm')}雨天版` : `${ic('sun', 'sm')}一般版 · 下雨點這裡`}</a>`;
 }
 
+// 回傳陣列：一列一個字串（分段畫的時候切得開）
 function renderItems(day, nowInfo, ctx) {
   const items = (day.items || []).map(it => ({ ...it, dayN: day.n }));   // 拍照按鈕帶這一天
   const parts = [];
@@ -250,7 +293,7 @@ function renderItems(day, nowInfo, ctx) {
       </div>`);
   });
 
-  return items.length ? parts.join('') : `<div class="empty">這天還沒有項目</div>`;
+  return items.length ? parts : [`<div class="empty">這天還沒有項目</div>`];
 }
 
 function modeCap(mode) {

@@ -107,6 +107,11 @@ export async function render(root, params, ctx) {
   setMapState();
   window.addEventListener('online', setMapState);
   window.addEventListener('offline', setMapState);
+  // 離開這頁就拿掉，不然每看一個景點就多掛兩個
+  window.addEventListener('hashchange', () => {
+    window.removeEventListener('online', setMapState);
+    window.removeEventListener('offline', setMapState);
+  }, { once: true });
 }
 
 function renderIntroSection(cat, intro) {
