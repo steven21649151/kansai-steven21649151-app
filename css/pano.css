@@ -94,7 +94,7 @@
 }
 .has-pano .hero-brand { position: relative; display: inline-flex; gap: var(--s2); padding: 0; pointer-events: none; }
 .has-pano .hero-brand > * { position: relative; }
-.has-pano .hero-brand > .brand-cloud { position: absolute; left: -16px; top: -4px; overflow: visible; opacity: .95; }
+.has-pano .hero-brand > .brand-cloud { position: absolute; left: -16px; top: -4px; overflow: visible; }
 .has-pano .hero-stamp { top: calc(12px + env(safe-area-inset-top, 0px)); background: color-mix(in srgb, var(--z-mist) 86%, transparent); opacity: 1; }
 /* 預計總花費：膠囊壓在長卷下緣，明細在右邊兩行 */
 .has-pano .hero-total {

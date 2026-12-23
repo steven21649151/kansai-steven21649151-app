@@ -16,9 +16,20 @@
 /* 卡片從右邊滑進來時不能把頁面撐寬（手機會整頁縮小） */
 #outlet { overflow-x: clip; }
 
-/* 程式還沒跑起來之前先留一張乾淨的和紙；超過 0.8 秒才顯示「載入中」 */
-html:not([data-fx]) :is(.topbar, #outlet) { visibility: hidden; animation: boot-show 1ms linear .8s forwards; }
+/* 行程還沒畫好之前先留一張乾淨的和紙，畫好再一次出現，才不會看到版面一段一段往下跳；
+   超過 1 秒才顯示「載入中」（data-ready 由 js/app.js 在第一頁畫好時加上） */
+html:not([data-ready]) :is(#hero, .topbar, #outlet) { visibility: hidden; animation: boot-show 1ms linear 1s forwards; }
 @keyframes boot-show { to { visibility: visible } }
+/* 載入中：梅花一瓣一瓣開 */
+.boot svg { display: block; width: 44px; height: 44px; margin: 0 auto 12px; fill: var(--blossom); stroke: var(--branch); stroke-width: .7; }
+@media (prefers-reduced-motion: no-preference) {
+  .boot circle { animation: boot-petal 1.5s ease-in-out infinite both; }
+  .boot circle:nth-child(2) { animation-delay: .15s; }
+  .boot circle:nth-child(3) { animation-delay: .3s; }
+  .boot circle:nth-child(4) { animation-delay: .45s; }
+  .boot circle:nth-child(5) { animation-delay: .6s; }
+}
+@keyframes boot-petal { 0%, 100% { opacity: .25 } 40%, 60% { opacity: 1 } }
 
 /* 換日、滑動 */
 .day-page, #hero, #routeline { touch-action: pan-y pinch-zoom; }

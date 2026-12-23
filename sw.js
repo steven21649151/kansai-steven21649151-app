@@ -101,6 +101,8 @@ const SHELL_ASSETS = [
   './fonts/wenkai-tc-700-ext.woff2',
   './fonts/noto-sans-tc-400.woff2',
   './fonts/noto-sans-tc-700.woff2',
+  './fonts/noto-sans-jp-400.woff2',
+  './fonts/noto-sans-jp-700.woff2',
   './fonts/outfit-500.woff2',
   './fonts/outfit-600.woff2',
   './fonts/outfit-700.woff2',

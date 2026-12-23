@@ -33,7 +33,6 @@ const dark = () => { const t = document.documentElement.dataset.theme; return t 
 
 export function initScene(c) {
   ctx = c;
-  lastY = scrollY;
   document.documentElement.dataset.weather = rainy() ? 'rain' : 'clear';     // 頁首長卷的天色（css/toys.css）
   onFx(restart);
   window.addEventListener('routed', (e) => { if (e.detail.first || e.detail.dayToDay) wake(true); else wake(); });

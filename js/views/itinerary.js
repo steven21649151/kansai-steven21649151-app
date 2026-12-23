@@ -63,7 +63,8 @@ export async function render(root, params, ctx, opts = {}) {
   const day = days.find(d => d.n === n) || days[0];
   const nowInfo = computeNowInDay(day, today);
 
-  await loadDayState(ctx);
+  if (ctx.firstDayState) { Object.assign(ctx, await ctx.firstDayState); ctx.firstDayState = null; }      // 開 App 時 app.js 已經先讀了
+  else await loadDayState(ctx);
   renderHeroTotal(ctx, ctx.__ledgerRows);
 
   // 要回到原本位置、或要自動捲到正在進行的卡時，一次畫完；其他情況分兩段

@@ -1,6 +1,8 @@
-Copyright 2022-2026 The LXGW WenKai Project Authors (https://github.com/lxgw/LxgwWenkaiTC)
-Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. Noto is a trademark of Google Inc. (Noto Sans TC → noto-sans-tc-*.woff2)
+Copyright 2022-2026 The LXGW WenKai Project Authors (https://github.com/lxgw/LxgwWenkaiTC) (霞鶩文楷 TC → wenkai-tc-*.woff2)
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. Noto is a trademark of Google Inc. (Noto Sans TC、Noto Sans JP → noto-sans-*.woff2)
 Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts) (Outfit → outfit-*.woff2)
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source' (Noto Serif TC、Noto Serif JP → noto-serif-*.woff2)
+Copyright 2021 The Yuji Project Authors (https://github.com/Kinutafontfactory/Yuji) (Yuji Boku → yuji-boku-*.woff2)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

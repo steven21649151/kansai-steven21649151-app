@@ -2,6 +2,7 @@
 
 import { store } from './lib/store.js';
 import { initRouter } from './router.js';
+import { loadDayState } from './views/itinerary.js';
 import { getPlan, applyPlan } from './lib/plan.js';
 import { md } from './lib/fmt.js';
 import { warmUpJaVoice } from './lib/tts.js';
@@ -37,15 +38,19 @@ async function boot() {
   playOpening();   // 華麗版的開場（每天第一次打開）；底下同時在載資料
   requestPersist();
   const outlet = document.getElementById('outlet');
+  // 票券和記帳（IndexedDB）跟資料檔同時讀，第一頁就不用再等它
+  const dayState = {};
+  const dayStateReady = migrated.then(() => loadDayState(dayState));
   let data;
   try {
     [data] = await Promise.all([loadAllData(), migrated]);
   } catch (e) {
+    ready();
     outlet.innerHTML = `<div class="empty">資料載入失敗：${e.message}<br><br>本機開啟時請用 <code>python -m http.server</code> 或 <code>serve.ps1</code>，別直接 file:// 開。</div>`;
     return;
   }
 
-  const ctx = { data };
+  const ctx = { data, firstDayState: dayStateReady.then(() => dayState) };
   window.__ctx = ctx;
 
   // 匯率活動來源：先立即拿到（override/cache/base），背景抓 API
@@ -61,6 +66,7 @@ async function boot() {
   wireRateButton(ctx);
   wireGlobalTipLinks(ctx);
   wireGlobalJournalButtons(ctx);
+  window.addEventListener('routed', ready, { once: true });
   initEmaki(ctx);      // 換日（滑動、路線點）與頁首全景繪卷
   initReveal(ctx);     // 卡片滑入、墨線、小旅人
   initRouter(ctx);
@@ -73,6 +79,9 @@ async function boot() {
   warmUpJaVoice();
   registerSW();
 }
+
+// 第一頁畫好了：從這一刻起才顯示畫面（css/motion.css）
+function ready() { document.documentElement.dataset.ready = ''; }
 
 // storage persist：申請一次就好，被拒也不打擾使用者
 async function requestPersist() {
@@ -120,7 +129,9 @@ function wireGlobalTipLinks(_ctx) {
 async function loadAllData() {
   const entries = await Promise.all(DATA_FILES.map(async (k) => {
     try {
-      const res = await fetch(`./data/${k}.json`, { cache: 'no-cache' });
+      // index.html 一開始就先去拿了（跟程式同時下載）；沒拿到再自己拿一次
+      const early = window.__early?.[k];
+      const res = (early && await early.catch(() => null)) || await fetch(`./data/${k}.json`, { cache: 'no-cache' });
       if (!res.ok) {
         // rates 讀不到 → fallback，不擋整頁
         if (k === 'rates' || k === 'days_rain') return [k, null];

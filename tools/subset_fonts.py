@@ -4,15 +4,16 @@
 資料或畫面文字有新字時跑一次：
     pip install fonttools brotli
     mkdir -p /tmp/fontsrc && cd /tmp/fontsrc
-    npm pack @fontsource/noto-sans-tc @fontsource/lxgw-wenkai-tc @fontsource/outfit @fontsource/noto-serif-tc @fontsource/noto-serif-jp @fontsource/yuji-boku
-    for p in noto-sans-tc lxgw-wenkai-tc outfit noto-serif-tc noto-serif-jp yuji-boku; do mkdir -p $p && tar xzf fontsource-$p-*.tgz -C $p; done
+    npm pack @fontsource/noto-sans-tc @fontsource/noto-sans-jp @fontsource/lxgw-wenkai-tc @fontsource/outfit @fontsource/noto-serif-tc @fontsource/noto-serif-jp @fontsource/yuji-boku
+    for p in noto-sans-tc noto-sans-jp lxgw-wenkai-tc outfit noto-serif-tc noto-serif-jp yuji-boku; do mkdir -p $p && tar xzf fontsource-$p-*.tgz -C $p; done
     python tools/subset_fonts.py
 
 輸出：
     fonts/noto-sans-tc-400.woff2、noto-sans-tc-700.woff2  內文（只含 App 用到的字，使用者自己打的字回落到系統黑體）
+    fonts/noto-sans-jp-400.woff2、noto-sans-jp-700.woff2  日文漢字（焼、桜、横…）：TC 版沒有的字從 JP 版補，每個約 10 KB
     fonts/wenkai-tc-*-core.woff2                          標題、分頁、對話框真的會顯示的字（開 App 就載，每個約 0.2 MB）
     fonts/wenkai-tc-*-ext.woff2                           其餘 Big5 常用字（手帳疊字用；畫面上出現 core 沒有的字才會載，每個約 1.5 MB）
-    css/fonts.css                                         上面四個檔的 @font-face（core 的 unicode-range 由這支程式產生，不要手改）
+    css/fonts.css                                         文楷四個檔和 noto-sans-jp 的 @font-face（unicode-range 由這支程式產生，不要手改）
     fonts/outfit-500.woff2、outfit-600.woff2、outfit-700.woff2  數字、時間、金額（拉丁子集）
     fonts/noto-serif-tc-600.woff2、noto-serif-tc-700.woff2  明朝體：只給每日大卡片標題、頂部「關西六日」、時段短冊（只含這幾處的字）
     fonts/noto-serif-jp-600.woff2                         只有「昼」一個字（Noto Serif TC 沒有這個日文字形，從 JP 版補）
@@ -119,7 +120,13 @@ def unicode_range(cps):
 EXT_RANGE = 'U+3000-30FF,U+3400-9FFF,U+F900-FAFF,U+FF00-FFEF'
 
 
-def write_fonts_css(core):
+def jp_only(app):
+    """App 用到、但 Noto Sans TC 沒有的日文漢字。"""
+    have = set(TTFont(f'{REPO}/fonts/noto-sans-tc-400.woff2').getBestCmap())
+    return {c for c in app if 0x3400 <= c <= 0x9FFF and c not in have}
+
+
+def write_fonts_css(core, jp):
     core = core & set(TTFont(f'{REPO}/fonts/wenkai-tc-400-core.woff2').getBestCmap())
     rng = unicode_range(core)
     face = lambda w, part, extra='': (
@@ -130,6 +137,10 @@ def write_fonts_css(core):
            '   後面宣告的優先，所以 ext 寫前面、core 寫後面。 */\n')
     for w in ('400', '700'):
         css += face(w, 'ext', f' unicode-range: {EXT_RANGE};') + face(w, 'core', f' unicode-range: {rng};')
+    css += '/* 內文的日文漢字：Noto Sans TC 沒有的字從 JP 版補 */\n'
+    for w in ('400', '700'):
+        css += (f"@font-face {{ font-family: 'NotoSansJPLocal'; font-weight: {w}; font-style: normal; font-display: swap; "
+                f"src: url('../fonts/noto-sans-jp-{w}.woff2') format('woff2'); unicode-range: {unicode_range(jp)}; }}\n")
     open(f'{REPO}/css/fonts.css', 'w', encoding='utf-8').write(css)
     print('css/fonts.css', round(len(css) / 1024, 1), 'KB', len(core), 'core chars')
 
@@ -220,8 +231,11 @@ def main():
     with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
         for r in [pool.submit(build, pkg, w, cps, f'{REPO}/fonts/{name}.woff2') for pkg, w, cps, name in jobs]:
             r.result()
-    if any(j[3].startswith('wenkai') for j in jobs):
-        write_fonts_css(core)
+    jp = jp_only(app)
+    if not only or any('noto-sans-tc'.startswith(o) for o in only):
+        for w in ('400', '700'):
+            build('noto-sans-jp', w, jp, f'{REPO}/fonts/noto-sans-jp-{w}.woff2')
+    write_fonts_css(core, jp)
 
 
 if __name__ == '__main__':

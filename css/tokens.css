@@ -74,8 +74,8 @@
 
   /* 字型：標題、分頁、時段、對話框用霞鶩文楷；內文 Noto Sans TC；數字 Outfit（全部 fonts/ 子集，SIL OFL 1.1） */
   --dis:  "WenKaiTC", "LXGW WenKai TC", "Kaiti TC", "DFKai-SB", serif;
-  --sans: "NotoSansTCLocal", "Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --num:  "OutfitLocal", "Outfit", "NotoSansTCLocal", system-ui, sans-serif;
+  --sans: "NotoSansTCLocal", "NotoSansJPLocal", "Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --num:  "OutfitLocal", "Outfit", "NotoSansTCLocal", "NotoSansJPLocal", system-ui, sans-serif;
   --mono: var(--num);
 
   /* 分類色（main 只拿來當細線和字，統一用藍墨，強調色只留韓紅） */

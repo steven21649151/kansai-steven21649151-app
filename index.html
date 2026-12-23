@@ -12,6 +12,14 @@
   <link rel="icon" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 
+  <!-- 行程資料跟程式同時開始下載，js/app.js 的 loadAllData 會接手（放在樣式前面，才不用等樣式載完） -->
+  <script>
+    window.__early = {};
+    ['spots', 'days', 'days_rain', 'tips', 'phrases', 'packing', 'guides', 'rates'].forEach(function (k) {
+      (window.__early[k] = fetch('./data/' + k + '.json', { cache: 'no-cache' })).catch(function () {});
+    });
+  </script>
+
   <link rel="stylesheet" href="./css/fonts.css" />
   <link rel="stylesheet" href="./css/tokens.css" />
   <link rel="stylesheet" href="./css/base.css" />
@@ -99,7 +107,7 @@
       <nav class="routeline" id="routeline" aria-label="日期切換" hidden></nav>
     </header>
 
-    <main id="outlet"><div class="empty">載入中…</div></main>
+    <main id="outlet"><div class="empty boot"><svg viewBox="-14 -14 28 28" aria-hidden="true"><circle r="4.6" cy="-6.6"/><circle r="4.6" cy="-6.6" transform="rotate(72)"/><circle r="4.6" cy="-6.6" transform="rotate(144)"/><circle r="4.6" cy="-6.6" transform="rotate(216)"/><circle r="4.6" cy="-6.6" transform="rotate(288)"/></svg>載入中…</div></main>
   </div>
 
   <script type="module" src="./js/app.js"></script>
