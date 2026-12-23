@@ -43,6 +43,7 @@ export async function turnPage({ from, to, back }, paint) {
     if (inView(el)) name(el);
   });
   running = vt;
+  vt.ready.catch(() => {});            // 轉手機方向、很快又點別頁時動畫會被取消，屬正常
 
   if (fx.at('c') && !back && tap && performance.now() - tap.at < 1500) {
     const { x, y } = tap;

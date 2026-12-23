@@ -16,7 +16,7 @@
     fonts/outfit-500.woff2、outfit-600.woff2、outfit-700.woff2  數字、時間、金額（拉丁子集）
     fonts/noto-serif-tc-600.woff2、noto-serif-tc-700.woff2  明朝體：只給每日大卡片標題、頂部「關西六日」、時段短冊（只含這幾處的字）
     fonts/noto-serif-jp-600.woff2                         只有「昼」一個字（Noto Serif TC 沒有這個日文字形，從 JP 版補）
-    fonts/yuji-boku-400.woff2                             毛筆字：只給集印帳的御朱印（只含 js/lib/stamps.js、omikuji.js 裡的字）
+    fonts/yuji-boku-400.woff2                             毛筆字：集印帳的紀念頁、御神籤、開場（只含 js/lib/stamps.js、omikuji.js、opening.js 裡 brush 的字）
 """
 import glob, json, os, re, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -86,9 +86,9 @@ def wenkai_core_chars():
 
 
 def brush_chars():
-    """御朱印的毛筆字：集印帳與御神籤模組裡出現的所有字（去掉註解）。"""
+    """毛筆字：集印帳、御神籤、開場三個模組裡 brush: '…' 的字。"""
     chars = set('〇一二三四五六七八九十月日令和年奉拝参上ごちそうさま')
-    for name in ('stamps', 'omikuji'):
+    for name in ('stamps', 'omikuji', 'opening'):
         f = f'{REPO}/js/lib/{name}.js'
         if os.path.exists(f):
             for m in re.findall(r"brush:\s*'([^']*)'", open(f, encoding='utf-8').read()):

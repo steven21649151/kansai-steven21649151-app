@@ -25,6 +25,7 @@ const VIEWS = {
   settings: () => import('./views/settings.js'),
   sos:     () => import('./views/sos.js'),
   tickets: () => import('./views/tickets.js'),
+  stamps:  () => import('./views/stamps.js'),
 };
 async function viewOf(name) {
   const v = VIEWS[name] || VIEWS.home;
@@ -32,7 +33,7 @@ async function viewOf(name) {
 }
 const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 4000 }) : (fn) => setTimeout(fn, 600);
 function preloadViews() {
-  const rest = ['spot', 'tools', 'ledger', 'packing', 'flight', 'tickets', 'phrases', 'tips', 'stats', 'journal', 'settings', 'sos', 'guide', 'rate', 'story'];
+  const rest = ['spot', 'tools', 'ledger', 'packing', 'flight', 'tickets', 'phrases', 'tips', 'stats', 'journal', 'settings', 'sos', 'guide', 'rate', 'story', 'stamps'];
   const next = () => {
     const name = rest.shift();
     if (name) VIEWS[name]().catch(() => {}).then(() => idle(next));
@@ -52,6 +53,7 @@ const TOOL_VIEWS = {
   settings: 'settings',
   sos:     'sos',
   tickets: 'tickets',
+  stamps:  'stamps',
 };
 
 export function parseHash(hash) {
@@ -186,7 +188,7 @@ function updateTabbar(route) {
       || route.view === 'rate' || route.view === 'phrases' || route.view === 'tips'
       || route.view === 'packing' || route.view === 'stats'
       || route.view === 'journal' || route.view === 'settings'
-      || route.view === 'sos' || route.view === 'tickets') ? 'tools' : null;
+      || route.view === 'sos' || route.view === 'tickets' || route.view === 'stamps') ? 'tools' : null;
 
   document.querySelectorAll('#tabbar a').forEach((a) => {
     a.removeAttribute('aria-current');

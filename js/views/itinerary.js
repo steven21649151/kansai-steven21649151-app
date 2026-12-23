@@ -9,6 +9,8 @@ import { canLinkCard } from '../lib/plan.js';
 import { renderDayMoney, renderHeroTotal } from '../lib/budget.js';
 import { ic, KIND_ICON, MODE } from '../lib/icons.js';
 import { dayArt, plumBranch } from '../lib/art.js';
+import { stampSlot } from '../lib/stamps.js';
+import { kujiButton } from '../lib/omikuji.js';
 import { pendingBeforeStats, isChecked } from './packing.js';
 
 const TRIP_START = '2027-03-01';
@@ -287,7 +289,7 @@ function renderItems(day, nowInfo, ctx) {
     const isNow = nowInfo.nowId === it.id;
     parts.push(`
       <div class="tl-row${isNow ? ' is-now' : ''}" data-kind="${escapeHtml(it.kind || '')}">
-        <div class="tl-time num">${escapeHtml(it.time || '')}</div>
+        <div class="tl-time num">${escapeHtml(it.time || '')}${it.spotId ? stampSlot(it.spotId, spotName(it.spotId, ctx)) : ''}</div>
         <div class="tl-rail" aria-hidden="true"><i></i></div>
         ${renderCard(it, nowInfo, ctx)}
       </div>`);
@@ -295,6 +297,8 @@ function renderItems(day, nowInfo, ctx) {
 
   return items.length ? parts : [`<div class="empty">這天還沒有項目</div>`];
 }
+
+const spotName = (id, ctx) => { const s = ctx.data.spots.find(x => x.id === id); return s ? (s.nameZh || s.name || '') : ''; };
 
 function modeCap(mode) {
   const m = MODE[mode] || MODE.train;
@@ -509,9 +513,10 @@ function renderDayCloser(day) {
   if (!line) return '';
   return `
     <div class="day-closer">
-      <span class="dc-art" aria-hidden="true">${dayArt(day.n)}</span>
+      <button type="button" class="dc-art" data-dayart="${day.n}" aria-label="點一下小插圖">${dayArt(day.n)}</button>
       <p class="bubble">${escapeHtml(line)}。</p>
     </div>
+    ${kujiButton()}
   `;
 }
 

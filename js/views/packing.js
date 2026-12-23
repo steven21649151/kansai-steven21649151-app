@@ -1,6 +1,9 @@
 // 打包清單：分組摺疊、checkbox → localStorage(packing.<id>)、進度、逾期標色、複製成文字
 import { store } from '../lib/store.js';
 import { escapeHtml, mdInline } from '../lib/md.js';
+import { plumGrow, plumOpen } from '../lib/art.js';
+import { flurry } from '../lib/scene.js';
+import { buzz } from '../lib/fx.js';
 
 const LS_PREFIX = 'packing.';
 const TODAY = () => {
@@ -47,6 +50,7 @@ export async function render(root, params, ctx) {
     <div class="wrap">
       <div class="topnav"><a class="back" href="#/tools">← 回小工具</a></div>
       <h1 class="page-title">打包清單</h1>
+      <div class="pk-plum" id="pkPlum"></div>
       <div class="pk-progress">
         <div class="bar"><div class="fill" id="pkFill" style="width:0%"></div></div>
         <div class="txt"><span id="pkDone">0</span> / <span>${totalCount}</span></div>
@@ -102,8 +106,23 @@ export async function render(root, params, ctx) {
   // copy
   root.querySelector('#pkCopy').addEventListener('click', () => copyAsText(groups));
 
+  // 梅枝：完成越多開越多朵，全部做完就滿開
+  function updatePlum(n) {
+    const box = root.querySelector('#pkPlum');
+    const open = plumOpen(n, totalCount), was = Number(box.dataset.open ?? -1);
+    if (open === was) return;
+    box.dataset.open = open;
+    box.innerHTML = plumGrow({ open, pop: was >= 0 && open > was ? open - 1 : -1 });
+    if (was < 0 || open < was) return;
+    const r = box.querySelector('.pop')?.getBoundingClientRect();
+    if (r) flurry(5, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    if (n === totalCount) setTimeout(() => flurry(80), 500);
+    buzz(12);
+  }
+
   function updateProgress() {
     const n = root.querySelectorAll('.pk-item.done').length;
+    updatePlum(n);
     root.querySelector('#pkDone').textContent = String(n);
     const pct = totalCount ? Math.round(n / totalCount * 100) : 0;
     root.querySelector('#pkFill').style.width = pct + '%';

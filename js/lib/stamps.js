@@ -78,6 +78,9 @@ export function stopsOfDay(day) {
   return (day.items || []).filter(it => it.spotId && STAMPS[it.spotId] && !seen.has(it.spotId) && seen.add(it.spotId)).map(it => it.spotId);
 }
 
+/** 地方小（格子下面、紀念頁）時用的短名：去掉括號與「、」後面的補充 */
+export const shortName = (s) => String(s).replace(/（.*?）|\(.*?\)/g, '').split(/[・｜、「]/)[0].trim();
+
 /* ---------- 印章的圖 ---------- */
 const PATHS = {
   c: 'M32 3a29 29 0 1 1 0 58a29 29 0 1 1 0-58z',
@@ -91,27 +94,31 @@ function rng(id) { let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0
 export const tiltOf = (id) => Math.round((rng(id)() * 18 - 9) * 10) / 10;
 const solid = (d) => d.note !== FOOD;                     // 寺社、景點＝紅底白字；吃的＝白底紅字
 
-// 印泥沒沾勻的小白點：每一枚固定長一樣
+// 印泥沒沾勻的小白點：多半在邊緣，每一枚固定長一樣
 function flecks(id) {
   const r = rng(id + '印');
-  return Array.from({ length: 11 }, () => [8 + r() * 48, 8 + r() * 48, .5 + r() * 1.3].map(v => Math.round(v * 10) / 10));
+  return Array.from({ length: 10 }, () => { const a = r() * 6.28, d = 19 + r() * 9; return [32 + Math.cos(a) * d, 32 + Math.sin(a) * d * .82, .4 + r() * .9].map(v => Math.round(v * 10) / 10); });
 }
+// 印文兩個字的字級與上下位置
+const FACE = { c: [22, 31, 53], s: [23, 30, 53.5], h: [21, 31, 52], o: [19, 30.5, 49.5], p: [18, 32, 50] };
 export function sealSvg(id, size = 40) {
   const d = STAMPS[id];
   if (!d) return '';
   const k = INNER[d.shape];
-  const fs = d.shape === 'p' ? 19 : 22;
+  const [fs, y1, y2] = FACE[d.shape];
   return `<svg class="seal${solid(d) ? ' solid' : ''}" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true" focusable="false">
     <path class="sl-a" d="${PATHS[d.shape]}"/><path class="sl-b" d="${PATHS[d.shape]}" transform="translate(${32 - 32 * k} ${32 - 32 * k}) scale(${k})"/>
-    <text class="sl-t" x="32" y="${d.shape === 'p' ? 32 : 31}" font-size="${fs}">${d.seal[0]}</text><text class="sl-t" x="32" y="${d.shape === 'p' ? 50 : 53}" font-size="${fs}">${d.seal[1]}</text>
+    <text class="sl-t" x="32" y="${y1}" font-size="${fs}">${d.seal[0]}</text><text class="sl-t" x="32" y="${y2}" font-size="${fs}">${d.seal[1]}</text>
     ${flecks(id).map(([x, y, r]) => `<circle class="sl-f" cx="${x}" cy="${y}" r="${r}"/>`).join('')}</svg>`;
 }
 
-/** 行程卡左邊的蓋印位 */
-export function stampSlot(id, name) {
+/** 蓋印位：行程卡時間下面的小格；big＝集印帳裡的大格 */
+const EMPTY = '<span class="st-e" aria-hidden="true">印</span>';
+export function stampSlot(id, name, { big = false } = {}) {
   if (!STAMPS[id]) return '';
   const on = !!allStamps()[id];
-  return `<button type="button" class="stamp-slot${on ? ' on' : ''}${isTrial() ? ' trial' : ''}" data-stamp="${escapeHtml(id)}" data-name="${escapeHtml(name || '')}" style="--tilt:${tiltOf(id)}deg" aria-pressed="${on}" aria-label="${on ? '看印章' : '蓋印章'}：${escapeHtml(name || '')}">${on ? sealSvg(id) : '<span class="st-e" aria-hidden="true">印</span>'}</button>`;
+  const cls = ['stamp-slot', big && 'big', on && 'on', isTrial() && 'trial'].filter(Boolean).join(' ');
+  return `<button type="button" class="${cls}" data-stamp="${escapeHtml(id)}" data-name="${escapeHtml(name || '')}" style="--tilt:${tiltOf(id)}deg" aria-label="${on ? '看印章' : '蓋印章'}：${escapeHtml(name || '')}">${on ? sealSvg(id, big ? 60 : 40) : EMPTY}</button>`;
 }
 
 /* ---------- 蓋章 ---------- */
@@ -129,11 +136,9 @@ export function initStamps(c) {
 
 function press(btn, id) {
   putStamp(id, true);
-  const small = !btn.classList.contains('big');
   btn.classList.add('on', 'is-new');
-  btn.setAttribute('aria-pressed', 'true');
   btn.setAttribute('aria-label', `看印章：${btn.dataset.name || ''}`);
-  btn.innerHTML = sealSvg(id, small ? 40 : 64);
+  btn.innerHTML = sealSvg(id, btn.classList.contains('big') ? 60 : 40);
   setTimeout(() => btn.classList.remove('is-new'), 900);
   buzz([0, 90, 22]);
   const r = btn.getBoundingClientRect();
@@ -156,9 +161,8 @@ function remove(id) {
   putStamp(id, false);
   document.querySelectorAll(`[data-stamp="${CSS.escape(id)}"]`).forEach(b => {
     b.classList.remove('on');
-    b.setAttribute('aria-pressed', 'false');
     b.setAttribute('aria-label', `蓋印章：${b.dataset.name || ''}`);
-    b.innerHTML = '<span class="st-e" aria-hidden="true">印</span>';
+    b.innerHTML = EMPTY;
   });
   window.dispatchEvent(new CustomEvent('stamped', { detail: { id, on: false } }));
 }
@@ -188,7 +192,7 @@ function openPage(id) {
       <div class="gs-date"><span>${stack(y)}</span><span>${stack(md)}</span></div>
       <div class="gs-trip">${sealTrip()}</div>
     </div>
-    <p class="gs-cap">${escapeHtml(name)}${isTrial() ? '（試蓋）' : ''}<br><span>這是 App 裡的紀念印；真的御朱印要到寺社的授與所請。</span></p>
+    <p class="gs-cap">${escapeHtml(shortName(name))}${isTrial() ? '・試蓋' : ''}<br><span>這是 App 裡的紀念印；真的御朱印要到寺社的授與所請。</span></p>
     <div class="gs-acts">
       <button type="button" class="btn btn-primary" data-a="save">存成圖片</button>
       <button type="button" class="btn" data-a="off">收回這枚印</button>
@@ -249,9 +253,9 @@ function drawSeal(g, id, x, y, size, alpha) {
   g.save(); g.translate(32 - 32 * inner, 32 - 32 * inner); g.scale(inner, inner);
   g.lineWidth = 1.2; g.strokeStyle = solid(d) ? '#FFFBF3' : '#C91F37'; g.stroke(p); g.restore();
   g.fillStyle = solid(d) ? '#FFFBF3' : '#C91F37';
-  const fs = d.shape === 'p' ? 19 : 22;
+  const [fs, y1, y2] = FACE[d.shape];
   g.font = `700 ${fs}px WenKaiTC, serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.fillText(d.seal[0], 32, d.shape === 'p' ? 32 : 31); g.fillText(d.seal[1], 32, d.shape === 'p' ? 50 : 53);
+  g.fillText(d.seal[0], 32, y1); g.fillText(d.seal[1], 32, y2);
   g.fillStyle = '#FFFBF3';
   flecks(id).forEach(([a, b, r]) => { g.beginPath(); g.arc(a, b, r, 0, 6.29); g.fill(); });
   g.restore();

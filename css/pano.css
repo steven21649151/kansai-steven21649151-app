@@ -12,7 +12,7 @@
   --z-m1: #DFE7E3; --z-m2: #CFDCD6; --z-ground: #F3E6D8; --z-path: #E9DACB;
   --z-mist: #FFFDFB; --z-mist-o: #EBD9D0; --z-cloud: #F8E6B8; --z-cloud-o: #DDBB6C;
   --z-win: #7B6A66; --z-ume: #F0AEB8; --z-umew: #FFFAF6;
-  --sky-a: #E4F0F3; --sky-b: #FFF6F1;
+  --sky-a: #E4F0F3; --sky-b: #FFF6F1; --z-fox: #FFFBF5;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -25,7 +25,7 @@
     --z-m1: #262530; --z-m2: #221F28; --z-ground: #2A2326; --z-path: #3A3032;
     --z-mist: #2A2530; --z-mist-o: #3B3440; --z-cloud: #4A3E34; --z-cloud-o: #7A6334;
     --z-win: #FFD27A; --z-ume: #C98391; --z-umew: #D8C7C6;
-    --sky-a: #17151F; --sky-b: #241D24;
+    --sky-a: #17151F; --sky-b: #241D24; --z-fox: #D8CDC8;
   }
 }
 :root[data-theme="dark"] {
@@ -38,12 +38,13 @@
   --z-m1: #262530; --z-m2: #221F28; --z-ground: #2A2326; --z-path: #3A3032;
   --z-mist: #2A2530; --z-mist-o: #3B3440; --z-cloud: #4A3E34; --z-cloud-o: #7A6334;
   --z-win: #FFD27A; --z-ume: #C98391; --z-umew: #D8C7C6;
-  --sky-a: #17151F; --sky-b: #241D24;
+  --sky-a: #17151F; --sky-b: #241D24; --z-fox: #D8CDC8;
 }
 
 /* ---------- 線條與填色 ---------- */
 .pano-l { stroke-linejoin: round; stroke-linecap: round; }
 .z-roof, .z-bark, .z-w, .z-stone, .z-r, .z-r2, .z-y, .z-t, .z-g, .z-gl, .z-pine, .z-deer, .z-lion, .z-lion2, .z-shark, .z-bridge, .z-door, .z-dark, .z-tr, .z-tea, .z-leaf { stroke: var(--z-line); stroke-width: 1; }
+.z-fox { fill: var(--z-fox); stroke: var(--z-line); stroke-width: 1; }
 .z-roof { fill: var(--z-roof); } .z-bark { fill: var(--z-bark); } .z-w { fill: var(--z-wall); } .z-stone { fill: var(--z-stone); }
 .z-r { fill: var(--z-red); } .z-r2 { fill: var(--z-tr); stroke-width: .6; } .z-y { fill: var(--z-gold); } .z-t { fill: var(--z-tan); }
 .z-g { fill: var(--z-green); } .z-gl { fill: var(--z-green2); } .z-pine { fill: var(--z-pine); } .z-deer { fill: var(--z-deer); }

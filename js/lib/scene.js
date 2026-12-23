@@ -7,6 +7,7 @@
 //
 // 省電：25 秒沒碰畫面就不再長出新的花瓣，等畫面上的飄完就停；切到別的 App 立刻停。
 import { fx, onFx, buzz } from './fx.js';
+import { onShake } from './shake.js';
 
 const IDLE_MS = 25000;
 const SPEC = {
@@ -33,9 +34,10 @@ const dark = () => { const t = document.documentElement.dataset.theme; return t 
 export function initScene(c) {
   ctx = c;
   lastY = scrollY;
+  document.documentElement.dataset.weather = rainy() ? 'rain' : 'clear';     // 頁首長卷的天色（css/toys.css）
   onFx(restart);
   window.addEventListener('routed', (e) => { if (e.detail.first || e.detail.dayToDay) wake(true); else wake(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else wake(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else wake(); armShake(); });
   window.addEventListener('scroll', () => {
     const y = scrollY;
     scrollKick += (y - lastY);
@@ -52,8 +54,21 @@ export function initScene(c) {
   restart();
 }
 
+// 華麗版：搖一搖手機就是一場花吹雪（iPhone 要先在御神籤裡按過「開啟搖手機」）
+let offShake = null, shookAt = 0;
+function armShake() {
+  offShake?.(); offShake = null;
+  if (!fx.at('c') || document.hidden) return;
+  offShake = onShake(() => {
+    if (document.querySelector('dialog[open]') || performance.now() - shookAt < 3500) return;      // 御神籤打開時，搖是給籤筒用的
+    shookAt = performance.now();
+    flurry(90);
+  }, 30);
+}
+
 function restart() {
   stop();
+  armShake();
   petals = []; drops = []; rings = [];
   if (!fx.at('a')) { cv?.remove(); cv = g = null; document.querySelectorAll('.rest-petal').forEach(e => e.remove()); return; }
   wake(true);
@@ -63,9 +78,18 @@ function restart() {
 function wake(fresh = false) {
   const s = spec();
   if (!s || document.hidden) return;
+  rest(false);
   if (s.once) { if (!fresh) return; onceLeft = rainy() ? 0 : s.petals; spawnUntil = performance.now() + (rainy() ? 4500 : 6000); }
   else spawnUntil = performance.now() + IDLE_MS;
   if (!raf) start();
+}
+
+// 有一陣子沒人碰：頁首的小動畫、燈光也一起暫停（css/toys.css 的 html.still）
+let restTimer = 0;
+function rest(on) {
+  clearTimeout(restTimer);
+  document.documentElement.classList.toggle('still', on);
+  if (!on) restTimer = setTimeout(() => rest(true), IDLE_MS);
 }
 
 function start() {

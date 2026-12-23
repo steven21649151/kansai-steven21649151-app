@@ -13,6 +13,13 @@
   --glow: rgba(255, 196, 110, .55);
 }
 
+/* 卡片從右邊滑進來時不能把頁面撐寬（手機會整頁縮小） */
+#outlet { overflow-x: clip; }
+
+/* 程式還沒跑起來之前先留一張乾淨的和紙；超過 0.8 秒才顯示「載入中」 */
+html:not([data-fx]) :is(.topbar, #outlet) { visibility: hidden; animation: boot-show 1ms linear .8s forwards; }
+@keyframes boot-show { to { visibility: visible } }
+
 /* 換日、滑動 */
 .day-page, #hero, #routeline { touch-action: pan-y pinch-zoom; }
 html.turning, html.turning * { user-select: none; -webkit-user-select: none; }
@@ -173,3 +180,23 @@ html:not([data-fx="off"]) .tl-row.move.passed .tl-rail i { border-color: var(--a
 /* ---------- 小工具格子依序浮現（適中以上） ---------- */
 :is([data-fx="b"], [data-fx="c"]) .tool-menu > .tool-tile { animation: tile-in var(--m-3) var(--e-out) both; animation-delay: calc(var(--k, 0) * 24ms); }
 @keyframes tile-in { from { transform: translateY(12px) scale(.96); opacity: 0 } }
+
+/* ---------- 開場（華麗版） ---------- */
+.opening { position: fixed; inset: 0; z-index: 90; overflow: hidden; }
+.op-h { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; background: var(--bg); will-change: transform; }
+.op-h.l { left: 0; } .op-h.r { right: 0; }
+.op-in {
+  position: absolute; top: 0; bottom: 0; width: 100vw; display: flex; align-items: center; justify-content: center; will-change: transform;
+  background:
+    radial-gradient(circle at 18% 12%, var(--pattern-a) 0 2px, transparent 3px) 0 0 / 46px 46px,
+    radial-gradient(circle at 72% 64%, var(--pattern-b) 0 1.5px, transparent 2.5px) 0 0 / 38px 38px;
+}
+.op-h.l .op-in { left: 0; } .op-h.r .op-in { right: 0; }
+.op-t { position: relative; display: flex; flex-direction: column; align-items: center; font-family: 'YujiBoku', 'WenKaiTC', serif; font-size: min(104px, 15.5vh); line-height: 1.04; color: var(--ink); }
+.op-t i { display: block; font-style: normal; opacity: 0; }
+.op-s { position: absolute; left: 100%; bottom: -6px; margin-left: 6px; display: flex; flex-direction: column; padding: 5px 7px; border-radius: 5px; background: var(--accent); color: var(--accent-on); font-family: var(--dis); font-size: 22px; font-weight: 700; line-height: 1.12; opacity: 0; transform: rotate(-6deg); }
+.op-s i { opacity: 1; }
+.opening .em-rod { left: 50%; margin-left: -11px; }
+.opening .em-rod i { bottom: 0; }
+.opening .em-rod i::after { display: none; }
+.opening:not(.open) .em-rod { opacity: 0; }

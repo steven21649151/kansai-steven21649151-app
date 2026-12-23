@@ -293,15 +293,24 @@ export const deerSvg = (w = 52, flip = false) => `<svg viewBox="0 0 54 56" width
 
 // 稻荷的狐狸（白狐，繫紅圍兜，嘴裡叼稻穗）
 const foxBody = `
-  ${path('M31 40C40 38 44 28 39 17C37 13 41 9 44 13C49 22 47 36 36 43z', 'z-w')}
-  ${path('M13 21C11 28 9 36 9 46H34C35 36 31 27 26 21z', 'z-w')}
-  ${path('M6 4L11 9H22L27 4C28 9 28 13 26 17C23 21 19 24 16.5 24S10 21 7 17C5 13 5 9 6 4z', 'z-w')}
+  ${path('M31 40C40 38 44 28 39 17C37 13 41 9 44 13C49 22 47 36 36 43z', 'z-fox')}
+  ${path('M13 21C11 28 9 36 9 46H34C35 36 31 27 26 21z', 'z-fox')}
+  ${path('M6 4L11 9H22L27 4C28 9 28 13 26 17C23 21 19 24 16.5 24S10 21 7 17C5 13 5 9 6 4z', 'z-fox')}
   ${path('M8 8l2.6 3M25 8l-2.6 3', 'z-thin2')}
   ${path('M10.6 14.6c1.2-1.2 2.6-1.2 3.6 0M18.8 14.6c1.2-1.2 2.6-1.2 3.6 0', 'z-line')}${dot(16.5, 19, 1.1, 'z-ink')}
   ${path('M9.5 25C13 28.5 21 28.5 25 25L26.5 30C21 34 12 34 8.4 30z', 'z-r')}
   ${path('M5 21.5L28 20.5M27 20.6l4-3M27.5 20.6l4.6-.8M27.6 20.8l4 1.8', 'z-goldline')}`;
 
+// 夜櫻才看得到的燈光（一團暖光，疊在建築上）
+const glow = (n, id, cx, cy, w, h) => ({ n, id: `glow-${id}`, cls: 'pz-glow', x: cx - w / 2, y: cy - h / 2, w, h, svg: '' });
+
 export const SPRITES = [
+  glow(1, 'river', 226, 186, 130, 40), glow(1, 'lion', 338, 176, 92, 46),
+  glow(2, 'castle1', 310, 158, 96, 52), glow(2, 'castle2', 310, 116, 62, 52),
+  glow(3, 'hall', 330, 174, 120, 52), glow(3, 'pagoda', 222, 160, 44, 66),
+  glow(4, 'stage', 204, 146, 74, 50), glow(4, 'gate', 318, 158, 120, 74), glow(4, 'yasaka', 256, 150, 44, 76),
+  glow(5, 'bridge', 200, 176, 150, 34), glow(5, 'gold', 334, 142, 124, 92),
+  glow(6, 'hoodo', 318, 162, 184, 66), glow(6, 'phoenix', 318, 132, 74, 44),
   { n: 1, id: 'plane1', cls: 'pz-plane', toy: 'plane', x: 288, y: 32, w: 72, h: 44, svg: spr('-46 -26 72 44', 72, 44, path('M-26 -9c-6-2-12-4-20-7', 'z-trail') + planeBody(false)) },
   ...[[192, 121, 1], [211, 128, 0], [231, 129, 1], [251, 125, 0], [268, 118, 1]].map(([x, y, red], i) => (
     { n: 1, id: `lan${i}`, cls: 'pz-lan', toy: 'lantern', x: x - 9, y: y - 4, w: 18, h: 24, svg: spr('-9 -5 18 26', 18, 26, `${path('M0 -4v4', 'z-line')}${rect(-4, 0, 8, 2, 'z-k')}${path('M-4.4 2C-7 6 -7 12 -4.4 15.5H4.4C7 12 7 6 4.4 2z', red ? 'z-r lan-f' : 'z-w lan-f')}${path('M-6 6.6h12M-6 11h12', 'z-thin')}${rect(-4, 15.5, 8, 2, 'z-k')}`) })),
@@ -336,5 +345,5 @@ export function panoramaHtml({ parallax = false } = {}) {
 export const brandCloud = () => `<svg class="brand-cloud" viewBox="0 0 270 78" width="270" height="78" aria-hidden="true" focusable="false">${cloud(0, 0, [[-40, 2, 246, 24], [-40, 20, 304, 32], [-40, 48, 286, 26]], 'z-mist')}</svg>`;
 
 function spritesHtml() {
-  return SPRITES.map(s => `<span class="pz ${s.cls}" data-id="${s.id}"${s.toy ? ` data-toy="${s.toy}"` : ''} data-n="${s.n}" style="left:${(s.n - 1) * SCENE_W + s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px">${s.svg}</span>`).join('');
+  return SPRITES.map((s, i) => `<span class="pz ${s.cls}" data-id="${s.id}"${s.toy ? ` data-toy="${s.toy}"` : ''} data-n="${s.n}" style="left:${(s.n - 1) * SCENE_W + s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px${/glow|lan/.test(s.cls) ? `;--fd:${-(i * 37 % 50) / 10}s` : ''}">${s.svg}</span>`).join('');
 }

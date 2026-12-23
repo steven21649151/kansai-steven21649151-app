@@ -4,6 +4,7 @@ import { mapsUrl } from '../lib/maps.js';
 import { annotateYenTwd } from '../lib/fmt.js';
 import { getPrevHash } from '../router.js';
 import { findSpotDay } from '../lib/plan.js';
+import { STAMPS, stampSlot } from '../lib/stamps.js';
 
 const KNOWN_BACK = {
   '#/tools/tips':    '回攻略',
@@ -68,7 +69,8 @@ export async function render(root, params, ctx) {
           ${paymentPill(spot)}
         </div>
 
-        <header class="spot-header">
+        <header class="spot-header${STAMPS[spot.id] ? ' has-stamp' : ''}">
+          ${stampSlot(spot.id, spot.nameZh || spot.name || '', { big: true })}
           <div class="nameZh">${phraseWrap(spot.nameZh || spot.name || '')}</div>
           ${spot.name && spot.name !== spot.nameZh ? `<div class="name">${escapeHtml(spot.name)}</div>` : ''}
           ${spot.reading ? `<div class="reading mono">${escapeHtml(spot.reading)}</div>` : ''}

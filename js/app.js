@@ -12,6 +12,11 @@ import { initFx } from './lib/fx.js';
 import { initEmaki } from './lib/emaki.js';
 import { initReveal } from './lib/reveal.js';
 import { initScene } from './lib/scene.js';
+import { initSky } from './lib/sky.js';
+import { playOpening } from './lib/opening.js';
+import { initToys } from './lib/toys.js';
+import { initStamps } from './lib/stamps.js';
+import { initOmikuji } from './lib/omikuji.js';
 import { migrateOnce } from './lib/migrate.js';
 import { renderHeroTotal } from './lib/budget.js';
 import { ic, watchIconize } from './lib/icons.js';
@@ -23,10 +28,13 @@ const WEEKDAY_ZH = ['日', '一', '二', '三', '四', '五', '六'];
 boot();
 
 async function boot() {
+  // 試玩連結（?fx=a|b|c）才載入切換器；正式網址不會用到
+  if (new URLSearchParams(location.search).has('fx') && !location.hostname.endsWith('github.io')) await (await import('./lib/preview.js')).initPreview();
   // 先搬舊資料（localStorage 部分是同步的，所以主題偏好在 initTheme 前就到位）
   const migrated = migrateOnce();
   initTheme(); // 越早越好，避免亮到深色的閃爍
   initFx();    // 動態效果等級（關閉／低調／適中／華麗）
+  playOpening();   // 華麗版的開場（每天第一次打開）；底下同時在載資料
   requestPersist();
   const outlet = document.getElementById('outlet');
   let data;
@@ -57,6 +65,10 @@ async function boot() {
   initReveal(ctx);     // 卡片滑入、墨線、小旅人
   initRouter(ctx);
   initScene(ctx);      // 櫻花、雨
+  initSky();           // 天色、傾斜視差（華麗版）
+  initToys();          // 點得到的小插圖
+  initStamps(ctx);     // 集印帳
+  initOmikuji(ctx);    // 今日御神籤
   watchIconize(document.body);   // 舊頁面和資料裡殘留的 emoji 換成同一套 SVG 圖示
   warmUpJaVoice();
   registerSW();
@@ -210,7 +222,7 @@ function daysBetween(aISO, bISO) {
 // 正式站（GitHub Pages）永遠註冊，並掛上「有新版」提示。
 async function registerSW() {
   if (!('serviceWorker' in navigator)) return;
-  if (location.protocol === 'file:') return;
+  if (location.protocol === 'file:' || window.__preview) return;
 
   const isDev = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const forceSW = new URLSearchParams(location.search).has('sw')

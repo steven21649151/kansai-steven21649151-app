@@ -88,7 +88,7 @@ function mountPano() {
   if (box.dataset.par !== String(parallax)) {
     box.dataset.par = String(parallax);
     // 適中版四層包在一起移動（一個合成層）；華麗版各走各的
-    box.innerHTML = `<div class="pano-sky"></div>${parallax ? panoramaHtml({ parallax }) : `<div class="pano-one" data-l="main">${panoramaHtml({ parallax })}</div>`}`;
+    box.innerHTML = `<div class="pano-sky"><i class="sk-orb"></i><i class="sk-stars"></i></div>${parallax ? panoramaHtml({ parallax }) : `<div class="pano-one" data-l="main">${panoramaHtml({ parallax })}</div>`}`;
     layers = [...box.querySelectorAll(parallax ? '.pano-l' : '.pano-one')];
   }
   place(pos);
@@ -110,7 +110,14 @@ function arrive() {
 /* ---------- 由 pos 算出所有東西的位置 ---------- */
 const dotX = (p) => { const w = (line.clientWidth - 32) / days().length; return 16 + w * (p + .5) - 12; };
 const markT = (p) => `translate3d(${dotX(p)}px,0,0) rotate(${p * 180}deg)`;
-const layerT = (el, p) => `translate3d(${panoX(p, el.dataset.l)}px,0,0)`;
+const TILT = { far: -5, mist: -10, main: 0, front: 14 };       // 華麗版：手機傾斜時各層錯開幾 px
+let tilt = 0;
+const layerT = (el, p) => `translate3d(${panoX(p, el.dataset.l) + tilt * (TILT[el.dataset.l] || 0)}px,0,0)`;
+/** 手機傾斜的程度 -1…1（js/lib/sky.js 給） */
+export function setTilt(t) {
+  tilt = t;
+  if (!drag && !settling && !hero.hidden && scrollY < hero.offsetHeight) layers.forEach(el => { el.style.transform = layerT(el, pos); });
+}
 
 function place(p) {
   if (!line.hidden) mark.style.transform = markT(p);

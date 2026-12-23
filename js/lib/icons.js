@@ -53,6 +53,7 @@ const P = {
   luggage: '<path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14M10 20h4"/><circle cx="16" cy="20" r="2"/><circle cx="8" cy="20" r="2"/>',
   chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/>',
   book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  seal: '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M8.5 8.5h7M12 8.5v8M8 16.5h8M12 12h3"/>',
   gear: '<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   checkbox: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 12 2 2 4-4"/>',
@@ -121,7 +122,7 @@ const EMOJI = {
   '▾': 'chevdown', '↳': 'sub', '↵': 'enter', '↺': 'undo', '🔀': 'shuffle', '✍': 'sign', '✎': 'pen',
   '🗑': 'trash', '💾': 'save', '📤': 'share', '🧩': 'puzzle', '📅': 'calendar', '🗓': 'calendar', '📎': 'clip',
   '🔎': 'search', '🔗': 'link', '🔒': 'lock', '⭐': 'star', '🔋': 'battery', '☀': 'sun', '🌧': 'rain',
-  '🆕': 'sparkle', '🎨': 'palette', '🗄': 'archive', '🚧': 'cone', '🦐': 'shrimp', '🟡': 'dot', '⭘': 'ring',
+  '🆕': 'sparkle', '✨': 'sparkle', '🎨': 'palette', '🗄': 'archive', '🚧': 'cone', '🦐': 'shrimp', '🟡': 'dot', '⭘': 'ring',
 };
 const FLAGS = { '🇯🇵': '日', '🇬🇧': '英', '🇺🇸': '英', '🇹🇼': '中' };
 const KEYS = Object.keys(EMOJI).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
