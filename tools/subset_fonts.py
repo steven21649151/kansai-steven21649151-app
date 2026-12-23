@@ -70,17 +70,23 @@ def wenkai_core_chars():
     for sp in load('spots')['spots']:
         for k in ('nameZh', 'name', 'reading'):
             chars |= set(str(sp.get(k) or ''))
-        chars |= set((sp.get('story') or {}).get('title') or '' if isinstance(sp.get('story'), dict) else '')
+        story = sp.get('story') if isinstance(sp.get('story'), dict) else {}
+        chars |= set(story.get('title') or '')
+        for sec in story.get('sections') or []:
+            chars |= set(sec.get('h') or '')
     for t in load('tips')['tips']:
         chars |= set(t.get('title') or '')
     for g in load('guides')['guides']:
         chars |= set(g.get('title') or '') | set(g.get('lead') or '')
         for st in g.get('steps') or []:
-            chars |= set((st.get('title') or '') if isinstance(st, dict) else str(st))
+            chars |= set((st.get('h') or '') if isinstance(st, dict) else str(st))
     for g in load('packing')['groups']:
         chars |= set(g.get('label') or '')
-    for sc in load('phrases')['scenes']:
+    phrases = load('phrases')
+    for sc in phrases['scenes']:
         chars |= set(sc.get('label') or '')
+    for ph in phrases['phrases']:
+        chars |= set(ph.get('zh') or '')
     chars |= set('，。、：；！？「」『』（）·—–…～％')
     return {ord(c) for c in chars if ord(c) >= 0x20}
 
@@ -109,7 +115,12 @@ def unicode_range(cps):
     return ','.join(f'U+{r[0]:X}' if len(r) == 1 else f'U+{r[0]:X}-{r[-1]:X}' for r in out)
 
 
+# ext 只負責漢字、假名、全形符號：畫面上的 emoji（會換成 SVG）兩份都沒有，不要為了它去載 1.5 MB
+EXT_RANGE = 'U+3000-30FF,U+3400-9FFF,U+F900-FAFF,U+FF00-FFEF'
+
+
 def write_fonts_css(core):
+    core = core & set(TTFont(f'{REPO}/fonts/wenkai-tc-400-core.woff2').getBestCmap())
     rng = unicode_range(core)
     face = lambda w, part, extra='': (
         f"@font-face {{ font-family: 'WenKaiTC'; font-weight: {w}; font-style: normal; font-display: swap; "
@@ -118,7 +129,7 @@ def write_fonts_css(core):
            '   霞鶩文楷拆成兩份：core＝畫面上真的會用到的字，開 App 就載；ext＝其餘常用字，出現 core 沒有的字才載（例如手帳疊字）。\n'
            '   後面宣告的優先，所以 ext 寫前面、core 寫後面。 */\n')
     for w in ('400', '700'):
-        css += face(w, 'ext') + face(w, 'core', f' unicode-range: {rng};')
+        css += face(w, 'ext', f' unicode-range: {EXT_RANGE};') + face(w, 'core', f' unicode-range: {rng};')
     open(f'{REPO}/css/fonts.css', 'w', encoding='utf-8').write(css)
     print('css/fonts.css', round(len(css) / 1024, 1), 'KB', len(core), 'core chars')
 

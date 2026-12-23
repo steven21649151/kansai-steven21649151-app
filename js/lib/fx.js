@@ -72,6 +72,6 @@ export function initFx() {
 
 /** 輕輕震一下（只有 Android 支援；關閉動態時不震） */
 export function buzz(pattern) {
-  if (current === 'off') return;
+  if (current === 'off' || navigator.userActivation?.hasBeenActive === false) return;     // 還沒碰過畫面時瀏覽器不准震
   try { navigator.vibrate?.(pattern); } catch { /* 不支援 */ }
 }

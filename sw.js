@@ -8,7 +8,7 @@
 // 唯一會讓瀏覽器重跑 install、重抓資源的觸發點——沒 bump 就會拿舊快取。
 // 新增或替換 photos/ 裡的照片也要 bump APP_VERSION，舊照片才會被換掉。
 
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 const CACHE_SHELL = `kansai-shell-v${APP_VERSION}`;
 const CACHE_DATA = `kansai-data-v${APP_VERSION}`;
 
@@ -17,12 +17,17 @@ const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './css/fonts.css',
   './css/tokens.css',
   './css/base.css',
   './css/components.css',
   './css/notebook.css',
   './css/kinds.css',
   './css/serif.css',
+  './css/pano.css',
+  './css/motion.css',
+  './css/toys.css',
+  './css/play.css',
   './js/app.js',
   './js/router.js',
   './js/lib/md.js',
@@ -50,6 +55,18 @@ const SHELL_ASSETS = [
   './js/lib/icons.js',
   './js/lib/nobreak.js',
   './js/lib/art.js',
+  './js/lib/fx.js',
+  './js/lib/emaki.js',
+  './js/lib/turn.js',
+  './js/lib/panorama.js',
+  './js/lib/reveal.js',
+  './js/lib/scene.js',
+  './js/lib/shake.js',
+  './js/lib/sky.js',
+  './js/lib/opening.js',
+  './js/lib/toys.js',
+  './js/lib/stamps.js',
+  './js/lib/omikuji.js',
   './js/views/itinerary.js',
   './js/views/spot.js',
   './js/views/story.js',
@@ -73,12 +90,15 @@ const SHELL_ASSETS = [
   './js/views/settings.js',
   './js/views/sos.js',
   './js/views/tickets.js',
+  './js/views/stamps.js',
   './icons/shortcut-ledger-96.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-512.png',
-  './fonts/wenkai-tc-regular.woff2',
-  './fonts/wenkai-tc-bold.woff2',
+  './fonts/wenkai-tc-400-core.woff2',
+  './fonts/wenkai-tc-700-core.woff2',
+  './fonts/wenkai-tc-400-ext.woff2',
+  './fonts/wenkai-tc-700-ext.woff2',
   './fonts/noto-sans-tc-400.woff2',
   './fonts/noto-sans-tc-700.woff2',
   './fonts/outfit-500.woff2',
@@ -87,6 +107,7 @@ const SHELL_ASSETS = [
   './fonts/noto-serif-tc-600.woff2',
   './fonts/noto-serif-tc-700.woff2',
   './fonts/noto-serif-jp-600.woff2',
+  './fonts/yuji-boku-400.woff2',
 ];
 
 // 資料檔：install 時先放進 data 快取（含雨天版），離線時兩個版本都能切換、正常顯示

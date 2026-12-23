@@ -20,6 +20,7 @@ let displays = null;
 let skips = null;
 let owners = null;
 function displayOf(el) {
+  if (el.className === 'nb' || el.className === 'nb nb-tail') return 'inline';     // 自己包的 span，不用問
   let d = displays?.get(el);
   if (d === undefined) { d = getComputedStyle(el).display; displays?.set(el, d); }
   return d;
@@ -121,6 +122,7 @@ function tailIn(container, want, fullLen, kidsIn) {
       break;
     }
     if (k.nodeType !== 1 || !isInline(k)) break;
+    if (k.nodeName === 'svg' && items.length) { items.unshift(k); have++; continue; }      // 小圖示跟著後面的字走，不要自己留在行尾
     if (k.closest(SKIP_SEL) && !k.classList.contains('nb') && !k.classList.contains('nw')) break;
     if (k.querySelector('img,button,input')) break;
     const len = (k.textContent || '').trim().length;
@@ -165,22 +167,23 @@ function blockOf(n) {
   return e;
 }
 
-export function keepTogether(root) {
-  if (!root) return;
-  const outer = !displays;               // 巢狀呼叫時沿用外層的快取
-  if (outer) { displays = new Map(); skips = new Map(); owners = new Map(); }
-  try { run(root); }
-  finally { if (outer) displays = skips = owners = null; }
+export function keepTogether(...roots) {
+  displays = new Map(); skips = new Map(); owners = new Map();
+  try { run(roots); }
+  finally { displays = skips = owners = null; }
 }
 
-function run(root) {
-  if (root.nodeType === 3) { const b = blockOf(root); wrapText(root); if (b) fixBlockTail(b); return; }
-  if (root.nodeType !== 1 || root.closest(SKIP_SEL)) return;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+function run(roots) {
   const list = [];
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) list.push(n);
+  for (const root of roots) {
+    if (root.nodeType !== 1 || root.closest(SKIP_SEL)) continue;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) list.push(n);
+  }
+  // 先把每個區塊和它裡面元素的 display 都問好，再開始包 <span>（一問一改交錯會讓瀏覽器一直重算）
   const blocks = new Set();
   list.forEach(n => { const b = n.parentNode && blockOf(n); if (b) blocks.add(b); });
+  blocks.forEach(b => { if (!isSkipped(b)) for (const k of b.children) displayOf(k); });
   list.forEach(wrapText);
   blocks.forEach(fixBlockTail);
 }

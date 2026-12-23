@@ -5,7 +5,7 @@
 //   適中 b：一直有幾片在飄，每秒 30 格；手指捲動時花瓣會跟著被風帶動
 //   華麗 c：遠中近三層、每秒 60 格；花瓣會停在卡片上，手指靠近會被撥開，雨滴有漣漪
 //
-// 省電：25 秒沒碰畫面就不再長出新的花瓣，等畫面上的飄完就停；切到別的 App 立刻停。
+// 省電：25 秒沒碰畫面就不再長出新的花瓣，畫面上的幾秒內淡掉，之後整個停住；切到別的 App 立刻停。
 import { fx, onFx, buzz } from './fx.js';
 import { onShake } from './shake.js';
 
@@ -79,7 +79,7 @@ function wake(fresh = false) {
   const s = spec();
   if (!s || document.hidden) return;
   rest(false);
-  if (s.once) { if (!fresh) return; onceLeft = rainy() ? 0 : s.petals; spawnUntil = performance.now() + (rainy() ? 4500 : 6000); }
+  if (s.once) { if (!fresh) return; onceLeft = rainy() ? 0 : s.petals; spawnUntil = performance.now() + (rainy() ? 4500 : 12000); }
   else spawnUntil = performance.now() + IDLE_MS;
   if (!raf) start();
 }
@@ -192,6 +192,7 @@ function bloom(s, dt, growing, kick, now) {
   for (let i = 0; i < petals.length; i++) {
     const p = petals[i];
     p.ph += dt * p.sp;
+    if (!growing && (p.a -= dt * .13) <= 0) continue;      // 沒人在看了：慢慢淡掉
     const y0 = p.y;
     p.px *= 1 - Math.min(1, dt * 1.8); p.py *= 1 - Math.min(1, dt * 1.8);
     if (deep && finger) {
@@ -280,7 +281,7 @@ export function flurry(n = 60, at = null) {
   if (!fx.at('b')) n = Math.min(n, 10);
   else if (!fx.at('c')) n = Math.min(n, 26);
   if (!raf) start();
-  spawnUntil = Math.max(spawnUntil, performance.now() + 1500);
+  spawnUntil = Math.max(spawnUntil, performance.now() + (at ? 1500 : 6000));
   for (let i = 0; i < n; i++) {
     const p = newPetal();
     p.z = Math.random(); p.s = .24 + p.z * .5;

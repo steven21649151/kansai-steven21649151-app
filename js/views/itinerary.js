@@ -7,7 +7,7 @@ import { ticketedItemIds, isAvailable as dbAvailable, getAllLedger } from '../li
 import { openLedgerSheet } from '../lib/ledger_sheet.js';
 import { canLinkCard } from '../lib/plan.js';
 import { renderDayMoney, renderHeroTotal } from '../lib/budget.js';
-import { ic, KIND_ICON, MODE } from '../lib/icons.js';
+import { ic, KIND_ICON, MODE, settleIcons } from '../lib/icons.js';
 import { dayArt, plumBranch } from '../lib/art.js';
 import { stampSlot } from '../lib/stamps.js';
 import { kujiButton } from '../lib/omikuji.js';
@@ -129,6 +129,7 @@ export function buildDayPage(day, ctx, { rows = Infinity, today = todayISO() } =
       page.fill = null;
       page.querySelector('.timeline').insertAdjacentHTML('beforeend', items.slice(cut).join(''));
       page.insertAdjacentHTML('beforeend', tail());
+      settleIcons();
       page.dispatchEvent(new CustomEvent('dayfilled'));
     };
   }

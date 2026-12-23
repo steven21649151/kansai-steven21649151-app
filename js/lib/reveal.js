@@ -12,8 +12,8 @@ let ctx = null;
 let page = null, timeline = null;
 let ink = null, trav = null;
 let rows = [];
-let active = -1;
-let io = null;
+let active = null;              // 走到第幾站；null＝還沒畫過，-1＝第一站都還沒到
+let io = null, ro = null;
 let ticking = false, lastY = 0, lastT = 0, speed = 0;
 let clock = 0;
 
@@ -22,17 +22,19 @@ export function initReveal(c) {
   io = new IntersectionObserver(onSeen, { rootMargin: '0px 0px 6% 0px' });
   window.addEventListener('routed', (e) => attach(e.detail));
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', () => { active = -1; walk(); });
+  // 字型載好、轉向、卡片長高都會讓每一站的位置改變，墨線要跟著重算
+  ro = new ResizeObserver(() => { active = null; walk(); });
   onFx(() => { detach(); attach({ first: false, dayToDay: true }); });
 }
 
 function detach() {
   io.disconnect();
+  ro.disconnect();
   clearInterval(clock);
   ink?.remove(); trav?.remove();
   ink = trav = null;
   page?.querySelectorAll('.rv, .passed').forEach(el => el.classList.remove('rv', 'passed'));
-  rows = []; active = -1;
+  rows = []; active = null;
 }
 
 function attach({ first, dayToDay }) {
@@ -53,7 +55,8 @@ function attach({ first, dayToDay }) {
     trav.setAttribute('aria-hidden', 'true');
     timeline.prepend(trav);
   }
-  if (isToday()) clock = setInterval(() => { active = -1; walk(); }, 60000);
+  ro.observe(timeline);
+  if (isToday()) clock = setInterval(() => { active = null; walk(); }, 60000);
   walk();
 }
 
@@ -62,9 +65,10 @@ function collect(why) {
   const all = [...timeline.querySelectorAll('.tl-row, .segdiv')];
   const fresh = all.filter(el => !rows.includes(el));
   const h = innerHeight;
+  const tops = fresh.map(el => el.getBoundingClientRect().top);      // 先全部量完再加 class，瀏覽器只要排版一次
   let i = 0;
-  fresh.forEach(el => {
-    const top = el.getBoundingClientRect().top;
+  fresh.forEach((el, k) => {
+    const top = tops[k];
     if (top > h * .96) { el.classList.add('rv'); io.observe(el); }
     else if (why === 'open' && top > 0) {               // 剛打開 App：看得到的這幾張依序進來
       el.classList.add('rv'); el.style.setProperty('--i', i++);
@@ -72,8 +76,8 @@ function collect(why) {
     }
   });
   rows = all;
-  active = -1;
-  walk();
+  active = null;
+  if (why === 'fill') requestAnimationFrame(walk); else walk();
 }
 function onSeen(entries) {
   const rush = speed > 2.4;                            // 甩很快：不要讓卡片一直在「正要出現」
@@ -117,7 +121,7 @@ function walk() {
   }
   if (i === active) return;
   stops.forEach((el, k) => el.classList.toggle('passed', k <= i));
-  const first = active < 0;
+  const first = active === null;
   active = i;
   const y0 = dotY(stops[0]);
   ink.style.top = `${y0}px`;
@@ -127,7 +131,7 @@ function walk() {
   ink.style.transform = `scaleY(${Math.max(0, y - y0) / full})`;
   if (trav) {
     trav.classList.toggle('still', first);
-    trav.style.transform = `translate3d(0,${y - 12}px,0)`;
+    trav.style.transform = `translate3d(0,${y - 39}px,0)`;      // 針尖停在路線點上緣
     const name = iconOf(stops[Math.max(0, i)]);
     if (trav.dataset.ic !== name) { trav.dataset.ic = name; trav.innerHTML = `<b>${ic(name, 'sm')}</b>`; }
   }

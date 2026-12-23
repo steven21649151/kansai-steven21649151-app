@@ -4,6 +4,7 @@
 import { render as renderItinerary } from './views/itinerary.js';
 import { takePage } from './lib/emaki.js';
 import { turnPage } from './lib/turn.js';
+import { settleIcons } from './lib/icons.js';
 
 // 行程頁一定會用到，直接載；其他頁第一次打開才載（開 App 之後空檔會先載好，所以點下去不用等）
 const VIEWS = {
@@ -141,6 +142,7 @@ export function initRouter(ctx) {
         console.error(e);
         outlet.innerHTML = `<div class="empty">畫面壞了：${e.message}</div>`;
       }
+      settleIcons();
       updateTabbar(route);
       const y = restored ? scrollMemory.get(currentHash) : keepY;
       window.scrollTo({ top: y, behavior: 'instant' });

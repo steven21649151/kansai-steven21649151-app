@@ -244,9 +244,10 @@ async function registerSW() {
     return;
   }
 
-  // 換版完成後只重整一次
-  let reloaded = false;
+  // 換版完成後只重整一次。第一次安裝（之前沒有舊版）不用重整，才不會看到一半畫面突然跳掉
+  let reloaded = false, hadOld = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadOld) { hadOld = true; return; }
     if (reloaded) return;
     reloaded = true;
     location.reload();

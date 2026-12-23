@@ -126,6 +126,9 @@ export async function render(root, params, ctx) {
     root.querySelector('#pkDone').textContent = String(n);
     const pct = totalCount ? Math.round(n / totalCount * 100) : 0;
     root.querySelector('#pkFill').style.width = pct + '%';
+    root.querySelectorAll('.pk-group').forEach(g => {
+      g.querySelector('.count').textContent = `${g.querySelectorAll('.pk-item.done').length} / ${g.querySelectorAll('.pk-item').length}`;
+    });
   }
 }
 

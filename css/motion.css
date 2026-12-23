@@ -128,21 +128,23 @@ html:not([data-fx="off"]) .timeline :is(.card, .tl-body, .tl-time, .tz, .seg-rul
 html:not([data-fx="off"]) .tl-row.move .tl-rail i { transition: border-color var(--m-2) linear, background-color var(--m-2) linear; }
 html:not([data-fx="off"]) .tl-row.move.passed .tl-rail i { border-color: var(--accent); background: var(--accent); }
 
-/* 小旅人：一站一站往前，圖示跟著交通方式換 */
+/* 小旅人：一站一站往前，圖示跟著交通方式換。做成地圖針，針尖指著路線點，才不會蓋到左邊的時間 */
 .tl-trav {
-  position: absolute; left: 41px; top: 0; z-index: 3;
-  width: 24px; height: 24px;
+  position: absolute; left: 40px; top: 0; z-index: 3;
+  width: 26px; height: 26px;
   transition: transform .62s cubic-bezier(.4, .1, .2, 1);
   pointer-events: none;
 }
 .tl-trav b {
   display: flex; align-items: center; justify-content: center;
-  width: 24px; height: 24px; border-radius: 50%;
+  width: 26px; height: 26px; border-radius: 50% 50% 50% 3px;
   background: var(--accent); color: var(--accent-on);
-  box-shadow: 0 0 0 2px var(--bg), 0 3px 8px -2px rgba(90, 40, 40, .5);
+  transform: rotate(-45deg);
+  box-shadow: 0 0 0 2px var(--bg), -3px 3px 8px -1px rgba(90, 40, 40, .45);
   animation: trav-hop .62s var(--e-out);
 }
-@keyframes trav-hop { 0% { transform: scale(.7) } 45% { transform: scale(1.14) rotate(-8deg) } 100% { transform: none } }
+.tl-trav b svg { transform: rotate(45deg); }
+@keyframes trav-hop { 0% { translate: 0 0; scale: .8 } 45% { translate: 0 -8px; scale: 1.08 } 100% { translate: 0 0; scale: 1 } }
 
 /* ---------- 櫻花、雨 ---------- */
 .fx-scene { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 26; pointer-events: none; }
@@ -176,6 +178,10 @@ html:not([data-fx="off"]) .tl-row.move.passed .tl-rail i { border-color: var(--a
 @keyframes vt-out-r { to { transform: translateX(34px); opacity: 0 } }
 @keyframes vt-in-l { from { transform: translateX(-24px); opacity: 0 } }
 @keyframes vt-hold { from { opacity: 1 } to { opacity: .55 } }
+
+/* ---------- 短暫提示：從下面浮上來 ---------- */
+html:not([data-fx="off"]) .jrn-toast { animation: toast-in var(--m-2) var(--e-out); }
+@keyframes toast-in { from { translate: 0 12px; opacity: 0 } }
 
 /* ---------- 小工具格子依序浮現（適中以上） ---------- */
 :is([data-fx="b"], [data-fx="c"]) .tool-menu > .tool-tile { animation: tile-in var(--m-3) var(--e-out) both; animation-delay: calc(var(--k, 0) * 24ms); }

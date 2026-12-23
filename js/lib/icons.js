@@ -131,11 +131,15 @@ const RE = new RegExp(`(${Object.keys(FLAGS).join('|')}|${KEYS.join('|')})[\\uFE
 const MAYBE = /[\u2190-\u2BFF\uD83C-\uDBFF]/;
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'svg', 'SVG', 'CANVAS', 'TITLE']);
 
-function replaceIn(node) {
-  const text = node.nodeValue;
-  if (!MAYBE.test(text)) return;
+function hasEmoji(text) {
+  if (!MAYBE.test(text)) return false;
   RE.lastIndex = 0;
-  if (!RE.test(text)) return;
+  return RE.test(text);
+}
+const isSmall = (el) => { try { return parseFloat(getComputedStyle(el).fontSize) < 14; } catch { return false; } };
+
+function replaceIn(node, small) {
+  const text = node.nodeValue;
   const parent = node.parentNode;
   if (!parent) return;
   // 下拉選單的選項放不了 SVG：拿掉 emoji 就好
@@ -143,7 +147,6 @@ function replaceIn(node) {
     node.nodeValue = text.replace(RE, '').replace(/^\s+/, '');
     return;
   }
-  const small = (() => { try { return parseFloat(getComputedStyle(parent).fontSize) < 14; } catch { return false; } })();
   const frag = document.createDocumentFragment();
   let last = 0;
   RE.lastIndex = 0;
@@ -173,23 +176,35 @@ function skipEl(el) {
   return false;
 }
 
-export function iconize(root) {
-  if (!root) return;
-  if (root.nodeType === 3) {
-    if (!skipEl(root.parentNode)) { const p = root.parentNode; replaceIn(root); keepTogether(p); }
-    return;
-  }
-  if (root.nodeType !== 1 || skipEl(root)) return;
+/** 把一批節點裡的 emoji 換成圖示，再一起修換行。
+    要問瀏覽器的樣式先全部問完才開始改畫面：一問一改交錯的話，瀏覽器每次都要重算一遍 */
+export function iconize(...roots) {
+  const texts = [];
+  const todo = new Set();
   const seen = new Map();   // 同一個父元素只往上爬一次
   const skip = (el) => { let v = seen.get(el); if (v === undefined) { v = skipEl(el); seen.set(el, v); } return v; };
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => (skip(n.parentNode) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
-  });
-  const list = [];
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) list.push(n);
-  list.forEach(replaceIn);
-  keepTogether(root);
+  for (const root of roots) {
+    if (!root) continue;
+    if (root.nodeType === 3) {
+      // 標籤之間的換行空白不處理，不然每一個都會讓整個容器重跑一次
+      if (!root.nodeValue.trim() || !root.parentNode || skip(root.parentNode)) continue;
+      texts.push(root); todo.add(root.parentNode);
+      continue;
+    }
+    if (root.nodeType !== 1 || skip(root)) continue;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (skip(n.parentNode) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) texts.push(n);
+    todo.add(root);
+  }
+  texts.filter(n => hasEmoji(n.nodeValue)).map(n => [n, isSmall(n.parentNode)]).forEach(([n, small]) => replaceIn(n, small));
+  if (todo.size) keepTogether(...todo);
 }
+
+let flushNow = () => {};
+/** 剛放好新畫面、接著就要量位置或捲動時先呼叫：把排隊中的圖示和換行修正做完，瀏覽器只要排版一次 */
+export function settleIcons() { flushNow(); }
 
 // 整份文件：之後畫出來的新節點也一起換（底部面板、浮層、提示條）
 export function watchIconize(target = document.body) {
@@ -201,16 +216,20 @@ export function watchIconize(target = document.body) {
     const q = queued; queued = new Set();
     // 整棵一起加進來時，只處理最外層；裡面的節點不用再各跑一次
     // iconized：建頁面的人已經自己換好了（滑動換日先建好的那一頁）
-    q.forEach(n => { if (n.isConnected && !n.iconized && !hasQueuedParent(n, q)) iconize(n); });
+    iconize(...[...q].filter(n => n.isConnected && !n.iconized && !hasQueuedParent(n, q)));
     observer.takeRecords();   // 自己剛剛換出來的圖示和 <span> 不用再處理一輪
   };
-  const observer = new MutationObserver((muts) => {
+  const collect = (muts) => {
     for (const m of muts) {
       if (m.type === 'characterData') queued.add(m.target);
       else m.addedNodes.forEach(n => queued.add(n));
     }
+  };
+  const observer = new MutationObserver((muts) => {
+    collect(muts);
     if (!scheduled) { scheduled = true; queueMicrotask(flush); }
   });
+  flushNow = () => { collect(observer.takeRecords()); if (queued.size) flush(); };
   observer.observe(target, { childList: true, subtree: true, characterData: true });
 }
 function hasQueuedParent(n, q) {
