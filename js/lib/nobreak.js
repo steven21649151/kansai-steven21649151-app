@@ -141,6 +141,9 @@ function tailIn(container, want, fullLen, kidsIn) {
   if (tailText.length < 2 || tailText.length > 18 || tailText.length >= fullLen) return;
   if (!split && items.length === 1 && items[0].nodeType === 1 && items[0].classList.contains('nb')) return;
 
+  // 項目之間的空白要一起搬，不然「金閣寺 · 東寺」會變成「金閣寺 ·東寺」
+  const isGap = (n) => n?.nodeType === 3 && !n.nodeValue.trim();
+  const move = items.flatMap((n, i) => (i && isGap(n.previousSibling) ? [n.previousSibling, n] : [n]));
   const wrap = document.createElement('span');
   wrap.className = 'nb nb-tail';
   if (split) {
@@ -154,7 +157,7 @@ function tailIn(container, want, fullLen, kidsIn) {
   } else {
     items[0].parentNode.insertBefore(wrap, items[0]);
   }
-  items.forEach(n => wrap.appendChild(n));
+  move.forEach(n => wrap.appendChild(n));
 }
 
 function blockOf(n) {
