@@ -66,24 +66,47 @@ export async function render(root, params, ctx, opts = {}) {
   if (ctx.firstDayState) { Object.assign(ctx, await ctx.firstDayState); ctx.firstDayState = null; }      // 開 App 時 app.js 已經先讀了
   else await loadDayState(ctx);
   renderHeroTotal(ctx, ctx.__ledgerRows);
+  if (opts.instead && !opts.instead.isConnected) return;   // 原地重畫：等資料的時候已經換到別頁了
 
   // 要回到原本位置、或要自動捲到正在進行的卡時，一次畫完；其他情況分兩段
   const whole = opts.restored || !!nowInfo.highlightId;
   const ready = opts.page;                                 // 滑動換日時已經先建好了；期間有新記帳就重建
-  const page = ready && Number(ready.dataset.day) === day.n && ready.sig === ctx.__daySig
+  const page = ready && isFresh(ready, day, ctx)
     ? ready
     : buildDayPage(day, ctx, { rows: whole ? Infinity : HEAD_ROWS, today });
-  page.reload = () => render(root, params, ctx, { restored: true });
+  page.reload = async () => {                              // 同一天原地重畫，捲動位置不動
+    await render(root, { ...params, n }, ctx, { restored: true, instead: page });
+    settleIcons();
+    window.dispatchEvent(new CustomEvent('dayredrawn'));
+  };
   root.replaceChildren(page);
+  if (page === ready) paintLeft(page);
+  live = { page, day, today, ctx };
   if (page.fill) { if (whole) page.fill(); else afterPaint(() => page.isConnected && page.fill && page.fill()); }
 
   // 只有第一次進到某一天才自動對焦當前時段；返回時尊重 router 的捲動記憶
   if (!opts.restored && nowInfo.highlightId) {
     requestAnimationFrame(() => {
       const el = root.querySelector(`[data-item-id="${nowInfo.highlightId}"]`);
-      if (el) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (el) toCard(el);
     });
   }
+  if (nowInfo.highlightId) backToNow(page, nowInfo.highlightId, opts.restored ? 0 : 1300);
+}
+const toCard = (el) => el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+
+// 旅行當天：正在進行（或接下來）的卡捲出畫面時，底下浮一顆「回到現在」。wait：等自動捲過去之後才開始看
+function backToNow(page, id, wait) {
+  const card = page.querySelector(`[data-item-id="${id}"]`);
+  if (!card) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'to-now';
+  btn.innerHTML = `${ic('clock', 'sm')}回到現在`;
+  btn.addEventListener('click', () => toCard(card));
+  page.append(btn);
+  const io = new IntersectionObserver((all) => btn.classList.toggle('show', !all[all.length - 1].isIntersecting), { rootMargin: '-110px 0px -70px 0px' });
+  setTimeout(() => io.observe(card), wait);
 }
 
 // 行程頁要從 IndexedDB 讀的兩件事：哪些項目有票券、每個項目記了多少錢（只讀；失敗就當作空的，行程頁照常顯示）
@@ -110,6 +133,26 @@ export async function loadDayState(ctx) {
   ctx.__ledgerRows = ledgerRows;
 }
 
+// 先建好的頁面還能不能直接用：同一天、期間沒有新記帳、「正在進行」也還是同一格
+const nowKey = (day, today) => { const i = computeNowInDay(day, today); return `${today}/${i.nowId}/${i.nextId}`; };
+export const isFresh = (page, day, ctx) => Number(page.dataset.day) === day.n && page.sig === ctx.__daySig && page.nowKey === nowKey(day, todayISO());
+
+/* 旅行當天停在今天這一頁：每分鐘、還有從別的 App 切回來時對一次時間（app.js 的時鐘會通知）。
+   「正在進行」換到下一格就原地重畫，「還有幾分」直接改字；
+   昨天停在當天那一頁、隔天才切回來，就翻到新的一天。 */
+let live = null;
+window.addEventListener('minute', (e) => {
+  if (!live?.page.isConnected || document.hidden) return;
+  if (document.documentElement.classList.contains('turning') || document.querySelector('.emaki.show')) return;   // 手指正在換日
+  const { page, day, today: was, ctx } = live;
+  const today = todayISO();
+  if (e.detail.back && today !== was && day.date === was) {
+    const d = ctx.data.days.find(x => x.date === today);
+    if (d) { location.hash = `#/day/${d.n}`; return; }
+  }
+  if (page.nowKey !== nowKey(day, today)) page.reload(); else paintLeft(page);
+});
+
 // 建好某一天的整頁（還沒放進畫面）。rows：先建幾列，剩下的呼叫 page.fill() 補上
 export function buildDayPage(day, ctx, { rows = Infinity, today = todayISO() } = {}) {
   const items = renderItems(day, computeNowInDay(day, today), ctx);
@@ -119,6 +162,7 @@ export function buildDayPage(day, ctx, { rows = Infinity, today = todayISO() } =
   page.className = 'wrap day-page';
   page.dataset.day = day.n;
   page.sig = ctx.__daySig;
+  page.nowKey = nowKey(day, today);
   page.innerHTML = `
       ${renderCountdown(today, ctx)}
       ${renderDayHeader(day, ctx)}
@@ -188,17 +232,19 @@ function renderCountdown(today, ctx) {
 function renderCutoff(it, ctx) {
   const c = it.cutoff;
   if (!c || !c.time) return '';
-  let left = '';
   const date = (ctx.data.days.find(d => d.n === it.dayN) || {}).date || '';
-  if (date && date === todayISO()) {
-    const [h, m] = String(c.time).split(':').map(Number);
-    const now = new Date();
-    const diff = h * 60 + m - (now.getHours() * 60 + now.getMinutes());
-    if (diff > 0) left = `<span class="co-left">還有 ${diff >= 60 ? `${Math.floor(diff / 60)} 小時 ` : ''}${diff % 60} 分</span>`;
-    else left = `<span class="co-left past">已過</span>`;
-  }
+  const left = date && date === todayISO() ? cutoffLeft(c.time) : '';
   return `<div class="cutoff-line">${ic('alarm', 'sm')}<span><b class="num">${escapeHtml(c.time)}</b> ${escapeHtml(c.label || '')}</span>${left}</div>`;
 }
+
+function cutoffLeft(time) {
+  const [h, m] = String(time).split(':').map(Number);
+  const now = new Date();
+  const diff = h * 60 + m - (now.getHours() * 60 + now.getMinutes());
+  const text = diff > 0 ? `還有 ${diff >= 60 ? `${Math.floor(diff / 60)} 小時 ` : ''}${diff % 60} 分` : '已過';
+  return `<span class="co-left${diff > 0 ? '' : ' past'}" data-t="${escapeHtml(time)}">${text}</span>`;
+}
+const paintLeft = (page) => page.querySelectorAll('.co-left[data-t]').forEach(el => { el.outerHTML = cutoffLeft(el.dataset.t); });
 
 // A3：要預約的卡顯示「還沒訂／已訂」，跟待辦清單的打勾同步（booking.packId）
 function bookingState(it) {

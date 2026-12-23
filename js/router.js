@@ -107,15 +107,19 @@ export function initRouter(ctx) {
   const topbar = document.querySelector('.topbar');
 
   async function run() {
+    const currentHash = normalizeHash(location.hash);
+    const route = parseHash(location.hash);
+    let view = null, failed = null;
+    try { view = await viewOf(route.view); } catch (e) { failed = e; }
+    if (normalizeHash(location.hash) !== currentHash) return;   // 載入途中又點了別頁，讓後面那次來畫
+
     // 離開這頁之前把位置記下來（第一次開 App 還沒有「上一頁」，不記，
     // 否則打開的那一頁會被當成「返回」，不會自動捲到正在進行的卡）
-    if (booted) scrollMemory.set(normalizeHash(lastHash), window.scrollY);
     const first = !booted;
     booted = true;
+    if (!first) scrollMemory.set(normalizeHash(lastHash), window.scrollY);
 
-    const currentHash = normalizeHash(location.hash);
     const prevRoute = parseHash(lastHash);
-    const route = parseHash(location.hash);
     const dayToDay = !first && isDayRoute(prevRoute) && isDayRoute(route) && currentHash !== lastHash;
 
     // 從 tabbar 切換日期算「換頁」，不是「返回」→ 清目標記錄
@@ -125,9 +129,6 @@ export function initRouter(ctx) {
     lastHash = currentHash;
 
     const restored = scrollMemory.has(currentHash);
-    let view = null, failed = null;
-    try { view = await viewOf(route.view); } catch (e) { failed = e; }
-    if (normalizeHash(location.hash) !== currentHash) return;   // 載入途中又點了別頁，讓後面那次來畫
 
     // 換一天：停在原本的高度（頁首已經捲走就讓新的一天從分頁列下面開始），不用每次都捲回最上面
     const keepY = dayToDay ? Math.min(window.scrollY, stuckY()) : 0;

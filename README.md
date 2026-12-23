@@ -61,6 +61,12 @@ localStorage、IndexedDB、Cache Storage 都是共用的。所以：
   `reveal.js` 卡片滑入與墨線、`toys.js` 點得到的小插圖、`sky.js` 天色與傾斜、`opening.js` 開場、`shake.js` 搖手機
 - 樣式：`css/motion.css`（時間、動作）、`css/pano.css`（長卷顏色）、`css/toys.css`（小插圖、夜櫻燈光）、`css/play.css`（集印帳、御神籤）
 
+### 旅行當天的對時
+
+- `js/app.js` 的時鐘每到整分、還有從別的 App 切回來時送出 `minute` 事件；`itinerary.js` 收到後，「正在進行／接下來」換到下一格就原地重畫（捲動位置不動），「還有幾分」只改字，`reveal.js` 的墨線跟著走
+- 昨天停在當天那一頁、隔天才切回來，會翻到新的一天；停在別天的頁面就不動
+- 正在進行的卡捲出畫面時，底下浮出「回到現在」
+
 ### 集印帳與御神籤
 
 - 每一站左邊時間下面有一個蓋印位，點一下蓋印，再點一次看紀念頁（可以存成圖片）。印文、形狀、毛筆字在 `js/lib/stamps.js` 的 `STAMPS`，key 是景點 id；**行程換景點時記得補一枚**

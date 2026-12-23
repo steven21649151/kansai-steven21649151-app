@@ -152,7 +152,8 @@ function newPetal(anywhere = false) {
     rot: rnd(0, 6.28), vr: rnd(-1.1, 1.1), tw: rnd(.9, 2.1), tone: (Math.random() * 3) | 0, px: 0, py: 0,
   };
 }
-const newDrop = (anywhere) => { const z = Math.random(); return { x: rnd(0, 1.15) * W, y: anywhere ? rnd(0, H) : rnd(-120, -10), z, v: 620 + z * 420, len: 10 + z * 14 }; };
+// first：剛開始下的那一批，高低錯開很多，才不會像一整片簾子一起掉下來
+const newDrop = (first) => { const z = Math.random(); return { x: rnd(0, 1.15) * W, y: first ? rnd(-H, -10) : rnd(-120, -10), z, v: 620 + z * 420, len: 10 + z * 14 }; };
 
 /* ---------- 每一格 ---------- */
 function tick(now) {
@@ -219,7 +220,7 @@ function bloom(s, dt, growing, kick, now) {
 }
 
 function rain(s, dt, growing, kick) {
-  if (growing) while (drops.length < s.drops) drops.push(newDrop(!last));
+  if (growing) while (drops.length < s.drops) drops.push(newDrop(true));
   const deep = fx.at('c');
   g.strokeStyle = dark() ? 'rgba(190,214,222,.34)' : 'rgba(84,116,128,.34)';
   g.lineWidth = 1;

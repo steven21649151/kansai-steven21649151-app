@@ -217,9 +217,16 @@ function startNowClock(days) {
       else stateEl.textContent = '';
     }
   }
-  tick();
-  const msToNextMin = 60000 - (Date.now() % 60000);
-  setTimeout(() => { tick(); setInterval(tick, 60000); }, msToNextMin);
+  // 每到整分對一次時間；從別的 App 切回來時馬上對（手機休眠時計時器會停住）
+  let timer = 0;
+  const beat = (back = false) => {
+    clearTimeout(timer);
+    tick();
+    window.dispatchEvent(new CustomEvent('minute', { detail: { back } }));      // 行程頁的「正在進行」、墨線也跟著對
+    timer = setTimeout(beat, 60050 - (Date.now() % 60000));
+  };
+  beat();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(true); });
 }
 
 function daysBetween(aISO, bISO) {

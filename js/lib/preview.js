@@ -21,6 +21,7 @@ export async function initPreview() {
   const css = document.createElement('style');
   css.textContent = `
     body { padding-bottom: 104px; }
+    body:has(.pv:not(.min)) .to-now { bottom: calc(var(--pv-h, 94px) + 18px + env(safe-area-inset-bottom, 0px)); }
     .pv { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 60; width: min(94vw, 372px); transform: translateX(-50%); padding: 8px; border: 1.5px solid var(--frame); border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 10px 30px -10px rgba(40, 20, 20, .5); font-family: var(--sans); }
     .pv-main { display: flex; gap: 6px; }
     .pv button { min-height: 36px; padding: 0 6px; border: 1px solid var(--rule); border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; white-space: nowrap; }
@@ -59,6 +60,7 @@ export async function initPreview() {
         </div>
         ${now === 'off' ? '<p class="pv-note">你的手機開了「減少動態效果」，所以看不到動畫；到手機設定關掉就能試。</p>' : ''}
         <button type="button" class="pv-open" data-a="max">試玩</button>`;
+      if (!bar.classList.contains('min')) document.documentElement.style.setProperty('--pv-h', `${bar.offsetHeight}px`);
     };
     const url = () => { history.replaceState(null, '', `?${q}${location.hash}`); };
     const reload = () => { url(); location.reload(); };

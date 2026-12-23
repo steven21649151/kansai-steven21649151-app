@@ -11,7 +11,7 @@
 // 只動 transform／opacity（交給合成器），不會讓版面重排。前後一天在空檔時先建好，手指一動就能跟上。
 import { fx, onFx, buzz } from './fx.js';
 import { panoramaHtml, brandCloud, SCENE_W, SPEED } from './panorama.js';
-import { buildDayPage, HEAD_ROWS } from '../views/itinerary.js';
+import { buildDayPage, isFresh, HEAD_ROWS } from '../views/itinerary.js';
 import { iconize } from './icons.js';
 
 const EDGE = 24;            // 離螢幕邊緣這麼近的滑動留給手機的「返回」手勢
@@ -25,10 +25,12 @@ let pos = 0;                // 目前位置（第幾天，從 0 開始，可以�
 let sheets = {};            // { next, prev }：兩張先鋪好的紙
 let pending = null;         // 動畫播完、等 router 拿去放進畫面的那一頁
 let drag = null;
-let settling = null;
+let settling = null;        // 正在滑到底（或彈回去）的動畫
+let moving = null;          // 已經換網址、等 router 把那一天畫出來：{ to, then: 畫好之後接著做的事 }
 
 const days = () => ctx.data.days;
 const curIndex = () => Math.max(0, days().findIndex(d => d.n === window.__currentDay));
+const headed = () => (moving ? moving.to : curIndex());      // 正要去的那一天；沒有在換就是目前這天
 const onDayPage = () => !line.hidden;
 
 export function initEmaki(c) {
@@ -63,12 +65,18 @@ export function takePage() { const p = pending; pending = null; return p; }
 
 function onRouted(e) {
   const { route } = e.detail;
+  const then = moving?.then;
+  clearTimeout(moving?.timer);
+  moving = null;
   hideSheets();
-  if (route.view !== 'home' && route.view !== 'day') return;
+  if (route.view !== 'home' && route.view !== 'day') { drag = null; document.documentElement.classList.remove('turning'); return; }
   pos = curIndex();
   place(pos);
   arrive();
-  prepareSoon();
+  // 連續滑兩下：第二下的手指已經在畫面上（或已經放開），這一天畫好了就接著做
+  if (then) then();
+  else if (drag?.on) follow();
+  else prepareSoon();
 }
 
 /* ---------- 頁首的全景繪卷 ---------- */
@@ -131,7 +139,8 @@ function prepareSoon() {
   if (document.hidden || !fx.at('a')) return;      // 關閉動態時直接換，不用先建
   prepTimer = setTimeout(() => {
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1));
-    idle(() => { if (onDayPage() && !drag && !settling) { sheetFor(1); idle(() => { if (onDayPage() && !drag && !settling) sheetFor(-1); }); } });
+    const free = () => onDayPage() && !drag && !settling && !moving;
+    idle(() => { if (free()) { sheetFor(1); idle(() => { if (free()) sheetFor(-1); }); } });
   }, 500);
 }
 function dropSheets() { Object.values(sheets).forEach(s => s.el.remove()); sheets = {}; }
@@ -144,9 +153,9 @@ function hideSheets() {
 function sheetFor(dir, to = curIndex() + dir) {
   const key = dir > 0 ? 'next' : 'prev';
   const had = sheets[key];
-  if (had && had.to === to && had.from === curIndex() && had.level === fx.level) return had;
-  had?.el.remove();
   const day = days()[to];
+  if (had && had.to === to && had.from === curIndex() && had.level === fx.level && (!had.built || isFresh(had.built, day, ctx))) return had;
+  had?.el.remove();
   const el = document.createElement('div');
   el.className = `emaki ${key}${fx.at('b') ? ' roll' : ' slide'}`;
   el.innerHTML = `<div class="em-shade"></div><div class="em-outer"><div class="em-inner"></div></div><div class="em-rod" aria-hidden="true"><i></i></div>`;
@@ -230,7 +239,7 @@ function onMove(e) {
 function follow() {
   if (!drag) return;
   drag.raf = 0;
-  if (!fx.at('a')) return;                 // 關閉動態：放開時才直接換
+  if (!fx.at('a') || moving) return;       // 關閉動態：放開時才直接換；上一天還沒畫好：畫好時 onRouted 會再叫一次
   const dir = drag.dx < 0 ? 1 : -1;
   if (drag.dx === 0 && !drag.sheet) return;
   if (!drag.sheet || drag.sheet.dir !== dir) {
@@ -251,7 +260,7 @@ function onUp(e) {
   const d = drag; drag = null;
   cancelAnimationFrame(d.raf);
   document.documentElement.classList.remove('turning');
-  if (!d.on) return;
+  if (!d.on || !onDayPage()) return;
   swallow = e.pointerType === 'mouse';
   setTimeout(() => { swallow = false; }, 60);
   const [t0, x0] = d.track[0];
@@ -259,11 +268,10 @@ function onUp(e) {
   const v = e.timeStamp - t1 > 90 ? 0 : (x1 - x0) / Math.max(1, t1 - t0);    // px/ms；停住再放開就不算甩
   const dir = d.dx < 0 ? 1 : -1;
   const w = page.clientWidth;
-  const to = curIndex() + dir;
-  const go = days()[to] && Math.abs(d.dx) > 24 && (Math.abs(d.dx) > w * .28 || (Math.sign(v) === -dir && Math.abs(v) > .45));
-  if (!fx.at('a')) { if (go) commit(to); return; }
-  if (!d.sheet) return;
-  settle(d.sheet, d.q || 0, go ? 1 : 0, Math.abs(v));
+  const to = headed() + dir;
+  const yes = days()[to] && Math.abs(d.dx) > 24 && (Math.abs(d.dx) > w * .28 || (Math.sign(v) === -dir && Math.abs(v) > .45));
+  if (d.sheet) settle(d.sheet, d.q || 0, yes ? 1 : 0, Math.abs(v));
+  else if (yes) go(to);                    // 甩得很快、紙還沒出來就放開了
 }
 function onCancel(e) {
   if (!drag || e.pointerId !== drag.id) return;
@@ -314,15 +322,20 @@ function settle(s, q0, q1, speed = 0, ms = 0) {
 
 function commit(to, built = null) {
   if (built) { built.inert = false; pending = built; }
-  location.hash = `#/day/${days()[to].n}`;
+  const hash = `#/day/${days()[to].n}`;
+  if (location.hash === hash) return;
+  clearTimeout(moving?.timer);
+  moving = { to, then: null, timer: setTimeout(() => { moving = null; }, 4000) };      // 保底：萬一沒畫出來，也不會從此滑不動
+  location.hash = hash;
 }
 
 /* ---------- 點路線點、鍵盤左右鍵 ---------- */
 function go(to) {
-  const from = curIndex();
-  if (to === from || !days()[to]) return;
-  if (settling) settling.finish();
+  if (settling) settling.finish();         // 還在換上一天：先直接到位
+  if (to === headed() || !days()[to]) return;
   if (!fx.at('a') || document.hidden) { commit(to); return; }
+  if (moving) { moving.then = () => go(to); return; }
+  const from = curIndex();
   const s = sheetFor(to > from ? 1 : -1, to);
   show(s);
   const far = Math.abs(to - from);
@@ -332,13 +345,14 @@ function onDotClick(e) {
   const a = e.target.closest('a[data-day]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
   const to = days().findIndex(d => d.n === Number(a.dataset.day));
-  if (to === curIndex()) return;            // 目前這天：router 會捲回最上面
+  if (!settling && !moving && to === curIndex()) return;      // 目前這天：router 會捲回最上面
   e.preventDefault();
   go(to);
 }
 function onKey(e) {
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !onDayPage()) return;
-  if (e.target.closest?.('input,textarea,select,[contenteditable]') || document.querySelector('.ro-sheet, .lsh-sheet, .cap-sheet')) return;
-  if (e.key === 'ArrowRight') go(curIndex() + 1);
-  else if (e.key === 'ArrowLeft') go(curIndex() - 1);
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  if (e.target.closest?.('input,textarea,select,[contenteditable]') || document.querySelector('.ro-sheet, .lsh-sheet, .cap-sheet, dialog[open]')) return;
+  if (settling) settling.finish();
+  go(headed() + (e.key === 'ArrowRight' ? 1 : -1));
 }

@@ -15,12 +15,13 @@ let rows = [];
 let active = null;              // 走到第幾站；null＝還沒畫過，-1＝第一站都還沒到
 let io = null, ro = null;
 let ticking = false, lastY = 0, lastT = 0, speed = 0;
-let clock = 0;
 
 export function initReveal(c) {
   ctx = c;
   io = new IntersectionObserver(onSeen, { rootMargin: '0px 0px 6% 0px' });
   window.addEventListener('routed', (e) => attach(e.detail));
+  window.addEventListener('dayredrawn', () => attach({ first: false, dayToDay: true }));      // 同一天原地重畫
+  window.addEventListener('minute', () => { if (timeline && isToday()) { active = null; walk(); } });
   window.addEventListener('scroll', onScroll, { passive: true });
   // 字型載好、轉向、卡片長高都會讓每一站的位置改變，墨線要跟著重算
   ro = new ResizeObserver(() => { active = null; walk(); });
@@ -30,7 +31,6 @@ export function initReveal(c) {
 function detach() {
   io.disconnect();
   ro.disconnect();
-  clearInterval(clock);
   ink?.remove(); trav?.remove();
   ink = trav = null;
   page?.querySelectorAll('.rv, .passed').forEach(el => el.classList.remove('rv', 'passed'));
@@ -56,7 +56,6 @@ function attach({ first, dayToDay }) {
     timeline.prepend(trav);
   }
   ro.observe(timeline);
-  if (isToday()) clock = setInterval(() => { active = null; walk(); }, 60000);
   walk();
 }
 

@@ -217,3 +217,20 @@ html:not([data-fx="off"]) .jrn-toast { animation: toast-in var(--m-2) var(--e-ou
 .opening .em-rod i { bottom: 0; }
 .opening .em-rod i::after { display: none; }
 .opening:not(.open) .em-rod { opacity: 0; }
+
+/* ---------- 旅行當天：正在進行的卡捲出畫面時的「回到現在」（js/views/itinerary.js） ---------- */
+.to-now {
+  position: fixed; z-index: 19; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 40px; padding: 0 16px;
+  border: 1.5px solid var(--frame); border-radius: 999px;
+  background: var(--card); color: var(--accent-ink);
+  box-shadow: 0 6px 18px -8px rgba(40, 20, 20, .5);
+  font-family: var(--dis); font-size: var(--f-s); font-weight: 700; white-space: nowrap;
+  opacity: 0; visibility: hidden; transform: translate(-50%, 12px);
+}
+.to-now.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+html:not([data-fx="off"]) .to-now { transition: opacity var(--m-2) ease-out, transform var(--m-2) var(--e-out), visibility 0s linear var(--m-2); }
+html:not([data-fx="off"]) .to-now.show { transition-delay: 0s; }
+html:not([data-fx="off"]) .to-now.show:active { transform: translate(-50%, 0) scale(.94); }
+body:has(.updatebar) .to-now { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
