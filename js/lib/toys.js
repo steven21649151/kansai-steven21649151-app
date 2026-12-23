@@ -19,7 +19,7 @@ const TOYS = {
   torii:    { say: ['一座、兩座、三座…', '大約一萬座'], over: () => svg(112, 104, [[78, 66], [54, 60], [38, 56], [27, 54], [18, 53], [10, 53]].map(([x, y], i) => `<circle class="tf-lamp" style="--d:${i * 110}ms" cx="${x}" cy="${y}" r="${r(7 - i)}"/>`).join('')) },
   kinkaku:  { say: ['ピカッ！', '風停了才有倒影'], over: () => svg(92, 104, star(46, 18, 9, 0) + star(24, 46, 7, 120) + star(70, 50, 8, 230) + star(46, 72, 6, 350) + star(80, 26, 5, 420)) },
   bamboo:   { say: ['沙沙…', '沙沙沙…'], over: () => svg(44, 168, [4, 14, 24, 34, 10, 30].map((x, i) => `<path class="tf-leaf" style="--d:${i * 130}ms;--x:${-16 - i * 7}px" d="M${x} ${14 + i * 9}c5-1 9 1 12 5-5 1-9 0-12-5z"/>`).join('')) },
-  hoodo:    { say: ['10 圓背面就是我', '硬幣拿出來比一比'], lift: 34, over: () => '<i class="tf-coin"><b>10</b></i>' },
+  hoodo:    { say: ['10 圓硬幣上就是我', '拿出來比一比'], lift: 34, over: () => '<i class="tf-coin"><b>10</b></i>' },
 };
 const r = (n) => Math.max(1.5, n * .55).toFixed(1);
 const DAY_TOY = { 1: 'lantern', 2: 'castle', 3: 'deer', 4: 'torii', 5: 'bamboo', 6: 'plane' };
