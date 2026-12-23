@@ -140,7 +140,7 @@ export function initRouter(ctx) {
         await view(outlet, route.params, ctx, { restored, page: isDayRoute(route) ? takePage() : null });
       } catch (e) {
         console.error(e);
-        outlet.innerHTML = `<div class="empty">畫面壞了：${e.message}</div>`;
+        if (normalizeHash(location.hash) === currentHash) outlet.innerHTML = `<div class="empty">畫面壞了：${e.message}</div>`;
       }
       settleIcons();
       updateTabbar(route);
@@ -162,8 +162,15 @@ export function initRouter(ctx) {
     return Math.max(0, outlet.offsetTop - bar);
   }
 
-  window.addEventListener('hashchange', run);
-  run();
+  // 一次只畫一頁：前一頁還在讀資料時又點了別頁，等它畫完，再直接畫最後點的那頁。
+  // （兩頁同時畫的話，慢的那頁會後來居上，把新的蓋掉。）最多等 4 秒，前一頁卡住也不會整個不能動
+  const draw = () => run().catch(e => console.error(e));
+  let painting = draw(), latest = 0;
+  window.addEventListener('hashchange', async () => {
+    const me = ++latest;
+    await Promise.race([painting, new Promise(res => setTimeout(res, 4000))]);
+    if (me === latest) painting = draw();
+  });
   preloadViews();
 
   // 點目前這一頁的分頁／日期點：回到最上面

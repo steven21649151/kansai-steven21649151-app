@@ -128,7 +128,7 @@ function place(p) {
 let prepTimer = 0;
 function prepareSoon() {
   clearTimeout(prepTimer);
-  if (document.hidden) return;
+  if (document.hidden || !fx.at('a')) return;      // 關閉動態時直接換，不用先建
   prepTimer = setTimeout(() => {
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1));
     idle(() => { if (onDayPage() && !drag && !settling) { sheetFor(1); idle(() => { if (onDayPage() && !drag && !settling) sheetFor(-1); }); } });
