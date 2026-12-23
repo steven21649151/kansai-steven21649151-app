@@ -74,6 +74,7 @@ export async function initPreview() {
       else if (a === 'open') (await import('./opening.js')).playOpening({ again: true });
     });
     onFx(paint);
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     paint();
   }
 }
