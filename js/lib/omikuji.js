@@ -158,9 +158,9 @@ export function openKuji() {
       <button type="button" class="kj-x" data-a="x" aria-label="關閉">${ic('x', 'sm')}</button>
       <button type="button" class="kj-tube" data-a="draw" aria-label="抽一支籤"><span class="kj-stick"><b></b></span>${tube()}</button>
       <p class="kj-hint">搖一搖手機，或點一下籤筒${isTrial() ? '<br><span>出發前是試抽，3/1 起正式一天一支</span>' : '<br><span>一天一支，抽到什麼就是什麼</span>'}</p>
-      ${shakeNeedsAsk() ? '<button type="button" class="btn" data-a="ask">開啟搖手機</button>' : ''}
     </div>`;
-    if (!shakeNeedsAsk()) listen();
+    listen();
+    shakeNeedsAsk().then((need) => { if (need && !busy) dlg.querySelector('.kj-hint')?.insertAdjacentHTML('afterend', '<button type="button" class="btn" data-a="ask">開啟搖手機</button>'); });
   }
   function shakeIt() {
     if (busy) return;
@@ -169,6 +169,7 @@ export function openKuji() {
     const rec = draw();
     const t = dlg.querySelector('.kj-tube');
     if (!t || !fx.at('a')) { paper(dlg, rec, false); return; }
+    dlg.querySelector('[data-a="ask"]')?.remove();
     t.querySelector('.kj-stick b').textContent = NUM[rec.i];
     t.classList.add('go');
     dlg.querySelector('.kj-hint').textContent = '喀啦喀啦…';
