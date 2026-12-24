@@ -9,6 +9,7 @@ let uaAnimated = false;      // iPhone 側滑返回，系統自己已經有動�
 let tap = null;              // 最後一次點的位置，墨從這裡暈開
 let running = null;
 const PATIENCE = 250;        // 新的一頁最多等這麼久（毫秒）：瀏覽器在等的時候畫面是停住的
+const STUCK = 500;           // 這麼久動畫還沒開始（手機太忙、畫面沒在更新）：不播了，點了一定要換得過去
 
 window.addEventListener('popstate', (e) => { uaAnimated = !!e.hasUAVisualTransition; });
 document.addEventListener('click', (e) => {
@@ -51,6 +52,7 @@ export async function turnPage({ from, to, back }, paint) {
     if (inView(el)) name(el);
   });
   running = vt;
+  setTimeout(() => { if (!page) vt.skipTransition(); }, STUCK);
   vt.ready.catch(() => {});            // 轉手機方向、很快又點別頁時動畫會被取消，屬正常
 
   if (fx.at('c') && !back && tap && performance.now() - tap.at < 1500) {

@@ -300,7 +300,9 @@ function showUpdateBar(reg) {
   bar.innerHTML = `<span>行程有更新</span><span class="cta">點一下重新整理${ic('right', 'sm')}</span>`;
   bar.addEventListener('click', () => {
     bar.disabled = true;
+    bar.querySelector('.cta').textContent = '更新中…';
     reg.waiting?.postMessage({ type: 'SKIP_WAITING' });
+    setTimeout(() => location.reload(), 6000);       // 平常一秒內就會自己重新整理；萬一沒有，也不會停在「更新中」
   });
   document.body.appendChild(bar);
 }

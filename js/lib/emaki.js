@@ -339,7 +339,14 @@ function go(to) {
   const s = sheetFor(to > from ? 1 : -1, to);
   show(s);
   const far = Math.abs(to - from);
-  requestAnimationFrame(() => settle(s, 0, 1, 0, fx.at('b') ? 460 + far * 70 : 260));
+  nextFrame(() => settle(s, 0, 1, 0, fx.at('b') ? 460 + far * 70 : 260));
+}
+// 下一個畫面再做；手機太忙、畫面沒在更新時也不會卡住
+function nextFrame(fn) {
+  let done = false;
+  const run = () => { if (!done) { done = true; fn(); } };
+  requestAnimationFrame(run);
+  setTimeout(run, 200);
 }
 function onDotClick(e) {
   const a = e.target.closest('a[data-day]');
