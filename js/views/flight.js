@@ -23,7 +23,7 @@ export async function render(root, params, ctx) {
         </div>
       </section>
 
-      <div class="fl-note faint" style="margin:-4px 0 12px">⚠ 機票還沒買（最晚 1/9）。現在顯示的是預定的華航早班，買好後告訴我班號，我更新這頁。</div>
+      <div class="fl-note faint" style="margin:12px 0">⚠ 機票還沒買（最晚 1/9）。現在顯示的是預定的華航早班，買好後告訴我班號，我更新這頁。</div>
 
       <section class="fl-section fl-baggage">
         <div class="fl-section-h">🧳 行李規定</div>

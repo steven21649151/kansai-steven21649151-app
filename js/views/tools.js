@@ -6,6 +6,7 @@ import { todayLedgerYen } from './ledger.js';
 import { ledgerTotalYen } from './stats.js';
 import { yen } from '../lib/fmt.js';
 import { ic } from '../lib/icons.js';
+import { allStamps, stopsOfDay } from '../lib/stamps.js';
 
 const TOOLS = [
   { key: 'sos',     icon: 'siren', label: '出事了' },
@@ -17,6 +18,7 @@ const TOOLS = [
   { key: 'ledger',  icon: 'wallet', label: '記帳' },
   { key: 'stats',   icon: 'chart', label: '帳務分析' },
   { key: 'journal', icon: 'book', label: '手帳' },
+  { key: 'stamps',  icon: 'seal', label: '集印帳' },
   { key: 'rate',    icon: 'swap', label: '匯率' },
   { key: 'settings',icon: 'gear', label: '設定' },
 ];
@@ -30,8 +32,12 @@ export async function render(root, params, ctx) {
     const packingTotal = packing.reduce((n, g) => n + (g.items?.length || 0), 0);
     const packingDone = countPackingDone(packing);
     const tipCount = (ctx.data.tips || []).length;
-    const ledgerToday = await todayLedgerYen(); // null → 不可用；0 → 沒紀錄
-    const ledgerTotal = await ledgerTotalYen(); // 全程累計（只讀）
+    // 今天／全程記了多少（只讀）。null → 不可用；0 → 沒紀錄
+    const [ledgerToday, ledgerTotal] = await Promise.all([todayLedgerYen(), ledgerTotalYen()]);
+
+    const stops = [...new Set((ctx.data.days || []).flatMap(stopsOfDay))];
+    const got = allStamps();
+    const stamps = `${stops.filter(id => got[id]).length} / ${stops.length}`;
 
     const stats = pendingBeforeStats(ctx);
     const reminder = renderReminder(stats);
@@ -42,7 +48,7 @@ export async function render(root, params, ctx) {
         <h1 class="page-title">小工具</h1>
         ${reminder}
         <div class="tool-menu">
-          ${TOOLS.map(t => renderTile(t, { packingDone, packingTotal, tipCount, ledgerToday, ledgerTotal })).join('')}
+          ${TOOLS.map((t, i) => renderTile(t, { packingDone, packingTotal, tipCount, ledgerToday, ledgerTotal, stamps }, i)).join('')}
         </div>
 
         <section style="margin-top:24px">
@@ -94,11 +100,12 @@ export async function render(root, params, ctx) {
   `;
 }
 
-function renderTile(t, s) {
+function renderTile(t, s, i = 0) {
   const href = `#/tools/${t.key}`;
   const status = t.soon ? '<span class="status">準備中</span>' : '';
   let meta = '';
   if (t.key === 'packing') meta = `<span class="meta">${s.packingDone} / ${s.packingTotal}</span>`;
+  else if (t.key === 'stamps') meta = `<span class="meta">${s.stamps}</span>`;
   else if (t.key === 'tips') meta = `<span class="meta">${s.tipCount} 條</span>`;
   else if (t.key === 'stats') {
     meta = s.ledgerTotal ? `<span class="meta">全程 ${yen(s.ledgerTotal)}</span>` : `<span class="meta">還沒記帳</span>`;
@@ -109,7 +116,7 @@ function renderTile(t, s) {
     else                          meta = `<span class="meta">今日 ${yen(s.ledgerToday)}</span>`;
   }
   return `
-    <a href="${href}" class="tool-tile">
+    <a href="${href}" class="tool-tile" style="--k:${i}">
       <span class="emoji tile-ic" data-tool="${t.key}">${ic(t.icon)}</span>
       <span class="label">${escapeHtml(t.label)}</span>
       ${meta || status}

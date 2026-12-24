@@ -12,12 +12,62 @@
   <link rel="icon" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 
+  <!-- 行程資料跟程式同時開始下載，js/app.js 的 loadAllData 會接手（放在樣式前面，才不用等樣式載完） -->
+  <script>
+    window.__early = {};
+    ['spots', 'days', 'days_rain', 'tips', 'phrases', 'packing', 'guides', 'rates'].forEach(function (k) {
+      (window.__early[k] = fetch('./data/' + k + '.json', { cache: 'no-cache' })).catch(function () {});
+    });
+  </script>
+
+  <link rel="stylesheet" href="./css/fonts.css" />
   <link rel="stylesheet" href="./css/tokens.css" />
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/components.css" />
   <link rel="stylesheet" href="./css/notebook.css" />
   <link rel="stylesheet" href="./css/kinds.css" />
   <link rel="stylesheet" href="./css/serif.css" />
+  <link rel="stylesheet" href="./css/pano.css" />
+  <link rel="stylesheet" href="./css/motion.css" />
+  <link rel="stylesheet" href="./css/toys.css" />
+  <link rel="stylesheet" href="./css/play.css" />
+
+  <!-- 開 App 就要用的模組一次一起抓，不用一層一層等（app.js 的 import 有增減時一起改） -->
+  <link rel="modulepreload" href="./js/app.js" />
+  <link rel="modulepreload" href="./js/lib/store.js" />
+  <link rel="modulepreload" href="./js/router.js" />
+  <link rel="modulepreload" href="./js/views/itinerary.js" />
+  <link rel="modulepreload" href="./js/lib/md.js" />
+  <link rel="modulepreload" href="./js/lib/fmt.js" />
+  <link rel="modulepreload" href="./js/lib/maps.js" />
+  <link rel="modulepreload" href="./js/lib/nowitem.js" />
+  <link rel="modulepreload" href="./js/lib/db.js" />
+  <link rel="modulepreload" href="./js/lib/ledger_sheet.js" />
+  <link rel="modulepreload" href="./js/lib/ledger_io.js" />
+  <link rel="modulepreload" href="./js/lib/plan.js" />
+  <link rel="modulepreload" href="./js/lib/budget.js" />
+  <link rel="modulepreload" href="./js/lib/icons.js" />
+  <link rel="modulepreload" href="./js/lib/nobreak.js" />
+  <link rel="modulepreload" href="./js/lib/art.js" />
+  <link rel="modulepreload" href="./js/lib/stamps.js" />
+  <link rel="modulepreload" href="./js/lib/fx.js" />
+  <link rel="modulepreload" href="./js/lib/scene.js" />
+  <link rel="modulepreload" href="./js/lib/shake.js" />
+  <link rel="modulepreload" href="./js/lib/ui.js" />
+  <link rel="modulepreload" href="./js/lib/omikuji.js" />
+  <link rel="modulepreload" href="./js/views/packing.js" />
+  <link rel="modulepreload" href="./js/lib/emaki.js" />
+  <link rel="modulepreload" href="./js/lib/panorama.js" />
+  <link rel="modulepreload" href="./js/lib/turn.js" />
+  <link rel="modulepreload" href="./js/lib/tts.js" />
+  <link rel="modulepreload" href="./js/lib/rate.js" />
+  <link rel="modulepreload" href="./js/lib/rate_overlay.js" />
+  <link rel="modulepreload" href="./js/lib/theme.js" />
+  <link rel="modulepreload" href="./js/lib/reveal.js" />
+  <link rel="modulepreload" href="./js/lib/sky.js" />
+  <link rel="modulepreload" href="./js/lib/opening.js" />
+  <link rel="modulepreload" href="./js/lib/toys.js" />
+  <link rel="modulepreload" href="./js/lib/migrate.js" />
 </head>
 <body>
   <div class="page">
@@ -57,7 +107,7 @@
       <nav class="routeline" id="routeline" aria-label="日期切換" hidden></nav>
     </header>
 
-    <main id="outlet"><div class="empty">載入中…</div></main>
+    <main id="outlet"><div class="empty boot"><svg viewBox="-14 -14 28 28" aria-hidden="true"><circle r="4.6" cy="-6.6"/><circle r="4.6" cy="-6.6" transform="rotate(72)"/><circle r="4.6" cy="-6.6" transform="rotate(144)"/><circle r="4.6" cy="-6.6" transform="rotate(216)"/><circle r="4.6" cy="-6.6" transform="rotate(288)"/></svg>載入中…</div></main>
   </div>
 
   <script type="module" src="./js/app.js"></script>

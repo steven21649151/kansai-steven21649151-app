@@ -1,6 +1,6 @@
 # 關西六日 · 隨身 App
 
-2027/3/1–3/6 大阪・奈良・京都六日行程的離線 PWA。架構沿用福岡 app（`fukuoka-steven21649151-app`），美術是「早春繪卷手帳」（櫻白和紙、韓紅、藍墨、梅枝、朱印；v1.2.0 起）。
+2027/3/1–3/6 大阪・奈良・京都六日行程的離線 PWA。架構沿用福岡 app（`fukuoka-steven21649151-app`），美術是「早春繪卷手帳」（櫻白和紙、韓紅、藍墨、梅枝、朱印；v1.2.0 起），v1.5.0 加上會動的六日繪卷、集印帳和御神籤。
 開發用 `serve.ps1` 或 `python -m http.server 8080` 開，正式站是 GitHub Pages：
 https://steven21649151.github.io/kansai-steven21649151-app/
 
@@ -20,6 +20,7 @@ https://steven21649151.github.io/kansai-steven21649151-app/
 ## 發佈流程
 
 1. 改 `sw.js` 的 `APP_VERSION` 尾碼 +1，`version.json` 的 `app` 同步、`data` 填當下時間；動到新檔案就補進 `SHELL_ASSETS`
+   （開 App 就會用到的模組，也補進 `index.html` 的 `modulepreload`）
 2. `git push` 到 main（GitHub Pages 一分鐘左右生效）
 3. 等生效後在手機上開一次 App，看到「行程有更新」提示條點下去
 
@@ -42,12 +43,52 @@ localStorage、IndexedDB、Cache Storage 都是共用的。所以：
 - `js/lib/icons.js`：全部圖示（內嵌 SVG 線條圖示）；畫面上殘留的 emoji 會被自動換成同一套圖示
 - `js/lib/art.js`：梅枝和每天最下面的小插圖
 
+## 動態效果（v1.5.0 起）
+
+設定頁的「動態效果」有四級，記在 `kansai.fx`，畫面上是 `<html data-fx="off|a|b|c">`；預設值是 `js/lib/fx.js` 的 `DEFAULT_LEVEL`（12/24 選定「適中」）。
+
+| 等級 | 內容 |
+| --- | --- |
+| 關閉 off | 沒有動畫；左右滑一樣能換天 |
+| 低調 a | 新的一天像紙推進來、打開和換天時飄幾片花瓣就停；頁首沒有長卷 |
+| 適中 b | 頁首六日長卷、捲軸換天、櫻花或細雨、蓋印動畫、夜櫻燈光 |
+| 華麗 c | 再加開場、天色跟著時間、長卷分層視差（手機傾斜也會動）、小旅人、搖一搖花吹雪 |
+
+- 手機開了「減少動態效果」一律變成關閉；電量低於 20% 又沒充電時最高只到低調（Android）
+- 25 秒沒碰畫面，花瓣、燈光、小動畫全部停下來；切到別的 App 立刻停
+- 動畫只動 `transform`／`opacity`；要量位置的地方先全部量完再改畫面，不要一量一改交錯
+- `js/lib/`：`fx.js` 等級、`emaki.js` 換天的捲軸與頁首長卷、`panorama.js` 長卷的圖、`turn.js` 換頁、`scene.js` 櫻花與雨（唯一一張畫布）、
+  `reveal.js` 卡片滑入與墨線、`toys.js` 點得到的小插圖、`sky.js` 天色與傾斜、`opening.js` 開場、`shake.js` 搖手機
+- 樣式：`css/motion.css`（時間、動作）、`css/pano.css`（長卷顏色）、`css/toys.css`（小插圖、夜櫻燈光）、`css/play.css`（集印帳、御神籤）
+
+### 換頁（`js/router.js`）
+
+- 最後點哪裡就馬上到哪裡。前一頁還在讀照片、記帳就點了別頁時，不等它：`#outlet` 換成新的，舊的留給它自己去畫，晚到的內容寫不到畫面上
+- 所以 `#outlet` 不要存成變數一直用，要用時再找；頁面 `await` 完要改全域的東西之前，先看 `root.isConnected`
+- 內容一放上去，頁首、分頁、捲動位置同一刻換好。要讀比較久的（照片、版本號、用量）先放外殼，讀到再填
+
+### 旅行當天的對時
+
+- `js/app.js` 的時鐘每到整分、還有從別的 App 切回來時送出 `minute` 事件；`itinerary.js` 收到後，「正在進行／接下來」換到下一格就原地重畫（捲動位置不動），「還有幾分」只改字，`reveal.js` 的墨線跟著走
+- 昨天停在當天那一頁、隔天才切回來，會翻到新的一天；停在別天的頁面就不動
+- 正在進行的卡捲出畫面時，底下浮出「回到現在」
+
+### 集印帳與御神籤
+
+- 每一站左邊時間下面有一個蓋印位，點一下蓋印，再點一次看紀念頁（可以存成圖片）。印文、形狀、毛筆字在 `js/lib/stamps.js` 的 `STAMPS`，key 是景點 id；**行程換景點時記得補一枚**
+- 3/1 以前是試蓋（`stamps.trial`），出發那天自動清空，正式的記在 `stamps`
+- 御神籤一天一支（`js/lib/omikuji.js`，沒有凶），小任務會依當天行程和晴雨版本挑；結過的籤掛在集印帳的梅枝上
+- 「一鍵匯出全部」的 `設定.json` 會一起帶走集印帳、御神籤和動態等級
+
 ## 字型
 
 全部放 `fonts/`，SIL OFL 1.1（見 `fonts/OFL.txt`），不連 Google Fonts。來源是 npm 的 @fontsource 套件，`tools/subset_fonts.py` 會重新產生：
 
-- 標題、分頁、時段、對話框、手帳疊字：霞鶩文楷 TC（`wenkai-tc-*.woff2`，Big5 常用字＋App 用到的字）
-- 內文：Noto Sans TC（`noto-sans-tc-*.woff2`，只含 App 用到的字）
+- 標題、分頁、時段、對話框、手帳疊字：霞鶩文楷 TC，拆成兩份：`wenkai-tc-*-core.woff2` 是畫面上真的會出現的字（開 App 就載），
+  `wenkai-tc-*-ext.woff2` 是其餘 Big5 常用字（手帳打字用到才載）。哪些字屬於哪一份寫在 `css/fonts.css`，由腳本產生
+- 內文：Noto Sans TC（`noto-sans-tc-*.woff2`，只含 App 用到的字），日文漢字（焼、桜、横…）從 Noto Sans JP 補（`noto-sans-jp-*.woff2`）
+- 每日標題、「關西六日」、時段短冊：Noto Serif TC（`noto-serif-*.woff2`）
+- 集印帳、御神籤、開場的毛筆字：Yuji Boku（`yuji-boku-400.woff2`，只含 `brush: '…'` 用到的字）
 - 數字、時間、金額：Outfit（`outfit-*.woff2`）
 
 ## 照片

@@ -60,6 +60,7 @@ export function renderHeroTotal(ctx, rows = []) {
   const spentTwd = (rows || []).reduce((s, r) => s + (Number(r.twd) || 0), 0);
   const parts = prepaid.map(l => `${l.short || l.label} ${fmtInt(l.twd)}`);
   parts.push(`當地 ≈${fmtInt(localTwd)}`);
+  if (spentTwd > 0) parts.push(`已記帳 ${fmtInt(spentTwd)}`);
   el.hidden = false;
   el.innerHTML = `
     <a class="ht-pill" href="#/tools/stats" aria-label="預計總花費 新台幣 ${fmtInt(b.totalTwd)} 元，看帳務分析">
@@ -67,5 +68,5 @@ export function renderHeroTotal(ctx, rows = []) {
       <span class="ht-k">預計總花費</span>
       <span class="ht-v">NT$${fmtInt(b.totalTwd)}</span>
     </a>
-    <span class="ht-sub">${parts.join(' · ')}${spentTwd > 0 ? ` · 已記帳 ${fmtInt(spentTwd)}` : ''}</span>`;
+    <span class="ht-sub">${parts.map((p, i) => `<span class="nw">${p}${i < parts.length - 1 ? ' ·' : ''}</span>`).join(' ')}</span>`;
 }

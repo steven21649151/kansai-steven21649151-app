@@ -1,43 +1,46 @@
 // hash router：#/…  →  { view, params }  →  view module render 到 #outlet
-// 附帶「回上一頁停在原位」的捲動記憶。
+// 附帶「回上一頁停在原位」的捲動記憶。換一天的動畫在 lib/emaki.js，換頁的動畫在 lib/turn.js。
 
 import { render as renderItinerary } from './views/itinerary.js';
-import { render as renderSpot }      from './views/spot.js';
-import { render as renderStory }     from './views/story.js';
-import { render as renderTools }     from './views/tools.js';
-import { render as renderGuide }     from './views/guide.js';
-import { render as renderRate }      from './views/rate.js';
-import { render as renderPhrases }   from './views/phrases.js';
-import { render as renderTips }      from './views/tips.js';
-import { render as renderPacking }   from './views/packing.js';
-import { render as renderFlight }    from './views/flight.js';
-import { render as renderLedger }    from './views/ledger.js';
-import { render as renderStats }     from './views/stats.js';
-import { render as renderJournal }   from './views/journal.js';
-import { render as renderSettings }  from './views/settings.js';
-import { render as renderSos }       from './views/sos.js';
-import { render as renderTickets }   from './views/tickets.js';
+import { takePage } from './lib/emaki.js';
+import { turnPage, endTurn } from './lib/turn.js';
+import { settleIcons } from './lib/icons.js';
 
+// 行程頁一定會用到，直接載；其他頁第一次打開才載（開 App 之後空檔會先載好，所以點下去不用等）
 const VIEWS = {
   home:    renderItinerary,
   day:     renderItinerary,
-  spot:    renderSpot,
-  story:   renderStory,
-  guide:   renderGuide,
-  tools:   renderTools,
-  toolsub: renderTools,
-  rate:    renderRate,
-  phrases: renderPhrases,
-  tips:    renderTips,
-  packing: renderPacking,
-  flight:  renderFlight,
-  ledger:  renderLedger,
-  stats:   renderStats,
-  journal: renderJournal,
-  settings: renderSettings,
-  sos:     renderSos,
-  tickets: renderTickets,
+  spot:    () => import('./views/spot.js'),
+  story:   () => import('./views/story.js'),
+  guide:   () => import('./views/guide.js'),
+  tools:   () => import('./views/tools.js'),
+  toolsub: () => import('./views/tools.js'),
+  rate:    () => import('./views/rate.js'),
+  phrases: () => import('./views/phrases.js'),
+  tips:    () => import('./views/tips.js'),
+  packing: () => import('./views/packing.js'),
+  flight:  () => import('./views/flight.js'),
+  ledger:  () => import('./views/ledger.js'),
+  stats:   () => import('./views/stats.js'),
+  journal: () => import('./views/journal.js'),
+  settings: () => import('./views/settings.js'),
+  sos:     () => import('./views/sos.js'),
+  tickets: () => import('./views/tickets.js'),
+  stamps:  () => import('./views/stamps.js'),
 };
+async function viewOf(name) {
+  const v = VIEWS[name] || VIEWS.home;
+  return v === renderItinerary ? v : (await v()).render;
+}
+const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 4000 }) : (fn) => setTimeout(fn, 600);
+function preloadViews() {
+  const rest = ['spot', 'tools', 'ledger', 'packing', 'flight', 'tickets', 'phrases', 'tips', 'stats', 'journal', 'settings', 'sos', 'guide', 'rate', 'story', 'stamps'];
+  const next = () => {
+    const name = rest.shift();
+    if (name) VIEWS[name]().catch(() => {}).then(() => idle(next));
+  };
+  setTimeout(() => idle(next), 1500);
+}
 
 const TOOL_VIEWS = {
   rate: 'rate',
@@ -51,6 +54,7 @@ const TOOL_VIEWS = {
   settings: 'settings',
   sos:     'sos',
   tickets: 'tickets',
+  stamps:  'stamps',
 };
 
 export function parseHash(hash) {
@@ -86,66 +90,135 @@ export function parseHash(hash) {
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 const scrollMemory = new Map();   // hash → scrollY
-let lastHash = location.hash || '#/';
+let lastHash = location.hash || '#/';   // 畫面上現在是哪一頁
 let prevHash = null;              // 上一頁的 hash（給返回鍵決定要回哪）
-let booted = false;               // 第一次 run() 之後才開始記捲動位置
+let booted = false;               // 第一頁放上去之後才開始記捲動位置
 
 function normalizeHash(h) { return h || '#/'; }
 
 // 給 view 用：拿到「進到這頁之前的那個 hash」——比 backTo 精準
 export function getPrevHash() { return prevHash; }
 
+const isDayRoute = (r) => r.view === 'home' || r.view === 'day';
+
 export function initRouter(ctx) {
-  const outlet = document.getElementById('outlet');
+  let outlet = document.getElementById('outlet');
   const hero = document.getElementById('hero');
+  const topbar = document.querySelector('.topbar');
+  let turn = 0;                   // 第幾次換頁。最後點哪裡就到哪裡，只有最新的這一次可以動畫面
+  let reading = false;            // 正在畫的那一頁還在讀照片、記帳
 
   async function run() {
-    // 離開這頁之前把位置記下來（第一次開 App 還沒有「上一頁」，不記，
-    // 否則打開的那一頁會被當成「返回」，不會自動捲到正在進行的卡）
-    if (booted) scrollMemory.set(normalizeHash(lastHash), window.scrollY);
-    booted = true;
-
+    const me = ++turn;
     const currentHash = normalizeHash(location.hash);
-    const prevRoute = parseHash(lastHash);
     const route = parseHash(location.hash);
+    let view = null, failed = null;
+    try { view = await viewOf(route.view); } catch (e) { failed = e; }
+    if (me !== turn) return;                    // 載入途中又點了別頁，讓後面那次來畫
+    endTurn();                                  // 上一次換頁的動畫還沒播完：直接到底
+    if (reading) leaveBehind();
+
+    // 離開這頁之前把位置記下來（剛開 App 還沒有「上一頁」，不記，
+    // 否則打開的那一頁會被當成「返回」，不會自動捲到正在進行的卡）
+    const first = !booted;
+    if (!first) scrollMemory.set(lastHash, window.scrollY);
+
+    const prevRoute = parseHash(lastHash);
+    const dayToDay = !first && isDayRoute(prevRoute) && isDayRoute(route) && currentHash !== lastHash;
 
     // 從 tabbar 切換日期算「換頁」，不是「返回」→ 清目標記錄
-    if (prevRoute.view === 'day' && route.view === 'day' && prevRoute.params.n !== route.params.n) {
-      scrollMemory.delete(currentHash);
-    }
+    if (dayToDay) scrollMemory.delete(currentHash);
 
     if (currentHash !== lastHash) prevHash = lastHash;
-    lastHash = currentHash;
 
-    const showHero = route.view === 'home' || route.view === 'day';
-    if (hero) hero.hidden = !showHero;
-    document.body.classList.toggle('script-open', route.view === 'script');   // 提詞頁：藏掉 tabbar 與 hero
-
-    const fn = VIEWS[route.view] || VIEWS.home;
     const restored = scrollMemory.has(currentHash);
 
-    try {
-      await fn(outlet, route.params, ctx, { restored });
-    } catch (e) {
-      console.error(e);
-      outlet.innerHTML = `<div class="empty">畫面壞了：${e.message}</div>`;
-    }
+    // 換一天：停在原本的高度（頁首已經捲走就讓新的一天從分頁列下面開始），不用每次都捲回最上面
+    const y = dayToDay ? Math.min(window.scrollY, stuckY()) : restored ? scrollMemory.get(currentHash) : 0;
 
-    const saved = scrollMemory.get(currentHash);
-    if (saved != null) {
-      // 返回：回到原本位置。用 setTimeout 而不是 rAF：tab 在背景時 rAF 會被 throttle，但捲動位置仍要準確
-      setTimeout(() => {
-        window.scrollTo({ top: saved, behavior: 'instant' });
-      }, 0);
-    } else {
-      // 新開的頁：馬上回到最上面；行程頁之後會在下一個 frame 自己捲到正在進行的卡
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-    updateTabbar(route);
+    // 畫這一頁。shown：內容放上去了（false＝還沒放就又點了別頁）；done：後面的照片、記帳也讀完了
+    const paint = () => {
+      if (me !== turn) return { shown: Promise.resolve(false), done: Promise.resolve() };
+      const root = outlet;
+      let tell, at = null;
+      const shown = new Promise(res => { tell = res; });
+      const place = () => {
+        if (at != null && Math.abs(window.scrollY - at) > 1) return;      // 等資料的時候自己捲過了，就不要再搬
+        window.scrollTo({ top: y, behavior: 'instant' });
+        at = window.scrollY;
+      };
+      // 內容放上去的那一刻，頁首、分頁、捲動位置一起換好
+      const show = () => {
+        seen.disconnect();
+        if (me !== turn) { tell(false); return; }
+        if (at != null) return;
+        booted = true;
+        lastHash = currentHash;
+        if (hero) hero.hidden = !isDayRoute(route);
+        document.body.classList.toggle('script-open', route.view === 'script');   // 提詞頁：藏掉 tabbar 與 hero
+        updateTabbar(route);
+        settleIcons();
+        place();
+        tell(true);
+      };
+      const seen = new MutationObserver(show);
+      seen.observe(root, { childList: true });
+      const done = (async () => {
+        reading = true;
+        try {
+          if (failed) throw failed;
+          await view(root, route.params, ctx, { restored, page: isDayRoute(route) ? takePage() : null });
+        } catch (e) {
+          console.error(e);
+          if (me === turn) root.innerHTML = `<div class="empty">畫面壞了：${e.message}</div>`;
+        }
+        show();
+        if (me !== turn) return;
+        reading = false;
+        settleIcons();
+        // 有些頁的內容晚一點才長高（照片、記帳），返回時再對一次位置。
+        // 用 setTimeout 而不是 rAF：tab 在背景時 rAF 會被 throttle，但捲動位置仍要準確
+        if (restored) { place(); setTimeout(place, 0); }
+      })();
+      return { shown, done };
+    };
+
+    if (first || dayToDay) await paint().done;
+    else await turnPage({ from: prevRoute, to: route, back: restored }, paint);
+    if (me === turn) window.dispatchEvent(new CustomEvent('routed', { detail: { route, prevRoute, first, dayToDay } }));
   }
 
-  window.addEventListener('hashchange', run);
-  run();
+  // 前一頁還在讀照片、記帳就點了別頁：不等它。畫面上的東西搬進新的 #outlet，舊的拿掉、
+  // 留給它自己去畫，晚到的內容就不會蓋掉新的這一頁
+  function leaveBehind() {
+    const next = outlet.cloneNode(false);
+    outlet.after(next);
+    const move = next.moveBefore ? (el) => next.moveBefore(el, null) : (el) => next.append(el);      // moveBefore：搬的時候動畫不會重播
+    [...outlet.childNodes].forEach(move);
+    outlet.remove();
+    outlet = next;
+    reading = false;
+  }
+
+  // 頁首捲走、只剩分頁列黏在上面時的捲動位置
+  function stuckY() {
+    const bar = topbar.offsetHeight + (parseFloat(getComputedStyle(topbar).top) || 0);
+    return Math.max(0, outlet.offsetTop - bar);
+  }
+
+  const draw = () => run().catch(e => console.error(e));
+  window.addEventListener('hashchange', draw);
+  draw();
+  preloadViews();
+
+  // 點目前這一頁的分頁／日期點：回到最上面
+  document.querySelector('.topbar').addEventListener('click', (e) => {
+    const a = e.target.closest('a[aria-current="page"]');
+    if (!a || a.getAttribute('href') !== normalizeHash(location.hash)) return;
+    e.preventDefault();
+    const top = a.closest('#routeline') ? Math.min(window.scrollY, stuckY()) : 0;
+    window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  });
 }
 
 function updateTabbar(route) {
@@ -162,7 +235,7 @@ function updateTabbar(route) {
       || route.view === 'rate' || route.view === 'phrases' || route.view === 'tips'
       || route.view === 'packing' || route.view === 'stats'
       || route.view === 'journal' || route.view === 'settings'
-      || route.view === 'sos' || route.view === 'tickets') ? 'tools' : null;
+      || route.view === 'sos' || route.view === 'tickets' || route.view === 'stamps') ? 'tools' : null;
 
   document.querySelectorAll('#tabbar a').forEach((a) => {
     a.removeAttribute('aria-current');

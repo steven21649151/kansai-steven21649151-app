@@ -2,12 +2,22 @@
 
 import { store } from './lib/store.js';
 import { initRouter } from './router.js';
+import { loadDayState } from './views/itinerary.js';
 import { getPlan, applyPlan } from './lib/plan.js';
 import { md } from './lib/fmt.js';
 import { warmUpJaVoice } from './lib/tts.js';
 import { initRate, getRate, onChange as onRateChange } from './lib/rate.js';
 import { openRateOverlay } from './lib/rate_overlay.js';
 import { initTheme } from './lib/theme.js';
+import { initFx } from './lib/fx.js';
+import { initEmaki } from './lib/emaki.js';
+import { initReveal } from './lib/reveal.js';
+import { initScene } from './lib/scene.js';
+import { initSky } from './lib/sky.js';
+import { playOpening } from './lib/opening.js';
+import { initToys } from './lib/toys.js';
+import { initStamps } from './lib/stamps.js';
+import { initOmikuji } from './lib/omikuji.js';
 import { migrateOnce } from './lib/migrate.js';
 import { renderHeroTotal } from './lib/budget.js';
 import { ic, watchIconize } from './lib/icons.js';
@@ -22,17 +32,23 @@ async function boot() {
   // 先搬舊資料（localStorage 部分是同步的，所以主題偏好在 initTheme 前就到位）
   const migrated = migrateOnce();
   initTheme(); // 越早越好，避免亮到深色的閃爍
+  initFx();    // 動態效果等級（關閉／低調／適中／華麗）
+  playOpening();   // 華麗版的開場（每天第一次打開）；底下同時在載資料
   requestPersist();
   const outlet = document.getElementById('outlet');
+  // 票券和記帳（IndexedDB）跟資料檔同時讀，第一頁就不用再等它
+  const dayState = {};
+  const dayStateReady = migrated.then(() => loadDayState(dayState));
   let data;
   try {
     [data] = await Promise.all([loadAllData(), migrated]);
   } catch (e) {
+    ready();
     outlet.innerHTML = `<div class="empty">資料載入失敗：${e.message}<br><br>本機開啟時請用 <code>python -m http.server</code> 或 <code>serve.ps1</code>，別直接 file:// 開。</div>`;
     return;
   }
 
-  const ctx = { data };
+  const ctx = { data, firstDayState: dayStateReady.then(() => dayState) };
   window.__ctx = ctx;
 
   // 匯率活動來源：先立即拿到（override/cache/base），背景抓 API
@@ -48,11 +64,22 @@ async function boot() {
   wireRateButton(ctx);
   wireGlobalTipLinks(ctx);
   wireGlobalJournalButtons(ctx);
+  window.addEventListener('routed', ready, { once: true });
+  initEmaki(ctx);      // 換日（滑動、路線點）與頁首全景繪卷
+  initReveal(ctx);     // 卡片滑入、墨線、小旅人
   initRouter(ctx);
+  initScene(ctx);      // 櫻花、雨
+  initSky();           // 天色、傾斜視差（華麗版）
+  initToys();          // 點得到的小插圖
+  initStamps(ctx);     // 集印帳
+  initOmikuji(ctx);    // 今日御神籤
   watchIconize(document.body);   // 舊頁面和資料裡殘留的 emoji 換成同一套 SVG 圖示
   warmUpJaVoice();
   registerSW();
 }
+
+// 第一頁畫好了：從這一刻起才顯示畫面（css/motion.css）
+function ready() { document.documentElement.dataset.ready = ''; }
 
 // storage persist：申請一次就好，被拒也不打擾使用者
 async function requestPersist() {
@@ -100,7 +127,9 @@ function wireGlobalTipLinks(_ctx) {
 async function loadAllData() {
   const entries = await Promise.all(DATA_FILES.map(async (k) => {
     try {
-      const res = await fetch(`./data/${k}.json`, { cache: 'no-cache' });
+      // index.html 一開始就先去拿了（跟程式同時下載）；沒拿到再自己拿一次
+      const early = window.__early?.[k];
+      const res = (early && await early.catch(() => null)) || await fetch(`./data/${k}.json`, { cache: 'no-cache' });
       if (!res.ok) {
         // rates 讀不到 → fallback，不擋整頁
         if (k === 'rates' || k === 'days_rain') return [k, null];
@@ -186,9 +215,16 @@ function startNowClock(days) {
       else stateEl.textContent = '';
     }
   }
-  tick();
-  const msToNextMin = 60000 - (Date.now() % 60000);
-  setTimeout(() => { tick(); setInterval(tick, 60000); }, msToNextMin);
+  // 每到整分對一次時間；從別的 App 切回來時馬上對（手機休眠時計時器會停住）
+  let timer = 0;
+  const beat = (back = false) => {
+    clearTimeout(timer);
+    tick();
+    window.dispatchEvent(new CustomEvent('minute', { detail: { back } }));      // 行程頁的「正在進行」、墨線也跟著對
+    timer = setTimeout(beat, 60050 - (Date.now() % 60000));
+  };
+  beat();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(true); });
 }
 
 function daysBetween(aISO, bISO) {
@@ -224,9 +260,10 @@ async function registerSW() {
     return;
   }
 
-  // 換版完成後只重整一次
-  let reloaded = false;
+  // 換版完成後只重整一次。第一次安裝（之前沒有舊版）不用重整，才不會看到一半畫面突然跳掉
+  let reloaded = false, hadOld = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadOld) { hadOld = true; return; }
     if (reloaded) return;
     reloaded = true;
     location.reload();

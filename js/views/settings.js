@@ -1,4 +1,4 @@
-// 設定頁：主題、匯率覆寫、一鍵匯出全部資料、儲存用量與持久化、版本／檢查更新
+// 設定頁：主題、動態效果、匯率覆寫、一鍵匯出全部資料、儲存用量與持久化、版本／檢查更新
 import { store } from '../lib/store.js';
 import { escapeHtml } from '../lib/md.js';
 import { getTheme, setTheme } from '../lib/theme.js';
@@ -7,6 +7,7 @@ import { getAllLedger, getAllJournal, isAvailable } from '../lib/db.js';
 import { buildCSV as buildLedgerCSV } from './ledger.js';
 import { createZip } from '../lib/zip.js';
 import { setPlan } from '../lib/plan.js';
+import { LEVELS, fx, onFx, savedLevel, setLevel } from '../lib/fx.js';
 
 export async function render(root, params, ctx) {
   root.innerHTML = `
@@ -35,6 +36,14 @@ export async function render(root, params, ctx) {
       </section>
 
       <section class="set-block">
+        <div class="set-h">✨ 動態效果</div>
+        <div class="set-seg chiprow" id="fxSeg" role="radiogroup" aria-label="動態效果">
+          ${LEVELS.map(l => `<button type="button" class="chip" data-fxlv="${l.id}">${l.label}</button>`).join('')}
+        </div>
+        <div class="small faint" style="margin-top:8px;line-height:1.6" id="fxNote"></div>
+      </section>
+
+      <section class="set-block">
         <div class="set-h">📷 手帳照片</div>
         <label class="set-check"><input type="checkbox" id="setAutoSave"> 📷 拍照後自動存一份到手機</label>
         <div class="small faint">照片存原檔、不壓縮。用相機拍的照片不會自動進相簿，打開這個就會多存一份到手機的 Download 資料夾。</div>
@@ -57,7 +66,7 @@ export async function render(root, params, ctx) {
       <section class="set-block">
         <div class="set-h">💾 一鍵匯出全部</div>
         <div class="small faint" style="margin-bottom:8px">
-          打包所有記帳、手帳照片、打包清單、設定成一個 zip。
+          打包所有記帳、手帳照片、打包清單、集印帳、設定成一個 zip。
         </div>
         <button type="button" class="btn btn-primary" id="setExport">📤 匯出 zip</button>
         <span id="setExportState" class="small faint" style="margin-left:8px"></span>
@@ -84,11 +93,12 @@ export async function render(root, params, ctx) {
 
   wirePlan(root, ctx);
   wireTheme(root);
+  wireFx(root);
   wireAutoSave(root);
   wireRate(root, ctx);
-  await wireStorage(root);
-  await wireVersion(root);
   wireExport(root, ctx);
+  wireStorage(root);       // 用量和版本號慢慢讀，讀到再填上去，不要讓整頁等它（版本號要連網路）
+  wireVersion(root);
 }
 
 // ============ 拍照後自動存一份到手機 ============
@@ -137,6 +147,33 @@ function wireTheme(root) {
     btn.setAttribute('aria-current', 'true');
     setTheme(t);
   });
+}
+
+// ============ 動態效果 ============
+const FX_NOTE = {
+  off: '完全沒有動畫；集印帳、御神籤照常能用。',
+  a: '換頁淡入、換一天飄幾片花瓣就停，最省電。',
+  b: '頁首六日長卷、捲軸換日、櫻花或細雨、蓋印。25 秒沒碰畫面會自動停下來。',
+  c: '再加上開場、天色跟著時間變、小旅人沿路線走、搖一搖花吹雪。最熱鬧，也比較耗電。',
+};
+function wireFx(root) {
+  const seg = root.querySelector('#fxSeg');
+  const note = root.querySelector('#fxNote');
+  const paint = () => {
+    const cur = savedLevel();
+    seg.querySelectorAll('button').forEach(b => { if (b.dataset.fxlv === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    const why = fx.reason === 'reduce' ? '手機系統開了「減少動態效果」，所以現在先關閉。' : fx.reason === 'battery' ? '電量低於 20%，現在先用「低調」，充電後恢復。' : '';
+    note.textContent = FX_NOTE[cur] + why;
+  };
+  seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-fxlv]');
+    if (!b) return;
+    setLevel(b.dataset.fxlv);
+    paint();
+  });
+  const off = onFx(paint);
+  window.addEventListener('hashchange', off, { once: true });
+  paint();
 }
 
 // ============ 匯率覆寫 ============
@@ -194,15 +231,6 @@ async function wireStorage(root) {
 async function wireVersion(root) {
   const box = root.querySelector('#verBox');
   const state = root.querySelector('#setUpdState');
-  let ver = null;
-  try {
-    const r = await fetch('./version.json', { cache: 'no-store' });
-    if (r.ok) ver = await r.json();
-  } catch {}
-  box.innerHTML = ver
-    ? `目前版本：<span class="mono">${escapeHtml(ver.app || '?')}</span> · 資料更新於 <span class="mono">${escapeHtml((ver.data || '?').replace('T', ' '))}</span>`
-    : '<span class="faint">讀取版本失敗</span>';
-
   const btn = root.querySelector('#setCheckUpd');
   btn.addEventListener('click', async () => {
     state.textContent = '檢查中…';
@@ -216,6 +244,15 @@ async function wireVersion(root) {
       state.textContent = '檢查失敗：' + (e.message || e);
     }
   });
+
+  let ver = null;
+  try {
+    const r = await fetch('./version.json', { cache: 'no-store' });
+    if (r.ok) ver = await r.json();
+  } catch {}
+  box.innerHTML = ver
+    ? `目前版本：<span class="mono">${escapeHtml(ver.app || '?')}</span> · 資料更新於 <span class="mono">${escapeHtml((ver.data || '?').replace('T', ' '))}</span>`
+    : '<span class="faint">讀取版本失敗</span>';
 }
 
 // ============ 一鍵匯出 zip ============
@@ -269,9 +306,14 @@ async function buildAllZip(ctx) {
   zip.addString('打包清單.csv', buildPackingCSV(ctx.data.packingGroups || []));
 
   // 設定
+  const read = (k) => { try { return store.getItem(k); } catch { return null; } };
+  const json = (k) => { try { return JSON.parse(read(k) || 'null'); } catch { return null; } };
   const settings = {
     theme: getTheme(),
-    rateOverride: (() => { try { return store.getItem('rate.override'); } catch { return null; } })(),
+    rateOverride: read('rate.override'),
+    fx: savedLevel(),
+    stamps: json('stamps'),           // 集印帳
+    omikuji: json('omikuji'),         // 御神籤
     exportedAt: new Date().toISOString(),
   };
   zip.addString('設定.json', JSON.stringify(settings, null, 2));

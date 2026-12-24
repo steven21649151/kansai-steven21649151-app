@@ -33,3 +33,24 @@ export function dayArt(n) {
   const body = ART[n] || ART[1];
   return `<svg class="day-art" viewBox="0 0 60 60" width="56" height="56" aria-hidden="true" focusable="false">${body}</svg>`;
 }
+
+/**
+ * 會開花的梅枝：open 朵已經開了（最多 12 朵），其餘是花苞。
+ * knots：結在枝上的御神籤 [{ label, luck, trial }]，最多 6 支。
+ * 打包清單（完成越多開越多）和集印帳共用。
+ */
+const BUDS = [[34, 58, 7], [62, 44, 8], [86, 60, 6.5], [108, 34, 8], [132, 52, 7], [158, 26, 8.5], [180, 46, 7], [206, 30, 8], [230, 50, 7], [254, 24, 8], [278, 40, 7], [300, 18, 8.5]];
+const KNOTS = [[60, 54], [109, 43], [156, 38], [205, 34], [254, 30], [298, 19]];   // 剛好六天六支
+export const PLUM_MAX = BUDS.length;
+export function plumGrow({ open = 0, pop = -1, knots = [] } = {}) {
+  const tall = knots.length ? 104 : 78;
+  return `<svg class="plum-grow" viewBox="0 0 320 ${tall}" aria-hidden="true" focusable="false">
+    <path class="branch" d="M2 66C40 60 70 50 104 44S170 36 206 34S280 28 318 10M62 53C60 49 61 47 62 44M104 44C105 40 107 37 108 34M150 38C154 34 156 30 158 26M206 34v-4M250 31C252 28 253 26 254 24M34 61v-3M86 48C86 53 86 57 86 60M130 41C132 45 132 48 132 52M178 36C180 40 180 43 180 46M228 33C230 40 230 45 230 50M276 27C278 32 278 36 278 40"/>
+    ${BUDS.map(([x, y, r], i) => (i < open
+      ? `<g class="pg-b${i === pop ? ' pop' : ''}" style="transform-origin:${x}px ${y}px">${blossom(x, y, r, `bl ${i % 3 === 1 ? 'white' : 'pink'}`)}</g>`
+      : `<circle class="bud" cx="${x}" cy="${y}" r="2.6"/>`)).join('')}
+    ${knots.slice(-6).map((k, i) => { const [x, y] = KNOTS[i]; return `<g class="pg-k${k.trial ? ' trial' : ''}" style="transform-origin:${x}px ${y}px"><path d="M${x - 6} ${y - 4}l12 6-1 5-12-6zM${x + 6} ${y - 4}l-12 6 1 5 12-6z"/><path d="M${x - 3} ${y + 5}l-4 20 6 1 3-20zM${x + 2} ${y + 5}l3 21 6-1-5-20z"/><text x="${x}" y="${y + 40}">${k.label}</text></g>`; }).join('')}
+  </svg>`;
+}
+/** 完成比例 → 開幾朵：有做就至少一朵，全部做完才全開 */
+export const plumOpen = (done, total) => (!done || !total ? 0 : done >= total ? PLUM_MAX : Math.min(PLUM_MAX - 1, Math.max(1, Math.floor(done / total * PLUM_MAX))));

@@ -74,8 +74,8 @@
 
   /* 字型：標題、分頁、時段、對話框用霞鶩文楷；內文 Noto Sans TC；數字 Outfit（全部 fonts/ 子集，SIL OFL 1.1） */
   --dis:  "WenKaiTC", "LXGW WenKai TC", "Kaiti TC", "DFKai-SB", serif;
-  --sans: "NotoSansTCLocal", "Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --num:  "OutfitLocal", "Outfit", "NotoSansTCLocal", system-ui, sans-serif;
+  --sans: "NotoSansTCLocal", "NotoSansJPLocal", "Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --num:  "OutfitLocal", "Outfit", "NotoSansTCLocal", "NotoSansJPLocal", system-ui, sans-serif;
   --mono: var(--num);
 
   /* 分類色（main 只拿來當細線和字，統一用藍墨，強調色只留韓紅） */
@@ -129,9 +129,7 @@
   --sh-l: 0 2px 0 rgba(0,0,0,.3), 0 10px 24px -12px rgba(0,0,0,.7);
 }
 
-/* ---- 字型（全部放 fonts/，不連 Google Fonts） ---- */
-@font-face { font-family: 'WenKaiTC'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/wenkai-tc-regular.woff2') format('woff2'); }
-@font-face { font-family: 'WenKaiTC'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/wenkai-tc-bold.woff2') format('woff2'); }
+/* ---- 字型（全部放 fonts/，不連 Google Fonts）；霞鶩文楷拆成常用／其餘兩份，在 css/fonts.css ---- */
 @font-face { font-family: 'NotoSansTCLocal'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/noto-sans-tc-400.woff2') format('woff2'); }
 @font-face { font-family: 'NotoSansTCLocal'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/noto-sans-tc-700.woff2') format('woff2'); }
 @font-face { font-family: 'OutfitLocal'; font-weight: 500; font-style: normal; font-display: swap; src: url('../fonts/outfit-500.woff2') format('woff2'); }

@@ -2122,10 +2122,13 @@ body.cap-open { overflow: hidden; }
   transform: translateX(-50%) translateY(10px);
   z-index: 200;
   padding: 8px 16px;
-  border-radius: 999px;
-  background: rgba(0,0,0,.82);
-  color: #fff;
+  border-radius: 20px;
+  background: var(--ink);          /* 夜櫻時自動變成淺底深字，才看得清楚 */
+  color: var(--bg);
   font-size: var(--f-s);
+  width: max-content;             /* 不然 left:50% 會把它擠成半個畫面寬 */
+  max-width: 86vw;
+  text-align: center;
   opacity: 0;
   transition: opacity .2s ease, transform .2s ease;
   pointer-events: none;
@@ -2354,8 +2357,8 @@ body.bigcard-open { overflow: hidden; }
 @keyframes prog-rot { to { transform: rotate(360deg); } }
 .jrn-toast {
   position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom, 0)); transform: translateX(-50%);
-  z-index: 500; background: rgba(43,38,34,.92); color: #fff; padding: 8px 16px; border-radius: 999px;
-  font-size: var(--f-s); max-width: 86vw; text-align: center;
+  z-index: 500; background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 20px;
+  font-size: var(--f-s); width: max-content; max-width: 86vw; text-align: center; text-wrap: balance;
 }
 
 .jrn-day-acts { display: flex; gap: 8px; padding: 8px 8px 0; flex-wrap: wrap; }

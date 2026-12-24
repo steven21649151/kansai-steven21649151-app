@@ -15,10 +15,13 @@ const OUT_QUALITY = 0.92;
 // ---------- 字型 ----------
 export async function ensureFonts() {
   if (!document.fonts || !document.fonts.load) return;
+  // 文楷拆成 core＋ext 兩份（css/fonts.css）：自己打的字可能不在 core 裡，畫到圖上之前兩份都要先載好。
+  // \uE000 是不會出現的私用字，core 沒有它，所以一定會連 ext 一起載
+  const sample = '關西文楷\uE000';
   try {
     await Promise.all([
-      document.fonts.load('400 48px WenKaiTC', '關西文楷'),
-      document.fonts.load('700 48px WenKaiTC', '關西文楷'),
+      document.fonts.load('400 48px WenKaiTC', sample),
+      document.fonts.load('700 48px WenKaiTC', sample),
     ]);
   } catch { /* 字型載不到就用系統字 */ }
 }

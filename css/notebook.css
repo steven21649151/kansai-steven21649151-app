@@ -4,16 +4,21 @@
    ============================================================ */
 
 /* ---------- 底：櫻白和紙＋很淡的散點花紋 ---------- */
-html, body, .page { background-color: var(--bg); }
-body {
-  font-size: var(--f-s);
+html { background-color: var(--bg); }
+body, .page { background: transparent; box-shadow: none; }
+body { font-size: var(--f-s); }
+/* 花紋放在一張固定的圖層上，捲動時不用重畫整個背景（原本用 background-attachment: fixed，手機捲動會掉格） */
+body::before {
+  content: "";
+  position: fixed; inset: -80px 0;
+  z-index: -2;
+  pointer-events: none;
   background-image:
     radial-gradient(circle at 18% 12%, var(--pattern-a) 0 2px, transparent 3px),
     radial-gradient(circle at 72% 64%, var(--pattern-b) 0 1.5px, transparent 2.5px);
   background-size: 46px 46px, 38px 38px;
-  background-attachment: fixed;
+  transform: translateZ(0);
 }
-.page { background: transparent; box-shadow: none; }
 .num, .mono { font-family: var(--num); font-feature-settings: "tnum"; }
 
 /* ---------- 圖示：按鈕內 18px，小標籤 14px ---------- */
@@ -96,7 +101,7 @@ body {
 .topbar {
   --nowbar-h: 40px;
   top: calc(-1 * var(--nowbar-h));
-  background: color-mix(in oklab, var(--bg) 92%, transparent);
+  background: var(--bg);
   border-bottom: 1px solid var(--rule);
 }
 .nowbar { padding: 0 var(--s4); gap: var(--s2); font-size: var(--f-xs); color: var(--mut); height: var(--nowbar-h); box-sizing: border-box; overflow: hidden; }
@@ -329,9 +334,11 @@ body {
   margin: 0; padding: 0 0 var(--s2);
   border: 0; background: none;
   display: grid; flex-wrap: nowrap; align-items: start;
+  gap: 0;                                  /* 跟卡片那幾列同一套三欄，圓點和軌道線才會對齊 */
   color: var(--ink); font-size: var(--f-s);
 }
-.tl-body { padding: var(--s2) 0 0 var(--s1); min-width: 0; }
+.tl-row.move .tl-rail { align-self: stretch; }   /* 軌道線一路連下來，不要在交通列斷掉 */
+.tl-body { padding: var(--s2) 0 0 var(--s3); min-width: 0; }   /* 文字左緣對齊卡片裡的文字 */
 .mv-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); line-height: 1.5; min-height: 32px; }
 .mv-title { font-weight: 700; color: var(--ink); }
 .mv-text { color: var(--ink); min-width: 0; }

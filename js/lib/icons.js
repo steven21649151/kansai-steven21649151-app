@@ -53,6 +53,7 @@ const P = {
   luggage: '<path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14M10 20h4"/><circle cx="16" cy="20" r="2"/><circle cx="8" cy="20" r="2"/>',
   chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/>',
   book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  seal: '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M8.5 8.5h7M12 8.5v8M8 16.5h8M12 12h3"/>',
   gear: '<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   checkbox: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 12 2 2 4-4"/>',
@@ -121,17 +122,24 @@ const EMOJI = {
   '▾': 'chevdown', '↳': 'sub', '↵': 'enter', '↺': 'undo', '🔀': 'shuffle', '✍': 'sign', '✎': 'pen',
   '🗑': 'trash', '💾': 'save', '📤': 'share', '🧩': 'puzzle', '📅': 'calendar', '🗓': 'calendar', '📎': 'clip',
   '🔎': 'search', '🔗': 'link', '🔒': 'lock', '⭐': 'star', '🔋': 'battery', '☀': 'sun', '🌧': 'rain',
-  '🆕': 'sparkle', '🎨': 'palette', '🗄': 'archive', '🚧': 'cone', '🦐': 'shrimp', '🟡': 'dot', '⭘': 'ring',
+  '🆕': 'sparkle', '✨': 'sparkle', '🎨': 'palette', '🗄': 'archive', '🚧': 'cone', '🦐': 'shrimp', '🟡': 'dot', '⭘': 'ring',
 };
 const FLAGS = { '🇯🇵': '日', '🇬🇧': '英', '🇺🇸': '英', '🇹🇼': '中' };
 const KEYS = Object.keys(EMOJI).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 const RE = new RegExp(`(${Object.keys(FLAGS).join('|')}|${KEYS.join('|')})[\\uFE0E\\uFE0F]?`, 'gu');
+// 先用便宜的範圍篩掉絕大多數沒有 emoji 的文字，再跑上面那條長的
+const MAYBE = /[\u2190-\u2BFF\uD83C-\uDBFF]/;
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'svg', 'SVG', 'CANVAS', 'TITLE']);
 
-function replaceIn(node) {
-  const text = node.nodeValue;
+function hasEmoji(text) {
+  if (!MAYBE.test(text)) return false;
   RE.lastIndex = 0;
-  if (!RE.test(text)) return;
+  return RE.test(text);
+}
+const isSmall = (el) => { try { return parseFloat(getComputedStyle(el).fontSize) < 14; } catch { return false; } };
+
+function replaceIn(node, small) {
+  const text = node.nodeValue;
   const parent = node.parentNode;
   if (!parent) return;
   // 下拉選單的選項放不了 SVG：拿掉 emoji 就好
@@ -139,7 +147,6 @@ function replaceIn(node) {
     node.nodeValue = text.replace(RE, '').replace(/^\s+/, '');
     return;
   }
-  const small = (() => { try { return parseFloat(getComputedStyle(parent).fontSize) < 14; } catch { return false; } })();
   const frag = document.createDocumentFragment();
   let last = 0;
   RE.lastIndex = 0;
@@ -169,33 +176,63 @@ function skipEl(el) {
   return false;
 }
 
-export function iconize(root) {
-  if (!root) return;
-  if (root.nodeType === 3) {
-    if (!skipEl(root.parentNode)) { const p = root.parentNode; replaceIn(root); keepTogether(p); }
-    return;
+/** 把一批節點裡的 emoji 換成圖示，再一起修換行。
+    要問瀏覽器的樣式先全部問完才開始改畫面：一問一改交錯的話，瀏覽器每次都要重算一遍 */
+export function iconize(...roots) {
+  const texts = [];
+  const todo = new Set();
+  const seen = new Map();   // 同一個父元素只往上爬一次
+  const skip = (el) => { let v = seen.get(el); if (v === undefined) { v = skipEl(el); seen.set(el, v); } return v; };
+  for (const root of roots) {
+    if (!root) continue;
+    if (root.nodeType === 3) {
+      // 標籤之間的換行空白不處理，不然每一個都會讓整個容器重跑一次
+      if (!root.nodeValue.trim() || !root.parentNode || skip(root.parentNode)) continue;
+      texts.push(root); todo.add(root.parentNode);
+      continue;
+    }
+    if (root.nodeType !== 1 || skip(root)) continue;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (skip(n.parentNode) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) texts.push(n);
+    todo.add(root);
   }
-  if (root.nodeType !== 1 || skipEl(root)) return;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => (skipEl(n.parentNode) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
-  });
-  const list = [];
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) list.push(n);
-  list.forEach(replaceIn);
-  keepTogether(root);
+  texts.filter(n => hasEmoji(n.nodeValue)).map(n => [n, isSmall(n.parentNode)]).forEach(([n, small]) => replaceIn(n, small));
+  if (todo.size) keepTogether(...todo);
 }
+
+let flushNow = () => {};
+/** 剛放好新畫面、接著就要量位置或捲動時先呼叫：把排隊中的圖示和換行修正做完，瀏覽器只要排版一次 */
+export function settleIcons() { flushNow(); }
 
 // 整份文件：之後畫出來的新節點也一起換（底部面板、浮層、提示條）
 export function watchIconize(target = document.body) {
   iconize(target);
   let queued = new Set();
   let scheduled = false;
-  const flush = () => { scheduled = false; const q = queued; queued = new Set(); q.forEach(n => { if (n.isConnected) iconize(n); }); };
-  new MutationObserver((muts) => {
+  const flush = () => {
+    scheduled = false;
+    const q = queued; queued = new Set();
+    // 整棵一起加進來時，只處理最外層；裡面的節點不用再各跑一次
+    // iconized：建頁面的人已經自己換好了（滑動換日先建好的那一頁）
+    iconize(...[...q].filter(n => n.isConnected && !n.iconized && !hasQueuedParent(n, q)));
+    observer.takeRecords();   // 自己剛剛換出來的圖示和 <span> 不用再處理一輪
+  };
+  const collect = (muts) => {
     for (const m of muts) {
       if (m.type === 'characterData') queued.add(m.target);
       else m.addedNodes.forEach(n => queued.add(n));
     }
+  };
+  const observer = new MutationObserver((muts) => {
+    collect(muts);
     if (!scheduled) { scheduled = true; queueMicrotask(flush); }
-  }).observe(target, { childList: true, subtree: true, characterData: true });
+  });
+  flushNow = () => { collect(observer.takeRecords()); if (queued.size) flush(); };
+  observer.observe(target, { childList: true, subtree: true, characterData: true });
+}
+function hasQueuedParent(n, q) {
+  for (let e = n.parentNode; e; e = e.parentNode) if (q.has(e)) return true;
+  return false;
 }
