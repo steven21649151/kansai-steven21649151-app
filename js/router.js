@@ -3,7 +3,7 @@
 
 import { render as renderItinerary } from './views/itinerary.js';
 import { takePage } from './lib/emaki.js';
-import { turnPage } from './lib/turn.js';
+import { turnPage, endTurn } from './lib/turn.js';
 import { settleIcons } from './lib/icons.js';
 
 // 行程頁一定會用到，直接載；其他頁第一次打開才載（開 App 之後空檔會先載好，所以點下去不用等）
@@ -90,9 +90,9 @@ export function parseHash(hash) {
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 const scrollMemory = new Map();   // hash → scrollY
-let lastHash = location.hash || '#/';
+let lastHash = location.hash || '#/';   // 畫面上現在是哪一頁
 let prevHash = null;              // 上一頁的 hash（給返回鍵決定要回哪）
-let booted = false;               // 第一次 run() 之後才開始記捲動位置
+let booted = false;               // 第一頁放上去之後才開始記捲動位置
 
 function normalizeHash(h) { return h || '#/'; }
 
@@ -102,22 +102,26 @@ export function getPrevHash() { return prevHash; }
 const isDayRoute = (r) => r.view === 'home' || r.view === 'day';
 
 export function initRouter(ctx) {
-  const outlet = document.getElementById('outlet');
+  let outlet = document.getElementById('outlet');
   const hero = document.getElementById('hero');
   const topbar = document.querySelector('.topbar');
+  let turn = 0;                   // 第幾次換頁。最後點哪裡就到哪裡，只有最新的這一次可以動畫面
+  let reading = false;            // 正在畫的那一頁還在讀照片、記帳
 
   async function run() {
+    const me = ++turn;
     const currentHash = normalizeHash(location.hash);
     const route = parseHash(location.hash);
     let view = null, failed = null;
     try { view = await viewOf(route.view); } catch (e) { failed = e; }
-    if (normalizeHash(location.hash) !== currentHash) return;   // 載入途中又點了別頁，讓後面那次來畫
+    if (me !== turn) return;                    // 載入途中又點了別頁，讓後面那次來畫
+    endTurn();                                  // 上一次換頁的動畫還沒播完：直接到底
+    if (reading) leaveBehind();
 
-    // 離開這頁之前把位置記下來（第一次開 App 還沒有「上一頁」，不記，
+    // 離開這頁之前把位置記下來（剛開 App 還沒有「上一頁」，不記，
     // 否則打開的那一頁會被當成「返回」，不會自動捲到正在進行的卡）
     const first = !booted;
-    booted = true;
-    if (!first) scrollMemory.set(normalizeHash(lastHash), window.scrollY);
+    if (!first) scrollMemory.set(lastHash, window.scrollY);
 
     const prevRoute = parseHash(lastHash);
     const dayToDay = !first && isDayRoute(prevRoute) && isDayRoute(route) && currentHash !== lastHash;
@@ -126,35 +130,74 @@ export function initRouter(ctx) {
     if (dayToDay) scrollMemory.delete(currentHash);
 
     if (currentHash !== lastHash) prevHash = lastHash;
-    lastHash = currentHash;
 
     const restored = scrollMemory.has(currentHash);
 
     // 換一天：停在原本的高度（頁首已經捲走就讓新的一天從分頁列下面開始），不用每次都捲回最上面
-    const keepY = dayToDay ? Math.min(window.scrollY, stuckY()) : 0;
+    const y = dayToDay ? Math.min(window.scrollY, stuckY()) : restored ? scrollMemory.get(currentHash) : 0;
 
-    const paint = async () => {
-      if (hero) hero.hidden = !isDayRoute(route);
-      document.body.classList.toggle('script-open', route.view === 'script');   // 提詞頁：藏掉 tabbar 與 hero
-      try {
-        if (failed) throw failed;
-        await view(outlet, route.params, ctx, { restored, page: isDayRoute(route) ? takePage() : null });
-      } catch (e) {
-        console.error(e);
-        if (normalizeHash(location.hash) === currentHash) outlet.innerHTML = `<div class="empty">畫面壞了：${e.message}</div>`;
-      }
-      settleIcons();
-      updateTabbar(route);
-      const y = restored ? scrollMemory.get(currentHash) : keepY;
-      window.scrollTo({ top: y, behavior: 'instant' });
-      // 有些頁的內容晚一點才長高（照片、記帳），返回時再對一次位置。
-      // 用 setTimeout 而不是 rAF：tab 在背景時 rAF 會被 throttle，但捲動位置仍要準確
-      if (restored) setTimeout(() => { if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' }); }, 0);
+    // 畫這一頁。shown：內容放上去了（false＝還沒放就又點了別頁）；done：後面的照片、記帳也讀完了
+    const paint = () => {
+      if (me !== turn) return { shown: Promise.resolve(false), done: Promise.resolve() };
+      const root = outlet;
+      let tell, at = null;
+      const shown = new Promise(res => { tell = res; });
+      const place = () => {
+        if (at != null && Math.abs(window.scrollY - at) > 1) return;      // 等資料的時候自己捲過了，就不要再搬
+        window.scrollTo({ top: y, behavior: 'instant' });
+        at = window.scrollY;
+      };
+      // 內容放上去的那一刻，頁首、分頁、捲動位置一起換好
+      const show = () => {
+        seen.disconnect();
+        if (me !== turn) { tell(false); return; }
+        if (at != null) return;
+        booted = true;
+        lastHash = currentHash;
+        if (hero) hero.hidden = !isDayRoute(route);
+        document.body.classList.toggle('script-open', route.view === 'script');   // 提詞頁：藏掉 tabbar 與 hero
+        updateTabbar(route);
+        settleIcons();
+        place();
+        tell(true);
+      };
+      const seen = new MutationObserver(show);
+      seen.observe(root, { childList: true });
+      const done = (async () => {
+        reading = true;
+        try {
+          if (failed) throw failed;
+          await view(root, route.params, ctx, { restored, page: isDayRoute(route) ? takePage() : null });
+        } catch (e) {
+          console.error(e);
+          if (me === turn) root.innerHTML = `<div class="empty">畫面壞了：${e.message}</div>`;
+        }
+        show();
+        if (me !== turn) return;
+        reading = false;
+        settleIcons();
+        // 有些頁的內容晚一點才長高（照片、記帳），返回時再對一次位置。
+        // 用 setTimeout 而不是 rAF：tab 在背景時 rAF 會被 throttle，但捲動位置仍要準確
+        if (restored) { place(); setTimeout(place, 0); }
+      })();
+      return { shown, done };
     };
 
-    if (first || dayToDay) await paint();
+    if (first || dayToDay) await paint().done;
     else await turnPage({ from: prevRoute, to: route, back: restored }, paint);
-    window.dispatchEvent(new CustomEvent('routed', { detail: { route, prevRoute, first, dayToDay } }));
+    if (me === turn) window.dispatchEvent(new CustomEvent('routed', { detail: { route, prevRoute, first, dayToDay } }));
+  }
+
+  // 前一頁還在讀照片、記帳就點了別頁：不等它。畫面上的東西搬進新的 #outlet，舊的拿掉、
+  // 留給它自己去畫，晚到的內容就不會蓋掉新的這一頁
+  function leaveBehind() {
+    const next = outlet.cloneNode(false);
+    outlet.after(next);
+    const move = next.moveBefore ? (el) => next.moveBefore(el, null) : (el) => next.append(el);      // moveBefore：搬的時候動畫不會重播
+    [...outlet.childNodes].forEach(move);
+    outlet.remove();
+    outlet = next;
+    reading = false;
   }
 
   // 頁首捲走、只剩分頁列黏在上面時的捲動位置
@@ -163,15 +206,9 @@ export function initRouter(ctx) {
     return Math.max(0, outlet.offsetTop - bar);
   }
 
-  // 一次只畫一頁：前一頁還在讀資料時又點了別頁，等它畫完，再直接畫最後點的那頁。
-  // （兩頁同時畫的話，慢的那頁會後來居上，把新的蓋掉。）最多等 4 秒，前一頁卡住也不會整個不能動
   const draw = () => run().catch(e => console.error(e));
-  let painting = draw(), latest = 0;
-  window.addEventListener('hashchange', async () => {
-    const me = ++latest;
-    await Promise.race([painting, new Promise(res => setTimeout(res, 4000))]);
-    if (me === latest) painting = draw();
-  });
+  window.addEventListener('hashchange', draw);
+  draw();
   preloadViews();
 
   // 點目前這一頁的分頁／日期點：回到最上面

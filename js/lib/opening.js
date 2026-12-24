@@ -7,10 +7,10 @@ import { todayISO } from './nowitem.js';
 const TITLE = { brush: '関西六日' };
 const KEY = 'fx.opened';
 
-export function playOpening({ again = false } = {}) {
+export function playOpening() {
   if (!fx.at('c') || document.hidden) return;
   try {
-    if (!again && store.getItem(KEY) === todayISO()) return;
+    if (store.getItem(KEY) === todayISO()) return;
     store.setItem(KEY, todayISO());
   } catch { /* 無痕模式等：照播 */ }
 
@@ -22,7 +22,7 @@ export function playOpening({ again = false } = {}) {
   document.body.append(el);
 
   const all = (sel) => [...el.querySelectorAll(sel)];
-  const ready = again ? Promise.resolve() : new Promise(res => { window.addEventListener('routed', res, { once: true }); setTimeout(res, 2600); });
+  const ready = new Promise(res => { window.addEventListener('routed', res, { once: true }); setTimeout(res, 2600); });
   const wait = (ms) => new Promise(res => setTimeout(res, ms));
   let opened = false;
 

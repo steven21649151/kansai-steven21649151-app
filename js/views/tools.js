@@ -32,8 +32,8 @@ export async function render(root, params, ctx) {
     const packingTotal = packing.reduce((n, g) => n + (g.items?.length || 0), 0);
     const packingDone = countPackingDone(packing);
     const tipCount = (ctx.data.tips || []).length;
-    const ledgerToday = await todayLedgerYen(); // null → 不可用；0 → 沒紀錄
-    const ledgerTotal = await ledgerTotalYen(); // 全程累計（只讀）
+    // 今天／全程記了多少（只讀）。null → 不可用；0 → 沒紀錄
+    const [ledgerToday, ledgerTotal] = await Promise.all([todayLedgerYen(), ledgerTotalYen()]);
 
     const stops = [...new Set((ctx.data.days || []).flatMap(stopsOfDay))];
     const got = allStamps();

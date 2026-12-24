@@ -17,7 +17,6 @@ export const LEVELS = [
 const RANK = { off: 0, a: 1, b: 2, c: 3 };
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-let forced = null;        // 試玩連結（?fx=）指定的等級，不寫進手機
 let lowPower = false;
 let current = 'off';
 const listeners = new Set();
@@ -32,13 +31,11 @@ export const fx = {
   /** 目前等級有沒有到 min 以上，例如 fx.at('b') */
   at: (min) => RANK[current] >= RANK[min],
   /** 為什麼跟選的不一樣：'reduce' 系統減少動態｜'battery' 低電量｜null */
-  get reason() { return reduce.matches ? 'reduce' : (lowPower && RANK[wanted()] > RANK.a ? 'battery' : null); },
+  get reason() { return reduce.matches ? 'reduce' : (lowPower && RANK[savedLevel()] > RANK.a ? 'battery' : null); },
 };
 
-const wanted = () => forced || savedLevel();
-
 function apply() {
-  let lv = wanted();
+  let lv = savedLevel();
   if (reduce.matches) lv = 'off';
   else if (lowPower && RANK[lv] > RANK.a) lv = 'a';
   if (lv === current && document.documentElement.dataset.fx === lv) return;
@@ -51,10 +48,8 @@ function apply() {
 export function setLevel(lv) {
   if (!(lv in RANK)) return;
   try { store.setItem(KEY, lv); } catch { /* 無痕模式等 */ }
-  if (forced) forced = lv;
   apply();
 }
-export function forceLevel(lv) { if (lv in RANK) { forced = lv; apply(); } }
 
 /** 等級改變時通知；回傳取消用的函式 */
 export function onFx(fn) { listeners.add(fn); return () => listeners.delete(fn); }

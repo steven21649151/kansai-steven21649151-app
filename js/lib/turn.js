@@ -8,17 +8,21 @@ import { fx } from './fx.js';
 let uaAnimated = false;      // iPhone 側滑返回，系統自己已經有動畫，不要再播一次
 let tap = null;              // 最後一次點的位置，墨從這裡暈開
 let running = null;
+const PATIENCE = 250;        // 新的一頁最多等這麼久（毫秒）：瀏覽器在等的時候畫面是停住的
 
 window.addEventListener('popstate', (e) => { uaAnimated = !!e.hasUAVisualTransition; });
 document.addEventListener('click', (e) => {
   tap = { x: e.clientX, y: e.clientY, at: performance.now(), card: e.target.closest?.('.card') || null };
 }, true);
 
+/** 動畫播到一半又點了別頁：直接跳到最後 */
+export function endTurn() { running?.skipTransition(); }
+
+/** paint() → { shown, done }，見 router.js */
 export async function turnPage({ from, to, back }, paint) {
   const skip = uaAnimated;
   uaAnimated = false;
-  if (!fx.at('a') || skip || document.hidden || !document.startViewTransition) return paint();
-  running?.skipTransition();
+  if (!fx.at('a') || skip || document.hidden || !document.startViewTransition) return paint().done;
 
   const html = document.documentElement;
   html.dataset.turn = back ? 'back' : 'go';
@@ -30,8 +34,12 @@ export async function turnPage({ from, to, back }, paint) {
   if (fx.at('b') && to.view === 'spot' && tap?.card && performance.now() - tap.at < 1500) name(tap.card.querySelector('.title'));
   if (fx.at('b') && from.view === 'spot') name(document.querySelector('.spot-header .nameZh'));
 
+  let page = null;
   const vt = document.startViewTransition(async () => {
-    await paint();
+    page = paint();
+    // 資料還沒讀到（或又點了別頁）：畫面不要停住等它，動畫也不播了，讀到再直接換上去
+    const ok = await Promise.race([page.shown, new Promise(res => setTimeout(res, PATIENCE, false))]);
+    if (!ok) { vt.skipTransition(); return; }
     if (!fx.at('b') || !names.length) return;
     names.splice(0).forEach(el => { el.style.viewTransitionName = ''; });
     let el = null;
@@ -63,4 +71,5 @@ export async function turnPage({ from, to, back }, paint) {
   });
   // 只等內容換好，不等動畫播完：動畫播到一半就能捲、能點
   await vt.updateCallbackDone.catch(() => {});
+  await page?.done;
 }

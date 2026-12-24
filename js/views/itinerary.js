@@ -66,7 +66,7 @@ export async function render(root, params, ctx, opts = {}) {
   if (ctx.firstDayState) { Object.assign(ctx, await ctx.firstDayState); ctx.firstDayState = null; }      // 開 App 時 app.js 已經先讀了
   else await loadDayState(ctx);
   renderHeroTotal(ctx, ctx.__ledgerRows);
-  if (opts.instead && !opts.instead.isConnected) return;   // 原地重畫：等資料的時候已經換到別頁了
+  if (!root.isConnected || (opts.instead && !opts.instead.isConnected)) return;      // 等資料的時候已經換到別頁了
 
   // 要回到原本位置、或要自動捲到正在進行的卡時，一次畫完；其他情況分兩段
   const whole = opts.restored || !!nowInfo.highlightId;

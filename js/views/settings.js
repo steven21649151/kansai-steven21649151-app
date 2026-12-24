@@ -96,9 +96,9 @@ export async function render(root, params, ctx) {
   wireFx(root);
   wireAutoSave(root);
   wireRate(root, ctx);
-  await wireStorage(root);
-  await wireVersion(root);
   wireExport(root, ctx);
+  wireStorage(root);       // 用量和版本號慢慢讀，讀到再填上去，不要讓整頁等它（版本號要連網路）
+  wireVersion(root);
 }
 
 // ============ 拍照後自動存一份到手機 ============
@@ -231,15 +231,6 @@ async function wireStorage(root) {
 async function wireVersion(root) {
   const box = root.querySelector('#verBox');
   const state = root.querySelector('#setUpdState');
-  let ver = null;
-  try {
-    const r = await fetch('./version.json', { cache: 'no-store' });
-    if (r.ok) ver = await r.json();
-  } catch {}
-  box.innerHTML = ver
-    ? `目前版本：<span class="mono">${escapeHtml(ver.app || '?')}</span> · 資料更新於 <span class="mono">${escapeHtml((ver.data || '?').replace('T', ' '))}</span>`
-    : '<span class="faint">讀取版本失敗</span>';
-
   const btn = root.querySelector('#setCheckUpd');
   btn.addEventListener('click', async () => {
     state.textContent = '檢查中…';
@@ -253,6 +244,15 @@ async function wireVersion(root) {
       state.textContent = '檢查失敗：' + (e.message || e);
     }
   });
+
+  let ver = null;
+  try {
+    const r = await fetch('./version.json', { cache: 'no-store' });
+    if (r.ok) ver = await r.json();
+  } catch {}
+  box.innerHTML = ver
+    ? `目前版本：<span class="mono">${escapeHtml(ver.app || '?')}</span> · 資料更新於 <span class="mono">${escapeHtml((ver.data || '?').replace('T', ' '))}</span>`
+    : '<span class="faint">讀取版本失敗</span>';
 }
 
 // ============ 一鍵匯出 zip ============

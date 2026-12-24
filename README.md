@@ -45,7 +45,7 @@ localStorage、IndexedDB、Cache Storage 都是共用的。所以：
 
 ## 動態效果（v1.5.0 起）
 
-設定頁的「動態效果」有四級，記在 `kansai.fx`，畫面上是 `<html data-fx="off|a|b|c">`；預設值是 `js/lib/fx.js` 的 `DEFAULT_LEVEL`。
+設定頁的「動態效果」有四級，記在 `kansai.fx`，畫面上是 `<html data-fx="off|a|b|c">`；預設值是 `js/lib/fx.js` 的 `DEFAULT_LEVEL`（12/24 選定「適中」）。
 
 | 等級 | 內容 |
 | --- | --- |
@@ -61,6 +61,12 @@ localStorage、IndexedDB、Cache Storage 都是共用的。所以：
   `reveal.js` 卡片滑入與墨線、`toys.js` 點得到的小插圖、`sky.js` 天色與傾斜、`opening.js` 開場、`shake.js` 搖手機
 - 樣式：`css/motion.css`（時間、動作）、`css/pano.css`（長卷顏色）、`css/toys.css`（小插圖、夜櫻燈光）、`css/play.css`（集印帳、御神籤）
 
+### 換頁（`js/router.js`）
+
+- 最後點哪裡就馬上到哪裡。前一頁還在讀照片、記帳就點了別頁時，不等它：`#outlet` 換成新的，舊的留給它自己去畫，晚到的內容寫不到畫面上
+- 所以 `#outlet` 不要存成變數一直用，要用時再找；頁面 `await` 完要改全域的東西之前，先看 `root.isConnected`
+- 內容一放上去，頁首、分頁、捲動位置同一刻換好。要讀比較久的（照片、版本號、用量）先放外殼，讀到再填
+
 ### 旅行當天的對時
 
 - `js/app.js` 的時鐘每到整分、還有從別的 App 切回來時送出 `minute` 事件；`itinerary.js` 收到後，「正在進行／接下來」換到下一格就原地重畫（捲動位置不動），「還有幾分」只改字，`reveal.js` 的墨線跟著走
@@ -73,11 +79,6 @@ localStorage、IndexedDB、Cache Storage 都是共用的。所以：
 - 3/1 以前是試蓋（`stamps.trial`），出發那天自動清空，正式的記在 `stamps`
 - 御神籤一天一支（`js/lib/omikuji.js`，沒有凶），小任務會依當天行程和晴雨版本挑；結過的籤掛在集印帳的梅枝上
 - 「一鍵匯出全部」的 `設定.json` 會一起帶走集印帳、御神籤和動態等級
-
-### 試玩切換器（選定版本後要拿掉）
-
-`js/lib/preview.js` 只有網址帶 `?fx=a|b|c` 而且不在 `github.io` 時才載入，畫面下方會出現 A／B／C、雨天版、夜櫻、假裝旅途中。
-選定後：改 `DEFAULT_LEVEL`、刪掉 `preview.js` 和 `js/app.js` 裡載入它的那一行。
 
 ## 字型
 

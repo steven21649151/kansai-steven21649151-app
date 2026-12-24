@@ -29,8 +29,6 @@ const WEEKDAY_ZH = ['日', '一', '二', '三', '四', '五', '六'];
 boot();
 
 async function boot() {
-  // 試玩連結（?fx=a|b|c）才載入切換器；正式網址不會用到
-  if (new URLSearchParams(location.search).has('fx') && !location.hostname.endsWith('github.io')) await (await import('./lib/preview.js')).initPreview();
   // 先搬舊資料（localStorage 部分是同步的，所以主題偏好在 initTheme 前就到位）
   const migrated = migrateOnce();
   initTheme(); // 越早越好，避免亮到深色的閃爍
@@ -240,7 +238,7 @@ function daysBetween(aISO, bISO) {
 // 正式站（GitHub Pages）永遠註冊，並掛上「有新版」提示。
 async function registerSW() {
   if (!('serviceWorker' in navigator)) return;
-  if (location.protocol === 'file:' || window.__preview) return;
+  if (location.protocol === 'file:') return;
 
   const isDev = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const forceSW = new URLSearchParams(location.search).has('sw')
