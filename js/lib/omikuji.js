@@ -49,6 +49,7 @@ const MISSIONS = [
   { n: 5, spot: 'kinkakuji', text: '等風停，拍一張完整的金閣倒影' },
   { n: 5, spot: 'toji', text: '在五重塔下面抬頭，找找看塔尖在哪' },
   { n: 6, spot: 'byodoin', text: '拿一枚 10 圓硬幣，跟鳳凰堂合照' },
+  { n: 6, spot: 'ujigami', text: '在宇治神社找一隻回頭看的兔子，自己也回頭看一眼宇治川' },
   { n: 6, spot: 'nakamura-tokichi', text: '點一份抹茶甜點，寫一句心得到手帳' },
   { n: 6, text: '把今天的印章蓋滿，再出發去機場' },
 ];

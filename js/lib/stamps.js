@@ -53,6 +53,7 @@ export const STAMPS = {
   'genpin-karasuma': { seal: '河豚', shape: 's', note: FOOD, brush: '玄品' },
   'kyoto-aquarium': { seal: '山椒', shape: 'o', note: HERE, brush: '京都|水族館' },
   'byodoin':        { seal: '鳳凰', shape: 'c', note: TEMPLE, brush: '平等院' },
+  'ujigami':        { seal: '最古', shape: 'c', note: TEMPLE, brush: '宇治上|神社' },
   'nakamura-tokichi': { seal: '抹茶', shape: 's', note: FOOD, brush: '中村藤吉' },
   'kyoto-omiyage':  { seal: '伴手', shape: 'h', note: HERE, brush: '京みやげ' },
 };
