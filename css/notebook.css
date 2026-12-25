@@ -754,3 +754,50 @@ h1, h2, h3, .page-title, .dh-tt h1, .card .title, .spot-header .nameZh, .story-t
 .book-note svg { flex-shrink: 0; margin-top: 3px; }
 .pill.book-no { background: var(--accent); color: var(--accent-on); border: 1px solid var(--accent); text-decoration: none; }
 .pill.book-ok { background: var(--card); color: var(--indigo); border: 1px solid var(--indigo); text-decoration: none; gap: 2px; }
+
+/* ---------- 12/25 A1：每日天氣列（出發前 16 天起） ---------- */
+.wx-slot:empty { display: none; }
+.wx-strip {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2);
+  margin-top: var(--s3); padding: var(--s2) var(--s3);
+  border: 1px solid var(--rule); border-radius: var(--r-s);
+  background: var(--card); font-size: var(--f-s); line-height: 1.5;
+}
+.wx-strip .wx-ic { color: var(--indigo); display: inline-flex; }
+.wx-strip .wx-main { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--s2); }
+.wx-strip .wx-pop { color: var(--mut); }
+.wx-strip.wet { border-color: var(--indigo); background: color-mix(in oklab, var(--indigo) 7%, var(--card)); }
+.wx-strip.wet .wx-pop { color: var(--indigo); font-weight: 700; }
+.wx-strip .wx-src { flex-basis: 100%; font-size: var(--f-xs); color: var(--mut); }
+.wx-strip .wx-note { margin-left: auto; font-weight: 700; color: var(--indigo); }
+.wx-act {
+  margin-left: auto; display: inline-flex; align-items: center; gap: var(--s1);
+  min-height: 32px; padding: 0 var(--s3); border-radius: 999px;
+  border: 1px solid var(--indigo); background: var(--indigo); color: var(--card);
+  font: inherit; font-size: var(--f-xs); font-weight: 700; cursor: pointer;
+}
+.wx-act.sunny { background: var(--card); color: var(--indigo); }
+html:not([data-fx="off"]) .wx-act { transition: transform var(--m-1) var(--e-out); }
+html:not([data-fx="off"]) .wx-act:active { transform: scale(.94); }
+
+/* ---------- 12/25 A3：今天現金約多少 ---------- */
+.cash-line {
+  margin-top: var(--s3); border-radius: var(--r-s);
+  background: color-mix(in oklab, var(--accent) 6%, var(--card));
+  border: 1px dashed var(--frame); font-size: var(--f-s); line-height: 1.5;
+}
+.cash-line > summary {
+  display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3);
+  list-style: none; cursor: pointer;
+}
+.cash-line > summary::-webkit-details-marker { display: none; }
+.cash-line > summary .ic { color: var(--accent-ink); }
+.cash-line .cl-n { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; font-size: var(--f-xs); color: var(--mut); }
+html:not([data-fx="off"]) .cash-line .cl-n .ic { transition: transform var(--m-1) var(--e-out); }
+.cash-line[open] .cl-n .ic { transform: rotate(180deg); }
+.cash-line ul { list-style: none; margin: 0; padding: 0 var(--s3) var(--s1); }
+.cash-line li { display: flex; gap: var(--s2); padding: var(--s1) 0; border-top: 1px solid var(--rule); }
+.cash-line li .t { flex: 0 0 3.2em; color: var(--mut); }
+.cash-line li .w { flex: 1; min-width: 0; }
+.cash-line li .a { white-space: nowrap; }
+.cash-line .cl-foot { margin: 0; padding: 0 var(--s3) var(--s2); font-size: var(--f-xs); color: var(--mut); }

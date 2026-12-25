@@ -5,7 +5,8 @@ import { mapsUrl } from '../lib/maps.js';
 import { computeNowInDay, todayISO } from '../lib/nowitem.js';
 import { ticketedItemIds, isAvailable as dbAvailable, getAllLedger } from '../lib/db.js';
 import { openLedgerSheet } from '../lib/ledger_sheet.js';
-import { canLinkCard } from '../lib/plan.js';
+import { canLinkCard, setPlan } from '../lib/plan.js';
+import { wxSlot, refreshWeather, repaint as repaintWeather } from '../lib/weather.js';
 import { renderDayMoney, renderHeroTotal } from '../lib/budget.js';
 import { ic, KIND_ICON, MODE, settleIcons } from '../lib/icons.js';
 import { dayArt, plumBranch } from '../lib/art.js';
@@ -80,7 +81,8 @@ export async function render(root, params, ctx, opts = {}) {
     window.dispatchEvent(new CustomEvent('dayredrawn'));
   };
   root.replaceChildren(page);
-  if (page === ready) paintLeft(page);
+  if (page === ready) { paintLeft(page); repaintWeather(); }
+  refreshWeather(days.map(d => d.date));                  // 出發前 16 天起才會真的去抓
   live = { page, day, today, ctx };
   if (page.fill) { if (whole) page.fill(); else afterPaint(() => page.isConnected && page.fill && page.fill()); }
 
@@ -181,6 +183,8 @@ export function buildDayPage(day, ctx, { rows = Infinity, today = todayISO() } =
 
   // 💴 pill：不換頁，跳出這一格的記帳明細（底部面板）。出錯只顯示提示，不影響行程頁
   page.addEventListener('click', (e) => {
+    const wx = e.target.closest('button[data-wx-plan]');      // 天氣列的「切到雨天版／切回一般版」，跟設定頁一樣存好重開
+    if (wx) { setPlan(wx.dataset.wxPlan); location.reload(); return; }
     const pill = e.target.closest('.ldg-pill[data-ldg-item]');
     if (!pill) return;
     openLedgerSheet({
@@ -282,9 +286,29 @@ function renderDayHeader(day, ctx) {
         </div>
       </div>
       ${day.summary ? `<p class="summary">${mdInline(day.summary)}</p>` : ''}
+      ${wxSlot(day, ctx)}
       ${(money || plan) ? `<div class="dh-r2">${money}${plan}</div>` : ''}
+      ${renderCashLine(day)}
     </header>
   `;
+}
+
+// A3（12/25）：今天要準備多少現金＝當天標「現金」的項目（含交通）預估費用加總；點開看是哪幾項
+function renderCashLine(day) {
+  const rows = [];
+  for (const it of day.items || []) {
+    if (it.pay === 'cash' && it.cost) rows.push({ time: it.time, title: it.title, cost: it.cost });
+    const t = it.transit;
+    if (t && t.pay === 'cash' && t.cost) rows.push({ time: it.time, title: t.detail || it.title, cost: t.cost });
+  }
+  const sum = rows.reduce((a, r) => ({ min: a.min + (Number(r.cost.min) || 0), max: a.max + (Number(r.cost.max ?? r.cost.min) || 0) }), { min: 0, max: 0 });
+  if (!rows.length || !sum.max) return '';
+  return `
+    <details class="cash-line">
+      <summary>${ic('coins', 'sm')}<span>今天現金約 <b class="num">${yenRange(sum)}</b></span><span class="cl-n">${rows.length} 項${ic('chevdown', 'xs')}</span></summary>
+      <ul>${rows.map(r => `<li><span class="t num">${escapeHtml(r.time || '')}</span><span class="w">${mdInline(r.title || '')}</span><span class="a num">${yenRange(r.cost)}</span></li>`).join('')}</ul>
+      <p class="cl-foot">只算行程裡標「現金」的項目，買東西、零食另外抓。</p>
+    </details>`;
 }
 
 // 「住 ○○」：當天或之前最後一個有景點資料的住宿項目；最後一天寫回台灣
