@@ -40,6 +40,8 @@ localStorage、IndexedDB、Cache Storage 都是共用的。所以：
 
 - `css/tokens.css`：顏色、字級（只用 26／20／16／14／12，小膠囊 11）、間距（4／8／12／16／24）、圓角、陰影、深色「夜櫻」
 - `css/notebook.css`：早春繪卷手帳的版面（頁首、膠囊分頁、路線點、時間軸、行程卡、今天要注意、小插圖）和內頁共用外觀
+- `css/washi.css`：卡片的和紙質感（v1.7.0 起，最後載入）。紙片只有紙紋、很淡的紙邊和柔和陰影，不畫深色框；**可以按的東西才有框線**。新增卡片類的容器時，把 class 補進這個檔的清單
+- `tools/make_washi.py`：產生 `img/washi-light.webp`、`img/washi-dark.webp`，要改紙紋濃淡才需要跑（要 pillow、numpy）；換了圖一樣要升版本號
 - `js/lib/icons.js`：全部圖示（內嵌 SVG 線條圖示）；畫面上殘留的 emoji 會被自動換成同一套圖示
 - `js/lib/art.js`：梅枝和每天最下面的小插圖
 
