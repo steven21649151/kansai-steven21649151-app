@@ -1,0 +1,113 @@
+/* ============================================================
+   卡片的和紙質感（v1.7.0）：紙紋＋柔和陰影，不畫深色硬框
+   規則：紙片（只是裝內容的）沒有框線；可以按的（按鈕、膠囊、輸入格）才有線。
+   框線只改成很淡的紙邊、不拿掉，所以卡片大小和換行跟以前一樣。
+   紙紋圖由 tools/make_washi.py 產生，放在最後載入，只疊 background-image，不動各卡原本的底色。
+   ============================================================ */
+:root {
+  --washi-tex: url("../img/washi-light.webp");
+  --washi-size: 240px 240px;
+  --paper: #FFFCF8;                      /* 紙片底色：比頁面的櫻白再暖一點 */
+  --paper-hair: rgba(122, 88, 66, .13);  /* 紙的邊：很淡的一條，陰影淡掉的上緣才看得出來 */
+  --paper-lift: rgba(255, 255, 255, .9); /* 上緣受光 */
+  --paper-r: 4px 7px 5px 8px / 7px 4px 8px 5px;   /* 手裁的紙：四個角不一樣圓 */
+  --sh-paper: 0 1px 1px rgba(104, 72, 56, .10), 0 3px 7px -1px rgba(104, 72, 56, .13), 0 12px 22px -10px rgba(104, 72, 56, .24);
+  --sh-paper-l: 0 1px 2px rgba(104, 72, 56, .12), 0 5px 12px -2px rgba(104, 72, 56, .15), 0 20px 32px -14px rgba(104, 72, 56, .30);
+  --paper-edge: inset 0 1px 0 var(--paper-lift);
+  --tape: rgba(243, 185, 193, .62);      /* 紙膠帶 */
+  --tape-stripe: rgba(255, 255, 255, .38);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --washi-tex: url("../img/washi-dark.webp");
+    --paper: #2E2627; --paper-hair: rgba(255, 232, 220, .09); --paper-lift: rgba(255, 232, 220, .10);
+    --sh-paper: 0 1px 1px rgba(0, 0, 0, .35), 0 4px 9px -1px rgba(0, 0, 0, .35), 0 12px 22px -10px rgba(0, 0, 0, .6);
+    --sh-paper-l: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 14px -2px rgba(0, 0, 0, .4), 0 20px 32px -14px rgba(0, 0, 0, .7);
+    --tape: rgba(224, 128, 142, .42); --tape-stripe: rgba(255, 232, 220, .10);
+    --soft: #41373A; --k-plain-bg: #41373A;   /* 紙片變亮一點，疊在上面的小籤、小按鈕也要跟著亮，不然看不到底 */
+  }
+}
+:root[data-theme="dark"] {
+  --washi-tex: url("../img/washi-dark.webp");
+  --paper: #2E2627; --paper-hair: rgba(255, 232, 220, .09); --paper-lift: rgba(255, 232, 220, .10);
+  --sh-paper: 0 1px 1px rgba(0, 0, 0, .35), 0 4px 9px -1px rgba(0, 0, 0, .35), 0 12px 22px -10px rgba(0, 0, 0, .6);
+  --sh-paper-l: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 14px -2px rgba(0, 0, 0, .4), 0 20px 32px -14px rgba(0, 0, 0, .7);
+  --tape: rgba(224, 128, 142, .42); --tape-stripe: rgba(255, 232, 220, .10);
+  --soft: #41373A; --k-plain-bg: #41373A;   /* 紙片變亮一點，疊在上面的小籤、小按鈕也要跟著亮，不然看不到底 */
+}
+
+/* ---------- 一般紙片：行程卡、內頁的卡 ---------- */
+.card, .card.now, .card.next,
+.section ul.guide li, .step, .tool-menu a, .tool-tile, .rate-override, .ldg-input, .ldg-day, .jrn-day,
+.set-block, .sos-card, .tk-day, .phrase-card, .tip-item, .pk-group, .fl-list, .fl-note, .fl-guide,
+.prog-box, .ldg-recent-list, .ldg-wallet, .talk-block, .ext-btn, .pk-reminder, .kuji-go {
+  border-color: var(--paper-hair);
+  border-radius: var(--paper-r);
+  background-color: var(--paper);
+  background-image: var(--washi-tex);
+  background-size: var(--washi-size);
+  background-origin: border-box;
+  box-shadow: var(--paper-edge), var(--sh-paper);
+}
+/* ---------- 大張的紙：每日頭卡、今天要注意、航班、匯率、記帳總額、集印帳 ---------- */
+.day-header, .today-tips, .rate-hero, .fl-card, .ldg-sum, .stp-book, .kj-box {
+  border-color: var(--paper-hair);
+  border-radius: 6px 10px 7px 11px / 10px 6px 11px 7px;
+  background-color: var(--paper);
+  background-image: var(--washi-tex);
+  background-size: var(--washi-size);
+  background-origin: border-box;
+  box-shadow: var(--paper-edge), var(--sh-paper-l);
+}
+.day-header {
+  background-image: var(--washi-tex), linear-gradient(180deg, var(--dayhead-from) 0%, var(--dayhead-to) 100%);
+  background-size: var(--washi-size), auto;
+}
+/* 集印帳一天一折，摺痕的陰影留著 */
+.stp-day {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--frame) 16%, transparent), transparent 14px), var(--washi-tex) 0 0 / var(--washi-size), var(--paper);
+}
+.stp-day:nth-child(even) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--frame) 12%, transparent), transparent 10px), var(--washi-tex) 0 0 / var(--washi-size), var(--dayhead-to);
+}
+/* 從底下拉出來的面板：同一種紙，形狀不變 */
+.rate-overlay .ro-sheet, .cd-sheet, .jrn-detail-sheet, .cap-sheet, .lsh-sheet {
+  border-color: var(--paper-hair);
+  background-color: var(--paper);
+  background-image: var(--washi-tex);
+  background-size: var(--washi-size);
+}
+
+/* ---------- 行程卡依類型：左邊色條照舊 ---------- */
+.card[data-kind="sight"], .card[data-kind="meal"], .card[data-kind="shopping"], .card[data-kind="hotel"] {
+  box-shadow: inset var(--k-bar-w) 0 0 var(--k-bar), var(--paper-edge), var(--sh-paper);
+}
+/* 航班、交通、空檔：薄一點的紙，貼平在頁面上（淡虛線、幾乎沒有陰影） */
+.card[data-kind="flight"], .card[data-kind="transit"], .card[data-kind="free"],
+.card.now:is([data-kind="flight"], [data-kind="transit"], [data-kind="free"]),
+.card.next:is([data-kind="flight"], [data-kind="transit"], [data-kind="free"]) {
+  border-color: color-mix(in srgb, var(--frame) 38%, transparent);
+  background-color: color-mix(in srgb, var(--paper) 45%, var(--bg));
+  box-shadow: none;
+}
+
+/* ---------- 對話框 ---------- */
+.bubble, .toy-say { border-color: var(--paper-hair); background-color: var(--paper); }
+.bubble::before { background-color: var(--paper); border-color: var(--paper-hair); }
+.bubble { box-shadow: var(--paper-edge), var(--sh-paper); }
+
+/* ---------- 紙膠帶：只貼在每天的頭卡和「今天要注意」，其他卡不貼，免得太花 ---------- */
+.day-header::before, .today-tips::before {
+  content: "";
+  position: absolute; left: 22px; top: -9px;
+  width: 68px; height: 18px;
+  background: repeating-linear-gradient(115deg, var(--tape-stripe) 0 4px, transparent 4px 9px), var(--tape);
+  box-shadow: 0 1px 2px rgba(104, 72, 56, .14);
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+.today-tips { position: relative; }
+.today-tips::before { left: auto; right: 26px; transform: rotate(4deg); }
+
+/* 頭卡裡的現金小條：虛線跟著變淡 */
+.cash-line { border-color: color-mix(in srgb, var(--frame) 45%, transparent); }
