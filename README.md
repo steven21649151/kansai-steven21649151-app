@@ -34,13 +34,19 @@ localStorage、IndexedDB、Cache Storage 都是共用的。所以：
 - IndexedDB 用 `kansai`（不是 `fukuoka`），localStorage 一律走 `js/lib/store.js`（自動加 `kansai.` 前綴），**不要直接寫 `localStorage.xxx`**
 - Service Worker 只清 `kansai-*` 開頭的舊快取，福岡的 `fukuoka-*` 不能動
 - `js/lib/migrate.js` 第一次開會把 12/12 之後記的帳、手帳、票券從舊的共用資料庫搬過來，福岡的資料只讀不刪
-- 首頁「預計總花費」讀 `data/days.json` 的 `budget`，每日右上的預算讀各天的 `costEstimate`；改行程預算時兩邊一起改GitHub Pages 是公開站，任何被 `git add` 進來的檔案都會公開。
+- 首頁「預計總花費」讀 `data/days.json` 的 `budget`，每日頭卡的「行程預估」讀各天的 `costEstimate`；改行程預算時兩邊一起改
+- 記帳頁的「今天行程預估」「每天平均可花」和帳務分析的「行程預估」也都從 `costEstimate` 算（`js/lib/budget.js`），不要另外寫固定的每日預算
+
+GitHub Pages 是公開站，任何被 `git add` 進來的檔案都會公開。
 
 ## 外觀
 
 - `css/tokens.css`：顏色、字級（只用 26／20／16／14／12，小膠囊 11）、間距（4／8／12／16／24）、圓角、陰影、深色「夜櫻」
 - `css/notebook.css`：早春繪卷手帳的版面（頁首、膠囊分頁、路線點、時間軸、行程卡、今天要注意、小插圖）和內頁共用外觀
 - `css/washi.css`：卡片的和紙質感（v1.7.0 起，最後載入）。紙片只有紙紋、很淡的紙邊和柔和陰影，不畫深色框；**可以按的東西才有框線**。新增卡片類的容器時，把 class 補進這個檔的清單
+- 行程卡只留一種強調（v1.8.0 起）：左邊的類型色條。標題不畫螢光筆、航班交通空檔不畫虛線框；開始時間只寫在時間軸，卡片裡寫「到幾點」；背景花紋只留在頁首附近
+- 只有圖示的按鈕一律加 2～4 字短標籤，點擊範圍至少 44px（行程卡的 `.act`、交通列的 `.mapmini`、蓋印位的 `.st-l`）
+- 小工具頁的分組在 `js/views/tools.js` 的 `GROUPS`；頁首插畫是 `js/lib/panorama.js` 的 `toolsScene()`
 - `tools/make_washi.py`：產生 `img/washi-light.webp`、`img/washi-dark.webp`，要改紙紋濃淡才需要跑（要 pillow、numpy）；換了圖一樣要升版本號
 - `js/lib/icons.js`：全部圖示（內嵌 SVG 線條圖示）；畫面上殘留的 emoji 會被自動換成同一套圖示
 - `js/lib/art.js`：梅枝和每天最下面的小插圖
@@ -95,7 +101,7 @@ localStorage、IndexedDB、Cache Storage 都是共用的。所以：
 - 標題、分頁、時段、對話框、手帳疊字：霞鶩文楷 TC，拆成兩份：`wenkai-tc-*-core.woff2` 是畫面上真的會出現的字（開 App 就載），
   `wenkai-tc-*-ext.woff2` 是其餘 Big5 常用字（手帳打字用到才載）。哪些字屬於哪一份寫在 `css/fonts.css`，由腳本產生
 - 內文：Noto Sans TC（`noto-sans-tc-*.woff2`，只含 App 用到的字），日文漢字（焼、桜、横…）從 Noto Sans JP 補（`noto-sans-jp-*.woff2`）
-- 每日標題、「關西六日」、時段短冊：Noto Serif TC（`noto-serif-*.woff2`）
+- 每日標題、「關西六日」、時段短冊、小工具頁的分組短冊和標題：Noto Serif TC（`noto-serif-*.woff2`）
 - 集印帳、御神籤、開場的毛筆字：Yuji Boku（`yuji-boku-400.woff2`，只含 `brush: '…'` 用到的字）
 - 數字、時間、金額：Outfit（`outfit-*.woff2`）
 

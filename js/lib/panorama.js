@@ -344,6 +344,15 @@ export function panoramaHtml({ parallax = false } = {}) {
 // 標題後面的白霞（不跟著長卷移動）：不管哪一天的地標走到這裡，字都看得清楚
 export const brandCloud = () => `<svg class="brand-cloud" viewBox="0 0 270 78" width="270" height="78" aria-hidden="true" focusable="false">${cloud(0, 0, [[-40, 2, 246, 24], [-40, 20, 304, 32], [-40, 48, 286, 26]], 'z-mist')}</svg>`;
 
+// 小工具頁首的一小段繪卷（不會動）：八坂塔、鳥居、梅樹、背著包袱的鹿。跟長卷同一套畫法和顏色
+export const toolsScene = () => `<svg class="pano-art" viewBox="0 78 420 122" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+  ${farLayer(SCENE_W)}${cloud(196, 96, [[0, 0, 74, 9], [26, -7, 92, 9]], 'z-mist')}${path(`M-10 ${G}H430V${SCENE_H + 4}H-10z`, 'z-ground')}
+  ${pagoda(262, G - 2, 5, 38, 11.6)}${pine(232, G, .74)}${torii(318, G + 2, 50, 50)}
+  ${plumTree(388, G + 3, 1.25)}${plumTree(292, G + 3, .72, 'z-umew')}
+  ${at(328, 143, `${deerBody}${deerHead}${path('M25 27C24 19 30 15 36 15S48 19 46 28C40 31 31 31 25 27z', 'z-r')}${path('M33 16c-4-5-8-4-7-1 1 2 4 2 7 1zM37 16c3-5 8-4 7-1-1 2-4 2-7 1z', 'z-r')}${path('M29 21c4 2 10 2 14 0', 'z-thin2')}`, .92)}
+  ${cloud(10, 187, [[0, 0, 118, 12], [34, -8, 70, 12]], 'z-gold')}${cloud(372, 191, [[0, 0, 70, 9], [18, 5, 60, 9]], 'z-gold')}
+</svg>`;
+
 function spritesHtml() {
   return SPRITES.map((s, i) => `<span class="pz ${s.cls}" data-id="${s.id}"${s.toy ? ` data-toy="${s.toy}"` : ''} data-n="${s.n}" style="left:${(s.n - 1) * SCENE_W + s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px${/glow|lan/.test(s.cls) ? `;--fd:${-(i * 37 % 50) / 10}s` : ''}">${s.svg}</span>`).join('');
 }

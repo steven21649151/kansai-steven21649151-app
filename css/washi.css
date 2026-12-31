@@ -82,11 +82,11 @@
 .card[data-kind="sight"], .card[data-kind="meal"], .card[data-kind="shopping"], .card[data-kind="hotel"] {
   box-shadow: inset var(--k-bar-w) 0 0 var(--k-bar), var(--paper-edge), var(--sh-paper);
 }
-/* 航班、交通、空檔：薄一點的紙，貼平在頁面上（淡虛線、幾乎沒有陰影） */
+/* 航班、交通、空檔：薄一點的紙，貼平在頁面上（只有淡紙邊、沒有陰影） */
 .card[data-kind="flight"], .card[data-kind="transit"], .card[data-kind="free"],
 .card.now:is([data-kind="flight"], [data-kind="transit"], [data-kind="free"]),
 .card.next:is([data-kind="flight"], [data-kind="transit"], [data-kind="free"]) {
-  border-color: color-mix(in srgb, var(--frame) 38%, transparent);
+  border-color: var(--paper-hair);
   background-color: color-mix(in srgb, var(--paper) 45%, var(--bg));
   box-shadow: none;
 }
@@ -108,6 +108,3 @@
 }
 .today-tips { position: relative; }
 .today-tips::before { left: auto; right: 26px; transform: rotate(4deg); }
-
-/* 頭卡裡的現金小條：虛線跟著變淡 */
-.cash-line { border-color: color-mix(in srgb, var(--frame) 45%, transparent); }

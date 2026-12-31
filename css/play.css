@@ -25,28 +25,35 @@
 
 /* ---------- 蓋印位：行程卡時間下面 ---------- */
 .stamp-slot {
-  position: relative;
-  display: flex; align-items: center; justify-content: center;
-  width: 40px; height: 40px;
-  margin: 10px 0 0 auto; padding: 0;
-  border: 1.5px dashed color-mix(in srgb, var(--mut) 48%, transparent);
-  border-radius: 50%;
-  background: transparent;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  width: 44px; min-height: 58px;
+  margin: 8px 0 0 auto; padding: 0;
+  border: 0; background: transparent;
   color: var(--mut);
   -webkit-tap-highlight-color: transparent;
 }
+.stamp-slot .st-c {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px;
+  border: 1.5px dashed color-mix(in srgb, var(--mut) 48%, transparent);
+  border-radius: 50%;
+}
+.stamp-slot .st-l { font: 600 var(--f-pill)/1.2 var(--sans); }
 .stamp-slot .st-e { font-family: var(--dis); font-size: var(--f-s); line-height: 1; transform: rotate(var(--tilt, 0deg)); }
-.stamp-slot.on { border-color: transparent; }
+.stamp-slot.on .st-c { border-color: transparent; }
 .stamp-slot.on .seal { transform: rotate(var(--tilt, 0deg)); }
 .stamp-slot.trial .seal { opacity: .72; }
-.stamp-slot.big { width: 64px; height: 64px; margin: 0 auto; }
+.stamp-slot.big { width: 64px; margin: 0 auto; }
+.stp-day .st-l { display: none; }      /* 集印帳整頁都是印，下面已經有景點名 */
+.stamp-slot.big .st-c { width: 64px; height: 64px; }
 .stamp-slot.big .st-e { font-size: var(--f-m); }
-.spot-header.has-stamp { position: relative; padding-right: 76px; }
+.spot-header.has-stamp { position: relative; padding-right: 76px; min-height: 100px; }
 .spot-header .stamp-slot { position: absolute; right: 0; top: 14px; margin: 0; }
-html:not([data-fx="off"]) .stamp-slot:active { transform: scale(.88); }
+html:not([data-fx="off"]) .stamp-slot:active .st-c { transform: scale(.88); }
 html:not([data-fx="off"]) .stamp-slot.is-new .seal { animation: seal-soft .28s var(--e-out) both; }
 :is([data-fx="b"], [data-fx="c"]) .stamp-slot.is-new .seal { animation: seal-hit .46s cubic-bezier(.3, 0, .3, 1) both; }
-:is([data-fx="b"], [data-fx="c"]) .stamp-slot.is-new::after {
+:is([data-fx="b"], [data-fx="c"]) .stamp-slot.is-new .st-c::after {
   content: ""; position: absolute; inset: 2px; border-radius: 50%;
   border: 2px solid var(--shu-ink);
   animation: seal-ring .6s ease-out .2s both;

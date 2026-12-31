@@ -1,7 +1,8 @@
 /* ============================================================
    行程卡依類型換外觀（點子 2，v1.4.0）
    只改外觀：左側 4px 色條（卡片內側，用 inset 陰影畫，不佔寬度）＋類型小籤＋時間軸圓點同色。
-   航班、交通、空檔：不加色條，改 1px 虛線外框、背景更淡，圓點維持空心。
+   航班、交通、空檔：不加色條，只有很淡的紙邊、背景更淡，圓點維持空心。
+   一張卡只留色條這一種強調（v1.8.0 拿掉標題的螢光筆和虛線框）。
    顏色集中在這裡；夜櫻（深色）另有一組，對比都在 4.5:1 以上。
    ============================================================ */
 :root {
@@ -41,9 +42,9 @@
   box-shadow: inset var(--k-bar-w) 0 0 var(--k-bar), var(--sh-s);
 }
 
-/* 航班、交通、空檔：虛線外框、背景更淡（往頁面底色靠） */
+/* 航班、交通、空檔：背景更淡（往頁面底色靠） */
 .card[data-kind="flight"], .card[data-kind="transit"], .card[data-kind="free"] {
-  border: 1px dashed var(--frame);
+  border: 1px solid var(--rule);
   background: color-mix(in srgb, var(--card) 35%, var(--bg));
 }
 .card.now[data-kind="flight"], .card.now[data-kind="transit"], .card.now[data-kind="free"],

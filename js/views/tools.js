@@ -7,21 +7,30 @@ import { ledgerTotalYen } from './stats.js';
 import { yen } from '../lib/fmt.js';
 import { ic } from '../lib/icons.js';
 import { allStamps, stopsOfDay } from '../lib/stamps.js';
+import { toolsScene } from '../lib/panorama.js';
 
-const TOOLS = [
-  { key: 'sos',     icon: 'siren', label: '出事了' },
-  { key: 'tickets', icon: 'ticket', label: '票券' },
-  { key: 'phrases', icon: 'speech', label: '日英字卡' },
-  { key: 'tips',    icon: 'bulb', label: '攻略 Tips' },
-  { key: 'packing', icon: 'backpack', label: '打包清單' },
-  { key: 'flight',  icon: 'plane', label: '航班' },
-  { key: 'ledger',  icon: 'wallet', label: '記帳' },
-  { key: 'stats',   icon: 'chart', label: '帳務分析' },
-  { key: 'journal', icon: 'book', label: '手帳' },
-  { key: 'stamps',  icon: 'seal', label: '集印帳' },
-  { key: 'rate',    icon: 'swap', label: '匯率' },
-  { key: 'settings',icon: 'gear', label: '設定' },
+// 分組：緊急（整列、紅色）→ 出發前 → 旅途中 → 設定（縮小放最後）
+const SOS = { key: 'sos', icon: 'siren', label: '出事了', hint: '護照不見、卡不能用、生病受傷' };
+const GROUPS = [
+  { tz: '行前', desc: '出發前', cls: 'wide', tools: [
+    { key: 'packing', icon: 'backpack', label: '打包清單' },
+    { key: 'tickets', icon: 'ticket', label: '票券' },
+    { key: 'flight',  icon: 'plane', label: '航班' },
+    { key: 'tips',    icon: 'bulb', label: '攻略 Tips' },
+  ] },
+  { tz: '旅中', desc: '旅途中', cls: '', tools: [
+    { key: 'phrases', icon: 'speech', label: '日英字卡' },
+    { key: 'ledger',  icon: 'wallet', label: '記帳' },
+    { key: 'rate',    icon: 'swap', label: '匯率' },
+    { key: 'journal', icon: 'book', label: '手帳' },
+    { key: 'stamps',  icon: 'seal', label: '集印帳' },
+    { key: 'stats',   icon: 'chart', label: '帳務分析' },
+  ] },
+  { cls: 'small', tools: [
+    { key: 'settings', icon: 'gear', label: '設定', hint: '雨天版、深色、動態、備份' },
+  ] },
 ];
+const TOOLS = [SOS, ...GROUPS.flatMap(g => g.tools)];
 
 export async function render(root, params, ctx) {
   const sub = params && params.sub;
@@ -45,11 +54,23 @@ export async function render(root, params, ctx) {
     root.innerHTML = `
       <div class="wrap">
         <div class="topnav"><a class="back" href="#/">← 回行程</a></div>
-        <h1 class="page-title">小工具</h1>
-        ${reminder}
-        <div class="tool-menu">
-          ${TOOLS.map((t, i) => renderTile(t, { packingDone, packingTotal, tipCount, ledgerToday, ledgerTotal, stamps }, i)).join('')}
-        </div>
+        <header class="tool-hero">
+          ${toolsScene()}
+          <h1 class="page-title">小工具</h1>
+        </header>
+        <a href="#/tools/sos" class="tool-sos">
+          <span class="ts-ic">${ic(SOS.icon)}</span>
+          <span class="ts-t"><b>${SOS.label}</b><span>${SOS.hint}</span></span>
+          ${ic('chevright')}
+        </a>
+        ${GROUPS.map((g, gi) => `
+          <section class="tool-group">
+            ${g.tz ? `<h2 class="segdiv"><span class="tz">${g.tz}</span><span class="seg-rule"><span class="seg-desc">${g.desc}</span></span></h2>` : ''}
+            ${gi === 0 ? reminder : ''}
+            <div class="tool-menu ${g.cls}">
+              ${g.tools.map((t) => renderTile(t, { packingDone, packingTotal, tipCount, ledgerToday, ledgerTotal, stamps }, TOOLS.indexOf(t))).join('')}
+            </div>
+          </section>`).join('')}
 
         <section style="margin-top:24px">
           <div class="set-h" style="margin-bottom:8px">${ic('link', 'sm')}常用 App</div>
@@ -103,7 +124,7 @@ export async function render(root, params, ctx) {
 function renderTile(t, s, i = 0) {
   const href = `#/tools/${t.key}`;
   const status = t.soon ? '<span class="status">準備中</span>' : '';
-  let meta = '';
+  let meta = t.hint ? `<span class="hint">${t.hint}</span>` : '';
   if (t.key === 'packing') meta = `<span class="meta">${s.packingDone} / ${s.packingTotal}</span>`;
   else if (t.key === 'stamps') meta = `<span class="meta">${s.stamps}</span>`;
   else if (t.key === 'tips') meta = `<span class="meta">${s.tipCount} 條</span>`;
