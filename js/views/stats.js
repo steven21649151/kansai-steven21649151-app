@@ -7,7 +7,7 @@ import { isAvailable, getAllLedger, deleteLedger } from '../lib/db.js';
 import { getRate } from '../lib/rate.js';
 import { todayISO } from '../lib/nowitem.js';
 import {
-  CHART_CATS, DAILY_BUDGET_TWD, budgetForDay, budgetForAll, actualTotals, sumTotals, donutSvg, chartTable,
+  CHART_CATS, budgetForDay, budgetForAll, actualTotals, sumTotals, donutSvg, chartTable,
 } from '../lib/ledger_chart.js';
 import {
   rowHtml, confirmDelete, deleteMsg, toast, buildCSV, downloadCSV, copyCSV, markExported, PAY_LIST, PAY_NONE, payKey,
@@ -123,8 +123,8 @@ function renderStats(root, params, ctx, rows, head, opts = {}) {
     const selRows = isAll ? rows : rows.filter(r => r.date === sel);
     const actual = actualTotals(selRows);
     const budget = isAll
-      ? budgetForAll(days, DAILY_BUDGET_TWD, rate)
-      : budgetForDay(days.find(d => d.date === sel), DAILY_BUDGET_TWD, rate);
+      ? budgetForAll(days)
+      : budgetForDay(days.find(d => d.date === sel));
     const aTot = sumTotals(actual), bTot = sumTotals(budget);
     const aTwd = selRows.reduce((s, r) => s + (Number(r.twd) || 0), 0);
     const pct = bTot > 0 ? Math.round(aTot / bTot * 100) : null;
@@ -133,18 +133,18 @@ function renderStats(root, params, ctx, rows, head, opts = {}) {
 
     mainEl.innerHTML = `
       <div class="ldg-donuts">
-        <figure class="ldg-donut-box"><figcaption>預算</figcaption>
-          ${donutSvg(budget, { centerYen: bTot, centerTwd: bTot * rate, emptyText: '沒有預算' })}
+        <figure class="ldg-donut-box"><figcaption>行程預估</figcaption>
+          ${donutSvg(budget, { centerYen: bTot, centerTwd: bTot * rate, emptyText: '沒有預估' })}
         </figure>
         <figure class="ldg-donut-box"><figcaption>實際</figcaption>
           ${donutSvg(actual, { centerYen: aTot, centerTwd: aTwd, over, emptyText: '還沒記帳' })}
         </figure>
       </div>
-      <div class="stats-sum${over ? ' over' : ''}">實際 <b class="mono">${yenStr(aTot)}</b>／預算 <b class="mono">${yenStr(bTot)}</b>${pct != null ? `（<span class="mono">${pct}%</span>）` : ''}</div>
+      <div class="stats-sum${over ? ' over' : ''}">實際 <b class="mono">${yenStr(aTot)}</b>／行程預估 <b class="mono">${yenStr(bTot)}</b>${pct != null ? `（<span class="mono">${pct}%</span>）` : ''}</div>
       ${filterBarHtml()}
       ${table.length ? `
       <table class="ldg-chart-table">
-        <thead><tr><th>分類</th><th>預算</th><th>實際</th><th>差額</th></tr></thead>
+        <thead><tr><th>分類</th><th>預估</th><th>實際</th><th>差額</th></tr></thead>
         <tbody>
           ${table.map(r => `
             <tr data-cat="${r.cat.key}" class="${filterCat === r.cat.key ? 'on' : ''}" tabindex="0" role="button" aria-pressed="${filterCat === r.cat.key}">
@@ -161,7 +161,7 @@ function renderStats(root, params, ctx, rows, head, opts = {}) {
           </tr>
         </tbody>
       </table>
-      <div class="small faint ldg-chart-hint">點一列，下面的明細只看這個分類（再點一次取消）</div>` : `<div class="empty" style="margin-top:12px">${isAll ? '還沒有任何記帳。' : '這一天還沒記帳。'}</div>`}
+      <div class="small faint ldg-chart-hint">「行程預估」用每天預估的上限算。點一列，下面的明細只看這個分類（再點一次取消）</div>` : `<div class="empty" style="margin-top:12px">${isAll ? '還沒有任何記帳。' : '這一天還沒記帳。'}</div>`}
       ${selRows.length ? payBlockHtml(selRows) : ''}
     `;
     mainEl.querySelectorAll('tr[data-cat]').forEach(tr => {
@@ -322,7 +322,7 @@ function renderStats(root, params, ctx, rows, head, opts = {}) {
     const per = days.map(d => {
       const rs = rows.filter(r => r.date === d.date);
       const actual = actualTotals(rs);
-      const budget = budgetForDay(d, DAILY_BUDGET_TWD, rate);
+      const budget = budgetForDay(d);
       return { d, actual, budget, aTot: sumTotals(actual), bTot: sumTotals(budget), aTwd: rs.reduce((s, r) => s + (Number(r.twd) || 0), 0) };
     });
     const max = Math.max(1, ...per.map(p => Math.max(p.aTot, p.bTot)));
@@ -346,7 +346,7 @@ function renderStats(root, params, ctx, rows, head, opts = {}) {
       const by = y(p.bTot);
       const wd = WEEK[new Date(p.d.date + 'T00:00:00Z').getUTCDay()];
       return `
-        <g class="bar-g" data-date="${p.d.date}" tabindex="0" role="button" aria-label="${escapeHtml(mdDate(p.d.date))} 實際 ${yenStr(p.aTot)}，預算 ${yenStr(p.bTot)}">
+        <g class="bar-g" data-date="${p.d.date}" tabindex="0" role="button" aria-label="${escapeHtml(mdDate(p.d.date))} 實際 ${yenStr(p.aTot)}，行程預估 ${yenStr(p.bTot)}">
           <rect class="bar-bg${sel === p.d.date ? ' sel' : ''}" x="${x0.toFixed(1)}" y="${top - 18}" width="${slot.toFixed(1)}" height="${baseY - top + 18 + 34}" rx="6"/>
           ${rects}
           ${isToday ? `<rect class="bar-today" x="${(bx - 1).toFixed(1)}" y="${(baseY - stackH - 1).toFixed(1)}" width="${barW + 2}" height="${(stackH + 2).toFixed(1)}" rx="2"/>` : ''}
@@ -376,10 +376,10 @@ function renderStats(root, params, ctx, rows, head, opts = {}) {
       </svg>
       <div class="stats-legend small faint">
         ${CHART_CATS.map(c => `<span><i style="background:${c.color}"></i>${c.label}</span>`).join('')}
-        <span><u class="dash"></u>預算</span>
+        <span><u class="dash"></u>行程預估</span>
       </div>
       <table class="stats-table">
-        <thead><tr><th>日期</th><th>預算</th><th>實際</th><th>差額</th></tr></thead>
+        <thead><tr><th>日期</th><th>預估</th><th>實際</th><th>差額</th></tr></thead>
         <tbody>
           ${per.map(p => `
             <tr>

@@ -379,7 +379,7 @@ function modeCap(mode) {
 }
 
 function navBtn(query, mode) {
-  return `<a class="mapmini" href="${mapsUrl(query, mode)}" target="_blank" rel="noopener" aria-label="用 Google Maps 導航">${ic('map', 'sm')}</a>`;
+  return `<a class="mapmini" href="${mapsUrl(query, mode)}" target="_blank" rel="noopener" aria-label="用 Google Maps 導航">${ic('map')}<span>導航</span></a>`;
 }
 
 // 純通勤（transit、不是 asCard）：不做成卡，一行字＋下一行小字 detail
@@ -436,9 +436,8 @@ function renderCard(it, nowInfo, ctx) {
   const isNext = nowInfo.nextId === it.id;
   const hlClass = isNow ? ' now' : (isNext ? ' next' : '');
 
-  const time = it.time
-    ? `<span class="time num nw">${escapeHtml(it.time)}${it.endTime ? '–' + escapeHtml(it.endTime) : ''}</span>`
-    : '';
+  // 開始時間左邊時間軸已經有了，卡片裡只寫到幾點
+  const time = it.endTime ? `<span class="time nw">到 <span class="num">${escapeHtml(it.endTime)}</span></span>` : '';
   const kindZh = KIND_ZH[it.kind] ? `<span class="kind-tag">${KIND_ZH[it.kind]}</span>` : '';   // 類型小籤（顏色在 css/kinds.css）
 
   const tags = [];
@@ -456,8 +455,9 @@ function renderCard(it, nowInfo, ctx) {
   const buyHtml = renderBuyLine(it, spot);
   const altsHtml = renderAlts(it, ctx);
 
-  const primary = [];
-  const actions = [];
+  const primary = [];      // 主要的一顆（看景點…）和有文字的連結
+  const actions = [];      // 其他動作：收成一條小按鈕，圖示下面都有字
+  const mini = (tag, attrs, icon, text) => `<${tag} class="act" ${attrs}>${icon}<span>${text}</span></${tag}>`;
   // 今天以後的行程：手帳照片連到這張卡（不只景點）；機票卡不放
   const cardDate = (ctx.data.days.find(d => d.n === it.dayN) || {}).date || '';
   const linkCard = canLinkCard(cardDate) && it.kind !== 'flight';
@@ -466,21 +466,21 @@ function renderCard(it, nowInfo, ctx) {
     const label = SPOT_BTN[spot.category] || '看更多';
     primary.push(`<a class="btn btn-primary" href="#/spot/${encodeURIComponent(it.spotId)}">${label}${ic('right', 'sm')}</a>`);
     if (spot.mapQuery) {
-      actions.push(`<a class="btn btn-icon" href="${mapsUrl(spot.mapQuery)}" target="_blank" rel="noopener" aria-label="用 Google Maps 導航" title="導航">${ic('map')}</a>`);
+      actions.push(mini('a', `href="${mapsUrl(spot.mapQuery)}" target="_blank" rel="noopener" aria-label="用 Google Maps 導航"`, ic('map'), '導航'));
     }
-    // 手帳：小圖示按鈕，跟導航並排
-    actions.push(`<button type="button" class="btn btn-icon" data-jrn-spot="${escapeHtml(it.spotId)}"${jrnItem} data-jrn-day="${it.dayN || ''}" aria-label="拍照記錄" title="拍照記錄">${ic('camera')}</button>`);
+    // 手帳：跟導航並排
+    actions.push(mini('button', `type="button" data-jrn-spot="${escapeHtml(it.spotId)}"${jrnItem} data-jrn-day="${it.dayN || ''}" aria-label="拍照記錄"`, ic('camera'), '拍照'));
   } else if (linkCard) {
-    actions.push(`<button type="button" class="btn btn-icon"${jrnItem} data-jrn-day="${it.dayN || ''}" aria-label="拍照記錄" title="拍照記錄">${ic('camera')}</button>`);
+    actions.push(mini('button', `type="button"${jrnItem} data-jrn-day="${it.dayN || ''}" aria-label="拍照記錄"`, ic('camera'), '拍照'));
   }
   // 文A：開啟對話字卡，跳到 phraseScene 指定的場景（沒指定就不顯示）
   const phraseScene = it.phraseScene || null;
   if (phraseScene) {
-    actions.push(`<a class="btn btn-icon btn-trans" href="#/tools/phrases?scene=${encodeURIComponent(phraseScene)}" aria-label="開啟對話字卡" title="對話字卡"><span class="trans-ico" aria-hidden="true">文<small>A</small></span></a>`);
+    actions.push(mini('a', `href="#/tools/phrases?scene=${encodeURIComponent(phraseScene)}" aria-label="開啟對話字卡"`, '<b class="trans-ico" aria-hidden="true">文<small>A</small></b>', '字卡'));
   }
   // 票券：這個 item 有票券 → 跳到 tickets 頁
   if (ctx.__ticketedItemIds && ctx.__ticketedItemIds.has(it.id)) {
-    actions.push(`<a class="btn btn-icon" href="#/tools/tickets" aria-label="打開票券頁" title="票券">${ic('ticket')}</a>`);
+    actions.push(mini('a', 'href="#/tools/tickets" aria-label="打開票券頁"', ic('ticket'), '票券'));
   }
   // 流程怎麼走（機場、公車）：保留文字，做成框線膠囊
   if (it.guideId) {
@@ -506,7 +506,7 @@ function renderCard(it, nowInfo, ctx) {
     if (!spendHtml && it.kind !== 'flight' && it.pay !== 'paid' && it.pay !== 'free') {
       const date = (ctx.data.days.find(d => d.n === it.dayN) || {}).date || '';
       if (date) {
-        actions.push(`<a class="btn btn-icon" href="#/tools/ledger?date=${encodeURIComponent(date)}&item=${encodeURIComponent(it.id)}&back=1" aria-label="記一筆" title="記一筆">${ic('addyen')}</a>`);
+        actions.push(mini('a', `href="#/tools/ledger?date=${encodeURIComponent(date)}&item=${encodeURIComponent(it.id)}&back=1" aria-label="記帳：記一筆"`, ic('addyen'), '記帳'));
       }
     }
   } catch { /* 快速記帳按鈕出錯就不顯示，卡片照常 */ }
@@ -515,7 +515,6 @@ function renderCard(it, nowInfo, ctx) {
     ? ` data-apccas data-apccas-label="${it.apccasHighlight ? '你的報告' : 'APCCAS'}"${it.apccasHighlight ? ' data-apccas-highlight' : ''}`
     : '';
 
-  const allActions = primary.concat(actions);
   return `
     <article class="card${hlClass}" data-cat="${cat}" data-kind="${escapeHtml(it.kind || '')}" data-status="${status}" data-item-id="${escapeHtml(it.id)}"${apccasAttr}>
       <div class="inner">
@@ -524,7 +523,7 @@ function renderCard(it, nowInfo, ctx) {
           <span class="when">${time}${kindZh}</span>
           <span class="tags">${tags.join('')}${spendHtml}</span>
         </div>
-        <div class="title"><mark>${phraseWrap(it.title || '')}</mark></div>
+        <div class="title">${phraseWrap(it.title || '')}</div>
         ${jp ? `<div class="jp">${escapeHtml(jp)}</div>` : ''}
         <div class="segs">
           ${renderCutoff(it, ctx)}
@@ -535,7 +534,7 @@ function renderCard(it, nowInfo, ctx) {
           ${altsHtml}
           ${costHtml}
         </div>
-        ${allActions.length ? `<div class="actions">${allActions.join('')}</div>` : ''}
+        ${primary.length || actions.length ? `<div class="actions">${primary.join('')}${actions.length ? `<div class="acts">${actions.join('')}</div>` : ''}</div>` : ''}
       </div>
     </article>
   `;

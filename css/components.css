@@ -105,11 +105,6 @@
 }
 .commute .mapmini,
 .transit-row .mapmini { margin-left: auto; }
-.btn.btn-icon {
-  padding: 8px 12px;
-  flex: 0 0 auto;
-  font-size: var(--f-m);
-}
 
 /* ================= 純通勤（transit kind，非 asCard）：一行版 ================= */
 .commute {
@@ -595,11 +590,6 @@ button.paychip {
   border-radius: 999px;
   background: var(--soft);
 }
-.tool-menu .tool-tile.urgent {
-  background: color-mix(in oklab, var(--shu) 10%, var(--card));
-  border: 1px solid color-mix(in oklab, var(--shu) 35%, transparent);
-}
-.tool-menu .tool-tile.urgent .label { color: var(--shu); font-weight: 700; }
 
 /* ================= 匯率頁 ================= */
 .rate-hero {
@@ -880,11 +870,15 @@ body.ro-open { overflow: hidden; }
   gap: 12px;
   flex-wrap: wrap;
 }
-.ldg-sum-row .k { font-size: var(--f-xs); color: var(--faint); flex: 0 0 80px; }
+.ldg-sum-row .k { font-size: var(--f-xs); color: var(--faint); flex: 0 0 84px; white-space: nowrap; }
 .ldg-sum-row .v { font-size: var(--f-m); font-weight: 700; color: var(--ink); font-family: var(--mono); }
 .ldg-sum-row .approx { color: var(--ink2); font-family: var(--mono); font-size: var(--f-xs); }
 .ldg-sum-row.muted .v, .ldg-sum-row.muted .approx { color: var(--ink2); }
 .ldg-sum-row.muted .v { font-size: var(--f-s); font-weight: 600; }
+.ldg-sum-row.plan .v { font-size: var(--f-s); }
+.ldg-sum-row .vv { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.ldg-sum-row.plan.avg { padding-top: 8px; border-top: 1px solid var(--rule); row-gap: 2px; }
+.ldg-sum-row .why { flex-basis: 100%; font-size: var(--f-xs); line-height: 1.6; color: var(--faint); }
 .ldg-sum-row.reimb .k { color: var(--shu); font-weight: 700; }
 .ldg-sum-row.reimb .v { color: var(--shu); }
 .ldg-budget { display: flex; align-items: center; gap: 12px; margin: 2px 0; }
@@ -2501,19 +2495,13 @@ body.script-open { overflow: hidden; }
 .script-chip.close { align-self: stretch; }
 .script-fsval { min-width: 48px; text-align: center; color: var(--sc-faint); font-size: var(--f-s); }
 
-/* R17：備選 chip、文A 翻譯按鈕 */
+/* R17：備選 chip */
 .alts-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: var(--f-s); color: var(--ink2); }
 .alts-k { flex: 0 0 auto; }
 .alt-chip {
   display: inline-block; padding: 4px 12px; border-radius: 999px;
   background: var(--cat-food-soft, #FBEDE9); color: var(--cat-food-main, #C4452F); font-size: var(--f-xs); line-height: 1.4; text-decoration: none; border: 1px solid rgba(196,69,47,.18);
 }
-.btn-trans .trans-ico {
-  display: inline-flex; align-items: baseline; justify-content: center; gap: 1px;
-  font-weight: 700; font-size: var(--f-s); line-height: 1; letter-spacing: 0;
-}
-.btn-trans .trans-ico small { font-size: var(--f-xs); font-weight: 700; transform: translateY(2px); }
-
 /* R17：英文大字卡——大字是英文（至少 28px）、下方小字中文；長句自動換行、不超出畫面 */
 .bigcard .bc-body { display: flex; flex-direction: column; max-height: 100%; overflow-y: auto; box-sizing: border-box; }
 .bigcard .bc-body[data-lang="en"] .bc-ja {

@@ -114,12 +114,13 @@ export function sealSvg(id, size = 40) {
 }
 
 /** 蓋印位：行程卡時間下面的小格；big＝集印帳裡的大格 */
-const EMPTY = '<span class="st-e" aria-hidden="true">印</span>';
+// 圓圈裡是「印」或蓋好的印，下面一行小字說明按了會怎樣
+const face = (id, on, big) => `<span class="st-c">${on ? sealSvg(id, big ? 60 : 40) : '<span class="st-e" aria-hidden="true">印</span>'}</span><span class="st-l">${on ? '看印' : '蓋章'}</span>`;
 export function stampSlot(id, name, { big = false } = {}) {
   if (!STAMPS[id]) return '';
   const on = !!allStamps()[id];
   const cls = ['stamp-slot', big && 'big', on && 'on', isTrial() && 'trial'].filter(Boolean).join(' ');
-  return `<button type="button" class="${cls}" data-stamp="${escapeHtml(id)}" data-name="${escapeHtml(name || '')}" style="--tilt:${tiltOf(id)}deg" aria-label="${on ? '看印章' : '蓋印章'}：${escapeHtml(name || '')}">${on ? sealSvg(id, big ? 60 : 40) : EMPTY}</button>`;
+  return `<button type="button" class="${cls}" data-stamp="${escapeHtml(id)}" data-name="${escapeHtml(name || '')}" style="--tilt:${tiltOf(id)}deg" aria-label="${on ? '看印章' : '蓋印章'}：${escapeHtml(name || '')}">${face(id, on, big)}</button>`;
 }
 
 /* ---------- 蓋章 ---------- */
@@ -139,7 +140,7 @@ function press(btn, id) {
   putStamp(id, true);
   btn.classList.add('on', 'is-new');
   btn.setAttribute('aria-label', `看印章：${btn.dataset.name || ''}`);
-  btn.innerHTML = sealSvg(id, btn.classList.contains('big') ? 60 : 40);
+  btn.innerHTML = face(id, true, btn.classList.contains('big'));
   setTimeout(() => btn.classList.remove('is-new'), 900);
   buzz([0, 90, 22]);
   const r = btn.getBoundingClientRect();
@@ -163,7 +164,7 @@ function remove(id) {
   document.querySelectorAll(`[data-stamp="${CSS.escape(id)}"]`).forEach(b => {
     b.classList.remove('on');
     b.setAttribute('aria-label', `蓋印章：${b.dataset.name || ''}`);
-    b.innerHTML = EMPTY;
+    b.innerHTML = face(id, false, b.classList.contains('big'));
   });
   window.dispatchEvent(new CustomEvent('stamped', { detail: { id, on: false } }));
 }

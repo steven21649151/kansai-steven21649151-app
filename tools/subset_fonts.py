@@ -39,8 +39,8 @@ def app_chars():
 
 
 def serif_chars():
-    """明朝體只用在三個地方：每日標題（一般版＋雨天版）、頂部「關西六日」、時段短冊（朝・昼・午後・夜）。"""
-    chars = set('關西六日朝昼午後夜')
+    """明朝體只用在四個地方：每日標題（一般版＋雨天版）、頂部「關西六日」、時段短冊（朝・昼・午後・夜）、小工具頁（標題、分組短冊「行前」「旅中」）。"""
+    chars = set('關西六日朝昼午後夜小工具行前旅中')
     for name in ('days.json', 'days_rain.json'):
         data = json.load(open(f'{REPO}/data/{name}', encoding='utf-8'))
         days = data['days'] if isinstance(data, dict) else data

@@ -12,7 +12,7 @@ import { onShake } from './shake.js';
 const IDLE_MS = 25000;
 const SPEC = {
   a: { petals: 7, drops: 16, fps: 30, once: true },
-  b: { petals: 10, drops: 30, fps: 30 },
+  b: { petals: 5, drops: 16, fps: 30 },            // v1.8.0 減半：文字上面少飄一點
   c: { petals: 20, drops: 46, fps: 60 },
 };
 const CARDS_MAX = 12;             // 停在卡片上的花瓣最多幾片

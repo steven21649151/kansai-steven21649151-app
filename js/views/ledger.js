@@ -11,7 +11,7 @@ import { yen, twdExact } from '../lib/fmt.js';
 import { isAvailable, putLedger, deleteLedger, getAllLedger } from '../lib/db.js';
 import { getRate, onChange as onRateChange } from '../lib/rate.js';
 import { findNowContext, todayISO } from '../lib/nowitem.js';
-import { dayBudgetJpy } from '../lib/ledger_chart.js';
+import { dayEstimate, averagePerDay, estimateYen, estimateTwd } from '../lib/budget.js';
 import { getPrevHash } from '../router.js';
 import {
   rowHtml, confirmDelete, deleteMsg, toast, buildCSV, downloadCSV, markExported, LS_LAST_EXPORT, PAY_LIST,
@@ -205,6 +205,7 @@ export async function render(root, params, ctx) {
     // 換日期→重繪 item 選單
     itemSelect.innerHTML = `<option value="">（不關聯）</option>` + renderItemOptions(ctx.data.days, dateInput.value, '');
     if (!payTouched && !editingId) showPay(defaultPayFor(null, ctx.data.spots));
+    paintSummary();      // 摘要跟著看那一天的花費和行程預估
   });
 
   submitBtn.addEventListener('click', onSubmit);
@@ -400,7 +401,9 @@ export async function render(root, params, ctx) {
   }
 
   function paintSummary() {
+    const days = ctx.data.days || [];
     const today = dateInput.value || todayISO();
+    const day = days.find(d => d.date === today);
     const todayRows  = rows.filter(r => r.date === today);
     const todayJpy   = todayRows.reduce((s, r) => s + r.jpy, 0);
     const todayTwd   = todayRows.reduce((s, r) => s + r.twd, 0);
@@ -408,23 +411,39 @@ export async function render(root, params, ctx) {
     const totalTwd   = rows.reduce((s, r) => s + r.twd, 0);
     const reimbJpy   = rows.filter(r => r.reimbursable).reduce((s, r) => s + r.jpy, 0);
     const reimbTwd   = rows.filter(r => r.reimbursable).reduce((s, r) => s + r.twd, 0);
-    // 日預算＝那天行程的預估上限（日圓）；不在行程內的日期用固定值
+    // 行程預估跟每日頭卡同一個數字（js/lib/budget.js）。還沒出發、或日期不在行程內：先給第 1 天的，不畫進度條
     const rateNow = getRate().jpyToTwd;
-    const capJpy = dayBudgetJpy(ctx.data.days.find(d => d.date === today), undefined, rateNow);
-    const capTwd = Math.round(capJpy * rateNow);
-    const pct = capJpy > 0 ? Math.min(100, Math.round(todayJpy / capJpy * 100)) : 0;
-    const over = todayJpy > capJpy;
+    const isToday = today === todayISO();
+    const est = dayEstimate(day);
+    const shown = est ? day : days[0];
+    const shownEst = est || dayEstimate(shown);
+    const avg = averagePerDay(days);
+    const pct = est ? Math.round(todayJpy / est.max * 100) : 0;
+    const over = !!est && todayJpy > est.max;
+    const dayName = isToday ? '今天' : `${Number(today.slice(5, 7))}/${Number(today.slice(8, 10))}`;
+    const estName = est && isToday ? '今天行程預估' : `第 ${shown?.n} 天行程預估`;
     summaryEl.innerHTML = `
       <div class="ldg-sum">
         <div class="ldg-sum-row">
-          <span class="k">今日</span>
+          <span class="k">${dayName}花費</span>
           <span class="v mono nw">${yen(todayJpy)}</span>
           <span class="approx">≈ NT$${todayTwd.toLocaleString()}</span>
         </div>
-        <div class="ldg-budget${over ? ' over' : ''}">
-          <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
-          <div class="txt">日預算 <span class="mono">${yen(capJpy)}</span> ≈ NT$${capTwd.toLocaleString()} · ${pct}%</div>
-        </div>
+        ${est ? `<div class="ldg-budget${over ? ' over' : ''}">
+          <div class="bar"><div class="fill" style="width:${Math.min(100, pct)}%"></div></div>
+          <div class="txt">${over ? `超過預估 <span class="mono">${yen(todayJpy - est.max)}</span>` : `用了預估的 <span class="mono">${pct}%</span>`}</div>
+        </div>` : ''}
+        ${shownEst ? `<div class="ldg-sum-row plan">
+          <span class="k">${estName}</span>
+          <span class="vv"><span class="v mono nw">${estimateYen(shownEst)}</span>
+          <span class="approx nw">≈ ${estimateTwd(shownEst, rateNow)}</span></span>
+        </div>` : ''}
+        ${avg ? `<div class="ldg-sum-row plan avg">
+          <span class="k">每天平均可花</span>
+          <span class="v mono nw">${yen(avg)}</span>
+          <span class="approx">≈ NT$${Math.round(avg * rateNow).toLocaleString()}</span>
+          <span class="why">${days.length} 天的行程預估（抓上限）加起來平均，每天預估不一樣。</span>
+        </div>` : ''}
         <div class="ldg-sum-row muted">
           <span class="k">全程累計</span>
           <span class="v mono nw">${yen(totalJpy)}</span>

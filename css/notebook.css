@@ -7,17 +7,17 @@
 html { background-color: var(--bg); }
 body, .page { background: transparent; box-shadow: none; }
 body { font-size: var(--f-s); }
-/* 花紋放在一張固定的圖層上，捲動時不用重畫整個背景（原本用 background-attachment: fixed，手機捲動會掉格） */
+/* 花紋只留在頁首附近，往下淡掉（v1.8.0）：讀卡片的地方不要有點點。跟著內容捲走，不用固定圖層 */
 body::before {
   content: "";
-  position: fixed; inset: -80px 0;
+  position: absolute; left: 0; right: 0; top: 0; height: 420px;
   z-index: -2;
   pointer-events: none;
   background-image:
     radial-gradient(circle at 18% 12%, var(--pattern-a) 0 2px, transparent 3px),
     radial-gradient(circle at 72% 64%, var(--pattern-b) 0 1.5px, transparent 2.5px);
   background-size: 46px 46px, 38px 38px;
-  transform: translateZ(0);
+  -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent);
 }
 .num, .mono { font-family: var(--num); font-feature-settings: "tnum"; }
 
@@ -274,7 +274,7 @@ body::before {
   display: inline-flex; align-items: center; gap: var(--s1);
   min-height: 32px;
   padding: 0 var(--s3);
-  border: var(--bw) dashed var(--frame);
+  border: var(--bw) solid var(--frame);
   border-radius: 999px;
   background: var(--card);
   color: var(--ink);
@@ -282,7 +282,7 @@ body::before {
   font-weight: 500;
   margin: 0;
 }
-.plan-tag.rain { border-style: solid; border-color: var(--indigo); color: var(--indigo); }
+.plan-tag.rain { border-color: var(--indigo); color: var(--indigo); }
 
 /* ---------- 時段分隔 ---------- */
 .segdiv { margin: var(--s4) 0 var(--s2); gap: var(--s2); color: var(--indigo); }
@@ -340,6 +340,7 @@ body::before {
 .tl-row.move .tl-rail { align-self: stretch; }   /* 軌道線一路連下來，不要在交通列斷掉 */
 .tl-body { padding: var(--s2) 0 0 var(--s3); min-width: 0; }   /* 文字左緣對齊卡片裡的文字 */
 .mv-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); line-height: 1.5; min-height: 32px; }
+.mv-line:has(> .mapmini) { min-height: 44px; }
 .mv-title { font-weight: 700; color: var(--ink); }
 .mv-text { color: var(--ink); min-width: 0; }
 .mv-detail { margin-top: 2px; font-size: var(--f-xs); line-height: 1.5; color: var(--mut); }
@@ -364,12 +365,13 @@ body::before {
 .mv-line .approx { margin: 0; }
 .mapmini {
   margin-left: auto;
-  width: 32px; height: 32px; padding: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  border: var(--bw) solid var(--frame);
-  border-radius: 50%;
+  width: 44px; height: 44px; padding: 0;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-s);
   background: var(--card);
   color: var(--indigo);
+  font-size: var(--f-pill); font-weight: 600; line-height: 1;
 }
 
 /* ---------- 付款小標籤（有 tip 的可點） ---------- */
@@ -417,7 +419,7 @@ body::before {
 .card .barleft { display: none; }
 .card > .inner { padding: var(--s3); }
 .card.now { background: var(--card); outline: 3px solid var(--accent); outline-offset: 1px; }
-.card.next { background: var(--card); outline: 1.5px dashed var(--sev-info); outline-offset: 2px; }
+.card.next { background: var(--card); outline: 1.5px solid var(--sev-info); outline-offset: 2px; }
 .card .row1 { display: flex; align-items: center; gap: var(--s2); margin: 0; min-height: 24px; }
 .card .iconbox {
   width: 24px; height: 24px; flex: 0 0 24px;
@@ -448,12 +450,6 @@ body::before {
   line-height: 18px;
 }
 .card .title { margin-top: var(--s1); font-family: var(--sans); font-size: var(--f-m); font-weight: 700; line-height: 1.4; color: var(--ink); }
-.card .title mark {
-  background: linear-gradient(transparent 62%, var(--mark) 62%);
-  color: inherit;
-  padding: 0 1px;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
 .card .jp { font-size: var(--f-xs); color: var(--mut); line-height: 1.5; }
 .card .segs { gap: var(--s2); margin-top: var(--s2); }
 .card .desc { font-size: var(--f-s); line-height: 1.6; color: var(--ink); }
@@ -500,7 +496,29 @@ body::before {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2);
 }
 
-/* 按鈕：主要＝藍墨實心；其他＝32px 圓形圖示按鈕 */
+/* 主要的一顆在左邊；其他收成一條小按鈕（圖示＋字，每格至少 44px），放不下就整條換到下一行 */
+.card .actions .btn { flex: 1 0 auto; min-height: 44px; }
+.acts {
+  flex: 1 1 auto;
+  display: flex;
+  border: 1px solid var(--rule); border-radius: var(--r-s);
+  background: var(--card);
+  overflow: hidden;
+}
+.act {
+  flex: 1 1 0; min-width: 44px; min-height: 44px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 0; border: 0; background: none;
+  color: var(--indigo);
+  font: 600 var(--f-pill)/1 var(--sans);
+  text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.act + .act { border-left: 1px solid var(--rule); }
+.act .trans-ico { display: inline-flex; align-items: baseline; height: 18px; font: 700 var(--f-s)/18px var(--dis); }
+.act .trans-ico small { font: 600 var(--f-pill)/18px var(--num); }
+
+/* 按鈕：主要＝藍墨實心 */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s1);
   min-height: 32px;
@@ -514,15 +532,6 @@ body::before {
 }
 .btn-primary { background: var(--indigo); border-color: var(--indigo); color: var(--indigo-ink); }
 .btn-outline { background: var(--card); color: var(--indigo); border-color: var(--indigo); }
-.btn.btn-icon {
-  width: 32px; height: 32px; min-height: 32px;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--indigo);
-  font-size: var(--f-xs);
-}
-.btn-trans .trans-ico { font-family: var(--dis); font-size: var(--f-xs); font-weight: 700; line-height: 1; color: var(--indigo); }
-.btn-trans .trans-ico small { font-family: var(--num); font-size: var(--f-pill); }
 
 /* ---------- 今天要注意的 N 條 ---------- */
 .today-tips {
@@ -629,8 +638,37 @@ h1, h2, h3, h4 { color: var(--indigo); }
   background: var(--card);
 }
 
-/* 小工具格子 */
-.tool-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); padding-top: var(--s3); }
+/* 小工具：頁首一小段繪卷 */
+.tool-hero {
+  position: relative; height: 122px; overflow: hidden;
+  margin: var(--s3) 0;
+  border: 1px solid var(--rule); border-radius: 6px 10px 7px 11px / 10px 6px 11px 7px;
+  background: linear-gradient(180deg, var(--sky-a), var(--sky-b) 82%);
+}
+.tool-hero .pano-art { position: absolute; inset: 0; width: 100%; height: 100%; stroke-linejoin: round; stroke-linecap: round; }
+.tool-hero .page-title {
+  position: absolute; left: var(--s4); top: var(--s4); margin: 0;
+  font-family: var(--serif); font-size: var(--f-xl); font-weight: 700; letter-spacing: .04em; line-height: 1.35;
+}
+.tool-hero .page-title::after { content: ""; display: block; width: 40px; height: 2px; margin-top: 4px; background: var(--shu-short); }
+/* 出事了：整列寬的紅色，整頁只有這一格是實心 */
+.tool-sos {
+  display: flex; align-items: center; gap: var(--s3);
+  min-height: 72px; padding: var(--s3) var(--s4);
+  border-radius: var(--r-m);
+  background: var(--accent); color: var(--accent-on);
+  box-shadow: var(--sh-s);
+}
+.tool-sos .ts-ic { display: inline-flex; }
+.tool-sos .ts-ic .ic { width: 32px; height: 32px; }
+.tool-sos .ts-t { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: var(--f-xs); line-height: 1.5; }
+.tool-sos b { color: inherit; font-size: var(--f-l); line-height: 1.35; }
+.tool-group .segdiv { margin: var(--s5) 0 var(--s3); padding-left: 0; }
+.tool-group .pk-reminder { margin: 0 0 var(--s2); }
+.tool-menu.small { margin-top: var(--s4); }
+
+/* 小工具格子：旅途中三欄；出發前兩欄橫放；設定一列小的 */
+.tool-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); padding-top: 0; }
 .tool-menu a, .tool-tile { padding: var(--s3) var(--s1); align-items: center; text-align: center; gap: var(--s1); }
 .tool-tile .emoji, .tool-menu .emoji {
   width: 40px; height: 40px;
@@ -650,6 +688,20 @@ h1, h2, h3, h4 { color: var(--indigo); }
 .tile-ic[data-tool="sos"] { background: var(--accent); color: var(--accent-on); }
 .tool-menu .tool-tile .label { font-family: var(--sans); font-size: var(--f-xs); font-weight: 700; color: var(--ink); }
 .tool-menu .tool-tile .meta { font-family: var(--num); font-size: var(--f-pill); color: var(--mut); padding: 0 var(--s2); background: var(--tip-bg); }
+.tool-menu.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tool-menu.wide .tool-tile {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr); align-content: center; justify-items: start; column-gap: var(--s3); row-gap: 2px;
+  min-height: 64px; padding: var(--s2) var(--s3); text-align: left;
+}
+.tool-menu.wide .emoji { grid-row: 1 / span 2; align-self: center; margin: 0; }
+.tool-menu.wide .label { align-self: end; }
+.tool-menu.wide .label:last-child { grid-row: 1 / span 2; align-self: center; }
+.tool-menu.wide .meta { align-self: start; }
+.tool-menu.small { grid-template-columns: 1fr; }
+.tool-menu.small .tool-tile { flex-direction: row; gap: var(--s2); min-height: 44px; padding: var(--s1) var(--s3); }
+.tool-menu.small .emoji { width: 28px; height: 28px; margin: 0; border-radius: 8px; }
+.tool-menu.small .emoji .ic { width: 16px; height: 16px; }
+.tool-menu.small .hint { margin-left: auto; font-size: var(--f-xs); color: var(--mut); }
 .set-h { display: flex; align-items: center; gap: var(--s1); font-family: var(--dis); color: var(--indigo); }
 .ext-btn .ico { color: var(--indigo); display: inline-flex; }
 .ext-btn .ext-hint { background: var(--tip-bg); border-radius: 999px; }
@@ -700,7 +752,7 @@ body.script-open .routeline { display: none !important; }
 .plan-tag .ic { color: var(--indigo); }
 
 /* 交通列：導航鈕固定在第一行右邊，文字不會把它擠到下一行 */
-.mv-line { position: relative; padding-right: 40px; }
+.mv-line { position: relative; padding-right: 52px; }
 .mv-line > .mapmini { position: absolute; right: 0; top: 0; margin: 0; }
 
 /* 字級收斂：11 只留給小膠囊 */
@@ -784,7 +836,7 @@ html:not([data-fx="off"]) .wx-act:active { transform: scale(.94); }
 .cash-line {
   margin-top: var(--s3); border-radius: var(--r-s);
   background: color-mix(in oklab, var(--accent) 6%, var(--card));
-  border: 1px dashed var(--frame); font-size: var(--f-s); line-height: 1.5;
+  border: 1px solid var(--rule); font-size: var(--f-s); line-height: 1.5;
 }
 .cash-line > summary {
   display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3);
