@@ -4,6 +4,7 @@ import { escapeHtml, mdInline } from '../lib/md.js';
 import { plumGrow, plumOpen } from '../lib/art.js';
 import { flurry } from '../lib/scene.js';
 import { buzz } from '../lib/fx.js';
+import { climateSummary, refreshClimate } from '../lib/weather.js';
 
 const LS_PREFIX = 'packing.';
 const TODAY = () => {
@@ -56,6 +57,7 @@ export async function render(root, params, ctx) {
         <div class="txt"><span id="pkDone">0</span> / <span>${totalCount}</span></div>
       </div>
 
+      <div class="pk-wx" id="pkWx">${renderClimate(ctx)}</div>
       <div class="pk-groups">
         ${groups.map(g => renderGroup(g, today)).join('')}
       </div>
@@ -66,6 +68,11 @@ export async function render(root, params, ctx) {
       </div>
     </div>
   `;
+
+  // 往年天氣（1/1 A1 C）：還沒抓過就背景抓，抓到再補上
+  const onClim = () => { const el = root.querySelector('#pkWx'); if (el && el.isConnected) el.innerHTML = renderClimate(ctx); };
+  window.addEventListener('wxclimate', onClim, { once: true });
+  refreshClimate();
 
   // wire checkboxes
   const done = { n: 0 };
@@ -245,4 +252,16 @@ function toast(msg) {
   document.body.appendChild(el);
   setTimeout(() => el.classList.add('show'), 10);
   setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 1800);
+}
+
+// 3/1–3/6 往年的氣溫範圍＋穿搭提醒（沒資料就不顯示）
+function renderClimate(ctx) {
+  const c = climateSummary(ctx.data.days);
+  if (!c) return '';
+  return `<div class="pk-wx-card">
+      <div class="h">往年 3/1–3/6 的天氣</div>
+      <div class="num">最高 ${c.hi[0]}–${c.hi[1]}° · 最低 ${c.lo[0]}–${c.lo[1]}°</div>
+      <div class="tip">${escapeHtml(c.tip)}</div>
+      <div class="src">過去 ${c.years} 年同一天平均（Open-Meteo），出發前 16 天起行程頁會換成預報</div>
+    </div>`;
 }

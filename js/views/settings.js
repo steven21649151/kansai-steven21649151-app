@@ -78,6 +78,13 @@ export async function render(root, params, ctx) {
       </section>
 
       <section class="set-block">
+        <div class="set-h">✈️ 出國前離線檢查</div>
+        <div class="set-body small">app 會把畫面、資料和照片存進手機，地鐵、機場沒訊號也能看。出發前一晚<b>連著網路</b>按一次，確認都存好了。</div>
+        <button type="button" class="btn" id="setOffCheck">檢查</button>
+        <div class="set-offline" id="setOffBox" aria-live="polite"></div>
+      </section>
+
+      <section class="set-block">
         <div class="set-h">🆕 版本</div>
         <div class="set-body" id="verBox">讀取中…</div>
         <button type="button" class="btn" id="setCheckUpd">檢查更新</button>
@@ -97,6 +104,7 @@ export async function render(root, params, ctx) {
   wireAutoSave(root);
   wireRate(root, ctx);
   wireExport(root, ctx);
+  wireOffline(root);
   wireStorage(root);       // 用量和版本號慢慢讀，讀到再填上去，不要讓整頁等它（版本號要連網路）
   wireVersion(root);
 }
@@ -371,4 +379,48 @@ async function downloadOrShare(blob, filename) {
     document.body.appendChild(a); a.click();
     setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 200);
   } catch { alert('匯出失敗'); }
+}
+
+// ============ 出國前離線檢查（1/1 A2）============
+// 問目前控制這頁的 Service Worker：每一類存了幾個、缺哪些；「補下載」＝叫它把缺的重抓一次
+function askSW(type) {
+  return new Promise((resolve, reject) => {
+    const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (!sw) { reject(new Error('nosw')); return; }
+    const ch = new MessageChannel();
+    const t = setTimeout(() => reject(new Error('timeout')), type === 'OFFLINE_FILL' ? 60000 : 15000);
+    ch.port1.onmessage = (e) => { clearTimeout(t); e.data && e.data.ok ? resolve(e.data) : reject(new Error(e.data?.error || 'fail')); };
+    sw.postMessage({ type }, [ch.port2]);
+  });
+}
+function wireOffline(root) {
+  const btn = root.querySelector('#setOffCheck');
+  const box = root.querySelector('#setOffBox');
+  const show = (r) => {
+    const all = r.groups.every(g => g.have === g.total);
+    const rows = r.groups.map(g => `<li class="${g.have === g.total ? 'ok' : 'miss'}"><span>${g.have === g.total ? '✓' : '⚠'} ${escapeHtml(g.label)}</span><span class="num">${g.have} / ${g.total}</span></li>`).join('');
+    const miss = r.groups.flatMap(g => g.missing);
+    box.innerHTML = `
+      <ul class="off-list">${rows}</ul>
+      ${all
+        ? `<p class="off-ok">全部存好了，沒訊號也能用。</p>`
+        : `<p class="off-warn">還缺 ${miss.length} 個${miss.length <= 6 ? `：${escapeHtml(miss.join('、'))}` : ''}。連著網路按下面補下載。</p>
+           <button type="button" class="btn" id="setOffFill">補下載缺的</button>`}`;
+    const fill = box.querySelector('#setOffFill');
+    if (fill) fill.addEventListener('click', () => run('OFFLINE_FILL', '補下載中…（照片比較多，約半分鐘）'));
+  };
+  const run = async (type, busy) => {
+    btn.disabled = true;
+    box.innerHTML = `<p class="small faint">${busy}</p>`;
+    try { show(await askSW(type)); }
+    catch (e) {
+      const msg = e.message === 'nosw'
+        ? '這個瀏覽器沒有離線功能（或是第一次開、還沒裝好）。關掉重開一次再按。'
+        : e.message === 'timeout'
+          ? '等太久沒回應。先按下面「檢查更新」換到最新版，再回來按一次。'
+          : '檢查失敗：' + escapeHtml(e.message);
+      box.innerHTML = `<p class="off-warn">${msg}</p>`;
+    } finally { btn.disabled = false; }
+  };
+  btn.addEventListener('click', () => run('OFFLINE_CHECK', '檢查中…'));
 }

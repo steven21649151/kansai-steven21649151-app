@@ -40,7 +40,7 @@
 .card, .card.now, .card.next,
 .section ul.guide li, .step, .tool-menu a, .tool-tile, .rate-override, .ldg-input, .ldg-day, .jrn-day,
 .set-block, .sos-card, .tk-day, .phrase-card, .tip-item, .pk-group, .fl-list, .fl-note, .fl-guide,
-.prog-box, .ldg-recent-list, .ldg-wallet, .talk-block, .ext-btn, .pk-reminder, .kuji-go {
+.prog-box, .ldg-recent-list, .ldg-wallet, .talk-block, .ext-btn, .pk-reminder, .kuji-go, .pk-wx-card {
   border-color: var(--paper-hair);
   border-radius: var(--paper-r);
   background-color: var(--paper);

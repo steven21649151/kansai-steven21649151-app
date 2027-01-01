@@ -468,9 +468,9 @@
    "id": "ht-04",
    "scene": "hotel",
    "priority": 4,
-   "zh": "15:30 回來拿行李",
-   "ja": "15時半に荷物を取りに来ます。",
-   "romaji": "Jūgo-ji han ni nimotsu o tori ni kimasu.",
+   "zh": "10:30 回來拿行李",
+   "ja": "10時半に荷物を取りに来ます。",
+   "romaji": "Jū-ji han ni nimotsu o tori ni kimasu.",
    "note": "3/6 寄放時說",
    "lang": "ja"
   },

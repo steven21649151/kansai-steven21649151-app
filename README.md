@@ -6,7 +6,7 @@ https://steven21649151.github.io/kansai-steven21649151-app/
 
 ## 內容從哪裡來
 
-- `data/days.json`：逐日行程，依專案資料夾 `3月出國/10_詳細行程_v10.md`（12/25 版）
+- `data/days.json`：逐日行程，依專案資料夾 `3月出國/10_詳細行程_v11.md`（1/1 版）
 - `data/days_rain.json`：雨天版（D2 動物園 → 天守閣、D5 方案 B）
 - `data/spots.json`：景點、餐廳、飯店（含大阪兩筆重複訂單提醒）
 - `data/tips.json`、`packing.json`、`guides.json`、`phrases.json`：攻略、待辦打包、機場流程、日英字卡
@@ -85,7 +85,12 @@ GitHub Pages 是公開站，任何被 `git add` 進來的檔案都會公開。
 
 - `js/lib/weather.js`：Open-Meteo 免費預報（不用金鑰，最多 16 天），出發前 16 天起每天頭卡多一條天氣（大阪／奈良／京都三個點，一次抓）。3 小時內抓過就不再抓，存在 `wx.cache`，離線顯示舊資料和「幾小時前更新」
 - 降雨機率 ≥ 60%：有雨天版的天（D2、D5）出「切到雨天版」，其他天出「記得帶傘」；已經是雨天版、≤ 30% 出「切回一般版」。按了跟設定頁一樣存好重開
+- 還沒進預報範圍（16 天前）或預報沒抓到：顯示「往年」＝過去 10 年同一天的平均高／低溫、下雨年數，加一句穿搭提醒（Open-Meteo 歷史資料 archive-api，10 個年份各一個小請求，抓一次存在 `wx.climate`，不會過期）。打包清單頁也有 6 天範圍
 - 頭卡的「今天現金約 ¥…」＝當天標 `pay: "cash"` 的項目（含 `transit.pay`）預估費用加總，點開看是哪幾項。新項目要付現就記得標 `pay`
+
+### 出國前離線檢查（v1.9.0 起）
+
+- 設定頁的按鈕用 `MessageChannel` 問目前的 Service Worker（`OFFLINE_CHECK`）：`SHELL_ASSETS`、`DATA_ASSETS`、有 `photoCredit` 的景點照片各存了幾個；`OFFLINE_FILL` 把缺的重抓一次。新增要離線的檔案照樣放進 `SHELL_ASSETS`，檢查會自動算進去
 
 ### 集印帳與御神籤
 

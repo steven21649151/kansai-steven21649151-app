@@ -853,3 +853,24 @@ html:not([data-fx="off"]) .cash-line .cl-n .ic { transition: transform var(--m-1
 .cash-line li .w { flex: 1; min-width: 0; }
 .cash-line li .a { white-space: nowrap; }
 .cash-line .cl-foot { margin: 0; padding: 0 var(--s3) var(--s2); font-size: var(--f-xs); color: var(--mut); }
+
+/* ---------- 1/1 A1 C：往年天氣（16 天前）＋打包頁範圍 ---------- */
+.wx-strip.clim { border-style: dashed; }
+.wx-strip .wx-tip { flex-basis: 100%; font-size: var(--f-s); color: var(--ink); }
+.pk-wx:empty { display: none; }
+.pk-wx-card {
+  margin: var(--s3) 0; padding: var(--s2) var(--s3);
+  border: 1px dashed var(--frame); border-radius: var(--r-s); background: var(--card);
+  font-size: var(--f-s); line-height: 1.6;
+}
+.pk-wx-card .h { font-weight: 700; color: var(--indigo); }
+.pk-wx-card .src { font-size: var(--f-xs); color: var(--mut); }
+
+/* ---------- 1/1 A2：出國前離線檢查 ---------- */
+.set-offline:empty { display: none; }
+.set-offline { margin-top: var(--s2); font-size: var(--f-s); }
+.set-offline .off-list { list-style: none; margin: 0; padding: 0; }
+.set-offline .off-list li { display: flex; justify-content: space-between; padding: var(--s1) 0; border-top: 1px solid var(--rule); }
+.set-offline .off-list li.miss { color: var(--sev-imp-ink); font-weight: 700; }
+.set-offline .off-ok { margin: var(--s2) 0 0; color: var(--indigo); font-weight: 700; }
+.set-offline .off-warn { margin: var(--s2) 0; color: var(--sev-imp-ink); }

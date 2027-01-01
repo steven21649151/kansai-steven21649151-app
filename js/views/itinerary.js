@@ -6,7 +6,7 @@ import { computeNowInDay, todayISO } from '../lib/nowitem.js';
 import { ticketedItemIds, isAvailable as dbAvailable, getAllLedger } from '../lib/db.js';
 import { openLedgerSheet } from '../lib/ledger_sheet.js';
 import { canLinkCard, setPlan } from '../lib/plan.js';
-import { wxSlot, refreshWeather, repaint as repaintWeather } from '../lib/weather.js';
+import { wxSlot, refreshWeather, refreshClimate, repaint as repaintWeather } from '../lib/weather.js';
 import { renderDayMoney, renderHeroTotal } from '../lib/budget.js';
 import { ic, KIND_ICON, MODE, settleIcons } from '../lib/icons.js';
 import { dayArt, plumBranch } from '../lib/art.js';
@@ -83,6 +83,7 @@ export async function render(root, params, ctx, opts = {}) {
   root.replaceChildren(page);
   if (page === ready) { paintLeft(page); repaintWeather(); }
   refreshWeather(days.map(d => d.date));                  // 出發前 16 天起才會真的去抓
+  refreshClimate();                                       // 往年平均：抓一次就存著
   live = { page, day, today, ctx };
   if (page.fill) { if (whole) page.fill(); else afterPaint(() => page.isConnected && page.fill && page.fill()); }
 
