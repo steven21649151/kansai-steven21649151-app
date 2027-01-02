@@ -12,12 +12,14 @@ const LINES = [
   { id: 'hankyu',  color: '#7A1F2B', re: /阪急/ },
   { id: 'kintetsu', color: '#C8323C', re: /近鐵|近鉄/ },
   { id: 'metro',   color: '#2F8FCE', re: /地下鐵|地下鉄|地鐵/, mode: 'subway' },
+  { id: 'randen',  color: '#6A3D7C', re: /嵐電|京福/, mode: 'tram' },      // 京紫
+  { id: 'tymetro', color: '#8246AF', re: /機場捷運|機捷/ },
   { id: 'citybus', color: '#3F8F5A', re: /市巴士|市バス/, mode: 'bus' },
 ];
-const OTHER = '#8A8177';      // 判斷不到（機場捷運、嵐電）
+const OTHER = '#8A8177';      // 判斷不到
 
 /** 這一段是哪家公司的車 → 顏色。
-    地鐵、公車看交通方式就知道；電車先看標題、再看說明，說明裡有好幾家時（「搭京阪；不想走就市巴士」）用最先寫到的 */
+    地鐵、公車、嵐電看交通方式就知道；電車先看標題、再看說明，說明裡有好幾家時（「搭京阪；不想走就市巴士」）用最先寫到的 */
 export function lineColor(mode, ...texts) {
   const sure = LINES.find(l => l.mode === mode);
   if (sure) return sure.color;

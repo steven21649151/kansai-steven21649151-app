@@ -391,7 +391,7 @@ const ticketAttr = (nav, ...args) => ` kippu${nav ? '' : ' no-nav'}" style="--li
 // 純通勤（transit、不是 asCard）：不做成卡，一行字＋下一行小字 detail
 function renderCommute(it, ctx, nowInfo) {
   const t = escapeHtml(it.time || '');
-  const ride = isRide(it.transit?.mode);
+  const ride = isRide(it.transit?.mode);         // 沒有交通方式的（置物櫃寄行李）不標「電車」
   const words = phraseWrap(it.title || '');      // 太長要換行時，不要把「清水五條」切開
   const title = ride ? thinArrow(words) : words;
   const detail = it.transit?.detail
@@ -413,7 +413,7 @@ function renderCommute(it, ctx, nowInfo) {
       <div class="tl-time num">${t}</div>
       <div class="tl-rail" aria-hidden="true"><i></i></div>
       <div class="tl-body">
-        <div class="mv-line${ride ? ticketAttr(nav, it.transit.mode, it.title, it.transit.detail) : ''}">${ride ? ticketHead(it.transit.mode) : modeCap(it.transit?.mode)}<b class="mv-title">${title}</b>${tag}${meta}${nav}</div>
+        <div class="mv-line${ride ? ticketAttr(nav, it.transit.mode, it.title, it.transit.detail) : ''}">${ride ? ticketHead(it.transit.mode) : (it.transit?.mode ? modeCap(it.transit.mode) : '')}<b class="mv-title">${title}</b>${tag}${meta}${nav}</div>
         ${detail ? `<div class="mv-detail">${detail}</div>` : ''}
       </div>
     </div>
