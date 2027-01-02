@@ -3,6 +3,8 @@
 // - 存在 store 的 "stamps"（以景點 id 為鍵，值是蓋章時間），晴天版、雨天版共用
 // - 出發前蓋的是「試蓋」，另外存在 "stamps.trial"、顏色比較淡，3/1 起自動作廢，正式的集印帳從空白開始
 // - 住宿和航班沒有印
+// - 印有兩種：時間軸、景點頁、集印帳上的小印是 shuinSvg（圓形朱印，印文＝景點名前 2～4 字）；
+//   大張紀念頁和存成的圖片是 sealSvg／drawSeal（五種形狀、兩個字），因為上面還要疊毛筆大字
 import { store } from './store.js';
 import { escapeHtml } from './md.js';
 import { fx, buzz } from './fx.js';
@@ -14,21 +16,22 @@ const KEY = 'stamps', TRIAL = 'stamps.trial';
 
 // seal：印面兩個字；shape：c 圓（寺社）s 方（吃）p 梅花 h 六角（館、城）o 橢圓（動物、自然）
 // brush：大張紀念頁的毛筆字，| 換行（由右往左）；note：右上角的小字
+// face：小印上的字（2～4 個）。沒寫就取景點名前 4 個字，會切得不自然的才寫
 const TEMPLE = '奉拝', FOOD = 'ごちそうさま', HERE = '参上';
 export const STAMPS = {
   'namba-yasaka':   { seal: '獅子', shape: 'c', note: TEMPLE, brush: '難波|八阪神社' },
-  'doguyasuji':     { seal: '道具', shape: 'h', note: HERE, brush: '千日前|道具屋筋' },
+  'doguyasuji':     { seal: '道具', face: '千日前', shape: 'h', note: HERE, brush: '千日前|道具屋筋' },
   'dotonbori':      { seal: '道頓', shape: 'o', note: HERE, brush: '道頓堀' },
-  'fukutaro':       { seal: '葱焼', shape: 's', note: FOOD, brush: '福太郎' },
-  'osakajo-plum':   { seal: '梅林', shape: 'p', note: HERE, brush: '大阪城|梅林' },
-  'osakajo-tenshukaku': { seal: '天守', shape: 'h', note: HERE, brush: '大阪城|天守閣' },
-  'tennoji-zoo':    { seal: '動物', shape: 'o', note: HERE, brush: '天王寺|動物園' },
+  'fukutaro':       { seal: '葱焼', face: '福太郎', shape: 's', note: FOOD, brush: '福太郎' },
+  'osakajo-plum':   { seal: '梅林', face: '大阪城', shape: 'p', note: HERE, brush: '大阪城|梅林' },
+  'osakajo-tenshukaku': { seal: '天守', face: '天守閣', shape: 'h', note: HERE, brush: '大阪城|天守閣' },
+  'tennoji-zoo':    { seal: '動物', face: '天王寺', shape: 'o', note: HERE, brush: '天王寺|動物園' },
   'usamitei':       { seal: '狐麺', shape: 's', note: FOOD, brush: 'うさみ亭' },
   'kaiyukan':       { seal: '鯨鯊', shape: 'o', note: HERE, brush: '海遊館' },
-  'hozenji':        { seal: '水掛', shape: 'c', note: TEMPLE, brush: '水掛|不動尊' },
-  'rikusui':        { seal: '寿司', shape: 's', note: FOOD, brush: 'りくすい' },
+  'hozenji':        { seal: '水掛', face: '法善寺', shape: 'c', note: TEMPLE, brush: '水掛|不動尊' },
+  'rikusui':        { seal: '寿司', face: 'りくすい', shape: 's', note: FOOD, brush: 'りくすい' },
   'nara-park':      { seal: '神鹿', shape: 'o', note: HERE, brush: '奈良公園' },
-  'todaiji':        { seal: '大佛', shape: 'c', note: TEMPLE, brush: '東大寺|大仏殿' },
+  'todaiji':        { seal: '大佛', face: '東大寺', shape: 'c', note: TEMPLE, brush: '東大寺|大仏殿' },
   'shizuka':        { seal: '釜飯', shape: 's', note: FOOD, brush: '志津香' },
   'kasuga-taisha':  { seal: '春日', shape: 'c', note: TEMPLE, brush: '春日大社' },
   'narahaku':       { seal: '水取', shape: 'h', note: HERE, brush: '奈良|博物館' },
@@ -44,18 +47,18 @@ export const STAMPS = {
   'nishiki':        { seal: '錦市', shape: 'h', note: HERE, brush: '錦市場' },
   'aburiya':        { seal: '燒肉', shape: 's', note: FOOD, brush: 'あぶりや' },
   'bamboo':         { seal: '竹林', shape: 'o', note: HERE, brush: '嵐山|竹林' },
-  'tenryuji':       { seal: '天龍', shape: 'c', note: TEMPLE, brush: '天龍寺' },
+  'tenryuji':       { seal: '天龍', face: '天龍寺', shape: 'c', note: TEMPLE, brush: '天龍寺' },
   'togetsukyo':     { seal: '渡月', shape: 'o', note: HERE, brush: '渡月橋' },
-  'kitano':         { seal: '天神', shape: 'p', note: TEMPLE, brush: '北野|天満宮' },
+  'kitano':         { seal: '天神', face: '北野', shape: 'p', note: TEMPLE, brush: '北野|天満宮' },
   'sakuraiya':      { seal: '湯葉', shape: 's', note: FOOD, brush: '桜井屋' },
   'kinkakuji':      { seal: '金閣', shape: 'c', note: TEMPLE, brush: '金閣寺' },
-  'toji':           { seal: '東寺', shape: 'c', note: TEMPLE, brush: '東寺' },
+  'toji':           { seal: '東寺', face: '東寺', shape: 'c', note: TEMPLE, brush: '東寺' },
   'genpin-karasuma': { seal: '河豚', shape: 's', note: FOOD, brush: '玄品' },
   'kyoto-aquarium': { seal: '山椒', shape: 'o', note: HERE, brush: '京都|水族館' },
-  'byodoin':        { seal: '鳳凰', shape: 'c', note: TEMPLE, brush: '平等院' },
-  'ujigami':        { seal: '最古', shape: 'c', note: TEMPLE, brush: '宇治上|神社' },
+  'byodoin':        { seal: '鳳凰', face: '平等院', shape: 'c', note: TEMPLE, brush: '平等院' },
+  'ujigami':        { seal: '最古', face: '宇治上', shape: 'c', note: TEMPLE, brush: '宇治上|神社' },
   'nakamura-tokichi': { seal: '抹茶', shape: 's', note: FOOD, brush: '中村藤吉' },
-  'kyoto-omiyage':  { seal: '伴手', shape: 'h', note: HERE, brush: '京みやげ' },
+  'kyoto-omiyage':  { seal: '伴手', face: '京都站', shape: 'h', note: HERE, brush: '京みやげ' },
 };
 
 /* ---------- 讀寫 ---------- */
@@ -92,7 +95,7 @@ const PATHS = {
 };
 const INNER = { c: .86, s: .84, h: .84, o: .85, p: .82 };
 function rng(id) { let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return () => ((h = (h * 1103515245 + 12345) >>> 0) / 4294967296); }
-export const tiltOf = (id) => Math.round((rng(id)() * 18 - 9) * 10) / 10;
+export const tiltOf = (id) => Math.round((rng(id)() * 16 - 8) * 10) / 10;      // -8°～8°，同一個景點永遠一樣
 const solid = (d) => d.note !== FOOD;                     // 寺社、景點＝紅底白字；吃的＝白底紅字
 
 // 印泥沒沾勻的小白點：多半在邊緣，每一枚固定長一樣
@@ -113,14 +116,48 @@ export function sealSvg(id, size = 40) {
     ${flecks(id).map(([x, y, r]) => `<circle class="sl-f" cx="${x}" cy="${y}" r="${r}"/>`).join('')}</svg>`;
 }
 
+/* ---------- 小印：像真的御朱印 ---------- */
+// 印文：景點名去掉括號和補充後的前 2～4 個字，寧可少放字也不用「…」
+export function faceText(id, name) {
+  const t = STAMPS[id]?.face || shortName(name || '').split(/\s/)[0] || STAMPS[id]?.seal || '印';
+  return [...t].slice(0, 4);
+}
+// 每個字的位置（44×44 畫布）：2、3 字一行直書；4 字排兩行，由右往左讀
+const SPOTS = {
+  1: [20, [[22, 22]]],
+  2: [14.5, [[22, 14.6], [22, 29.4]]],
+  3: [11, [[22, 11], [22, 22], [22, 33]]],
+  4: [12.5, [[28.4, 15.6], [28.4, 28.6], [15.6, 15.6], [15.6, 28.6]]],
+};
+export function shuinSvg(id, name, size = 44) {
+  const t = faceText(id, name);
+  const [fs, pos] = SPOTS[t.length];
+  inkFilter();
+  return `<svg class="shuin" viewBox="0 0 44 44" width="${size}" height="${size}" aria-hidden="true" focusable="false">
+    <g filter="url(#shuin-ink)"><circle class="sh-a" cx="22" cy="22" r="22"/><circle class="sh-b" cx="22" cy="22" r="19.2"/></g>
+    ${t.map((c, i) => `<text class="sh-t" x="${pos[i][0]}" y="${pos[i][1]}" font-size="${fs}" dy=".36em">${escapeHtml(c)}</text>`).join('')}
+    ${flecks(id).map(([x, y, r]) => `<circle class="sh-f" cx="${Math.round((x - 32) * 7 + 220) / 10}" cy="${Math.round((y - 32) * 7 + 220) / 10}" r="${Math.round(r * 6) / 10}"/>`).join('')}</svg>`;
+}
+// 邊緣像墨沒印滿：整頁共用一個 SVG 濾鏡（不能用 display:none 藏，有些瀏覽器會讓濾鏡失效）
+function inkFilter() {
+  if (document.getElementById('shuin-ink')) return;
+  document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="shuin-ink" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`);
+}
+/** 印下面的小字：蓋章日期（3/4）；舊資料讀不出日期就寫「已蓋」 */
+export function stampDate(at) {
+  const d = new Date(at);
+  return typeof at === 'string' && !Number.isNaN(d.getTime()) ? `${d.getMonth() + 1}/${d.getDate()}` : '已蓋';
+}
+
 /** 蓋印位：行程卡時間下面的小格；big＝集印帳裡的大格 */
-// 圓圈裡是「印」或蓋好的印，下面一行小字說明按了會怎樣
-const face = (id, on, big) => `<span class="st-c">${on ? sealSvg(id, big ? 60 : 40) : '<span class="st-e" aria-hidden="true">印</span>'}</span><span class="st-l">${on ? '看印' : '蓋章'}</span>`;
+// 圓圈裡是「印」或蓋好的印，下面一行小字：還沒蓋寫「蓋章」，蓋好寫日期
+const face = (id, name, at, big) => `<span class="st-c">${at ? shuinSvg(id, name, big ? 62 : 44) : '<span class="st-e" aria-hidden="true">印</span>'}</span><span class="st-l${at ? ' num' : ''}">${at ? stampDate(at) : '蓋章'}</span>`;
 export function stampSlot(id, name, { big = false } = {}) {
   if (!STAMPS[id]) return '';
-  const on = !!allStamps()[id];
+  const at = allStamps()[id];
+  const on = !!at;
   const cls = ['stamp-slot', big && 'big', on && 'on', isTrial() && 'trial'].filter(Boolean).join(' ');
-  return `<button type="button" class="${cls}" data-stamp="${escapeHtml(id)}" data-name="${escapeHtml(name || '')}" style="--tilt:${tiltOf(id)}deg" aria-label="${on ? '看印章' : '蓋印章'}：${escapeHtml(name || '')}">${face(id, on, big)}</button>`;
+  return `<button type="button" class="${cls}" data-stamp="${escapeHtml(id)}" data-name="${escapeHtml(name || '')}" style="--tilt:${tiltOf(id)}deg" aria-label="${on ? '看印章' : '蓋印章'}：${escapeHtml(name || '')}">${face(id, name, at, big)}</button>`;
 }
 
 /* ---------- 蓋章 ---------- */
@@ -140,13 +177,13 @@ function press(btn, id) {
   putStamp(id, true);
   btn.classList.add('on', 'is-new');
   btn.setAttribute('aria-label', `看印章：${btn.dataset.name || ''}`);
-  btn.innerHTML = face(id, true, btn.classList.contains('big'));
-  setTimeout(() => btn.classList.remove('is-new'), 900);
-  buzz([0, 90, 22]);
+  btn.innerHTML = face(id, btn.dataset.name, allStamps()[id] || new Date().toISOString(), btn.classList.contains('big'));
+  setTimeout(() => btn.classList.remove('is-new'), 400);
+  buzz(12);
   const r = btn.getBoundingClientRect();
   const row = btn.closest('.tl-row')?.querySelector('.card');
   if (row && fx.at('b')) { row.classList.add('thump'); setTimeout(() => row.classList.remove('thump'), 500); }
-  setTimeout(() => flurry(fx.at('c') ? 16 : 7, { x: r.left + r.width / 2, y: r.top + r.height / 2 }), fx.at('b') ? 170 : 60);
+  setTimeout(() => flurry(fx.at('c') ? 16 : 7, { x: r.left + r.width / 2, y: r.top + r.height / 2 }), 150);
 
   const day = (ctx.data.days || []).find(d => stopsOfDay(d).includes(id));
   const stops = day ? stopsOfDay(day) : [];
@@ -164,7 +201,7 @@ function remove(id) {
   document.querySelectorAll(`[data-stamp="${CSS.escape(id)}"]`).forEach(b => {
     b.classList.remove('on');
     b.setAttribute('aria-label', `蓋印章：${b.dataset.name || ''}`);
-    b.innerHTML = face(id, false, b.classList.contains('big'));
+    b.innerHTML = face(id, b.dataset.name, null, b.classList.contains('big'));
   });
   window.dispatchEvent(new CustomEvent('stamped', { detail: { id, on: false } }));
 }
