@@ -5,6 +5,7 @@
 :root {
   --brush: 'YujiBoku', 'WenKaiTC', 'Kaiti TC', 'DFKai-SB', serif;
   --shu-ink: #C4283B;         /* 朱泥 */
+  --st-ghost: rgba(200, 50, 60, .55);   /* 還沒蓋：淡淡的「印」 */
   --washi: #FFFBF3;           /* 紀念頁、籤紙：深色模式也是紙的顏色 */
   --washi-ink: #2A2424;
   --washi-line: #E2D2BF;
@@ -23,10 +24,17 @@
 .seal.solid .sl-b { stroke: var(--bg); }
 .seal.solid .sl-t { fill: var(--bg); }
 
+/* 小印（v1.10.0）：像真的御朱印。顏色白天、夜櫻都一樣，是印泥的顏色 */
+.shuin { display: block; flex: none; overflow: visible; }
+.shuin .sh-a { fill: #C8323C; }
+.shuin .sh-b { fill: none; stroke: #FFF8EE; stroke-width: 2; }
+.shuin .sh-t { fill: #FFF; font-family: var(--serif); font-weight: 700; text-anchor: middle; }
+.shuin .sh-f { fill: #FFF8EE; opacity: .85; }
+
 /* ---------- 蓋印位：行程卡時間下面 ---------- */
 .stamp-slot {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
-  width: 44px; min-height: 58px;
+  width: 44px; min-height: 62px;
   margin: 8px 0 0 auto; padding: 0;
   border: 0; background: transparent;
   color: var(--mut);
@@ -35,15 +43,15 @@
 .stamp-slot .st-c {
   position: relative;
   display: flex; align-items: center; justify-content: center;
-  width: 40px; height: 40px;
-  border: 1.5px dashed color-mix(in srgb, var(--mut) 48%, transparent);
+  width: 44px; height: 44px;
+  border: 1.5px dashed rgba(200, 50, 60, .35);
   border-radius: 50%;
 }
 .stamp-slot .st-l { font: 600 var(--f-pill)/1.2 var(--sans); }
-.stamp-slot .st-e { font-family: var(--dis); font-size: var(--f-s); line-height: 1; transform: rotate(var(--tilt, 0deg)); }
+.stamp-slot .st-e { font-family: var(--serif); font-weight: 600; font-size: var(--f-m); line-height: 1; color: var(--st-ghost); transform: rotate(var(--tilt, 0deg)); }
 .stamp-slot.on .st-c { border-color: transparent; }
-.stamp-slot.on .seal { transform: rotate(var(--tilt, 0deg)); }
-.stamp-slot.trial .seal { opacity: .72; }
+.stamp-slot .shuin { transform: rotate(var(--tilt, 0deg)); }
+.stamp-slot.trial .shuin { opacity: .9; }      /* 試蓋淡一點；再淡白字就看不清楚 */
 .stamp-slot.big { width: 64px; margin: 0 auto; }
 .stp-day .st-l { display: none; }      /* 集印帳整頁都是印，下面已經有景點名 */
 .stamp-slot.big .st-c { width: 64px; height: 64px; }
@@ -51,23 +59,21 @@
 .spot-header.has-stamp { position: relative; padding-right: 76px; min-height: 100px; }
 .spot-header .stamp-slot { position: absolute; right: 0; top: 14px; margin: 0; }
 html:not([data-fx="off"]) .stamp-slot:active .st-c { transform: scale(.88); }
-html:not([data-fx="off"]) .stamp-slot.is-new .seal { animation: seal-soft .28s var(--e-out) both; }
-:is([data-fx="b"], [data-fx="c"]) .stamp-slot.is-new .seal { animation: seal-hit .46s cubic-bezier(.3, 0, .3, 1) both; }
-:is([data-fx="b"], [data-fx="c"]) .stamp-slot.is-new .st-c::after {
-  content: ""; position: absolute; inset: 2px; border-radius: 50%;
-  border: 2px solid var(--shu-ink);
-  animation: seal-ring .6s ease-out .2s both;
+/* 蓋下去：印從大縮到定位（260ms），周圍一圈很淡的朱色暈開 10px（300ms）。
+   暈開用放大的圓做，不用 box-shadow，手機才不會每一格都重畫 */
+html:not([data-fx="off"]) .stamp-slot.is-new .shuin { animation: shuin-hit .26s ease-out both; }
+html:not([data-fx="off"]) .stamp-slot.is-new .st-c::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: rgba(200, 50, 60, .3);
+  animation: shuin-ring .3s ease-out both;
   pointer-events: none;
 }
-@keyframes seal-soft { from { transform: rotate(var(--tilt)) scale(1.25); opacity: 0 } }
-@keyframes seal-hit {
-  0% { transform: rotate(calc(var(--tilt) - 16deg)) translateY(-26px) scale(2.3); opacity: 0 }
-  30% { opacity: 1 }
-  46% { transform: rotate(var(--tilt)) scale(.86); }
-  62% { transform: rotate(var(--tilt)) scale(1.06); }
+@keyframes shuin-hit {
+  0% { transform: rotate(var(--tilt)) scale(1.35); opacity: 0 }
+  60% { transform: rotate(var(--tilt)) scale(.94); }
   100% { transform: rotate(var(--tilt)) scale(1); }
 }
-@keyframes seal-ring { from { transform: scale(.7); opacity: .7 } to { transform: scale(1.75); opacity: 0 } }
+@keyframes shuin-ring { from { transform: scale(1); opacity: 1 } to { transform: scale(1.46); opacity: 0 } }
 .card.thump { animation: thump .34s ease-out .17s; }
 @keyframes thump { 0%, 100% { transform: none } 25% { transform: translate(-1px, 2.5px) } 60% { transform: translate(.5px, -1px) } }
 
@@ -158,7 +164,6 @@ html:not([data-fx="off"]) .pg-b.pop { animation: bloom .7s var(--e-spring) .1s b
 .stp-day ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3) var(--s1); margin: 0; padding: 0; list-style: none; }
 .stp-day li { text-align: center; }
 .stp-day li > span { display: block; margin-top: var(--s1); font-size: var(--f-pill); line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
-.stp-day:nth-child(odd) .seal .sl-f, .stp-day:nth-child(odd) .seal.solid .sl-t { fill: var(--card); }
 .stp-foot { margin-top: var(--s3); line-height: 1.7; }
 
 /* ---------- 今日御神籤 ---------- */

@@ -48,7 +48,9 @@ GitHub Pages 是公開站，任何被 `git add` 進來的檔案都會公開。
 - 只有圖示的按鈕一律加 2～4 字短標籤，點擊範圍至少 44px（行程卡的 `.act`、交通列的 `.mapmini`、蓋印位的 `.st-l`）
 - 小工具頁的分組在 `js/views/tools.js` 的 `GROUPS`；頁首插畫是 `js/lib/panorama.js` 的 `toolsScene()`
 - `tools/make_washi.py`：產生 `img/washi-light.webp`、`img/washi-dark.webp`，要改紙紋濃淡才需要跑（要 pillow、numpy）；換了圖一樣要升版本號
-- `js/lib/icons.js`：全部圖示（內嵌 SVG 線條圖示）；畫面上殘留的 emoji 會被自動換成同一套圖示
+- `js/lib/icons.js`：圖示的入口 `ic()`；畫面上殘留的 emoji 會被自動換成同一套圖示
+- `js/lib/icons_brush.js`（v1.10.0 起）：自己畫的手繪和風圖示，主線 1.8＋加粗的幾筆 2.4。看得到的圖示都在這裡，少見的編輯、分享圖示才留在 `icons.js`
+- `css/kippu.css`、`js/lib/kippu.js`（v1.10.0 起）：電車、地鐵、公車、嵐電的列做成車票。**路線顏色和判斷規則只在 `kippu.js` 的 `LINES`**；走路、寄行李和說明灰字不在車票裡
 - `js/lib/art.js`：梅枝和每天最下面的小插圖
 
 ## 動態效果（v1.5.0 起）
@@ -95,6 +97,7 @@ GitHub Pages 是公開站，任何被 `git add` 進來的檔案都會公開。
 ### 集印帳與御神籤
 
 - 每一站左邊時間下面有一個蓋印位，點一下蓋印，再點一次看紀念頁（可以存成圖片）。印文、形狀、毛筆字在 `js/lib/stamps.js` 的 `STAMPS`，key 是景點 id；**行程換景點時記得補一枚**
+- 時間軸、景點頁、集印帳上的小印（v1.10.0 起）是圓形朱印，印文取景點名前 2～4 字（切得不自然就在 `STAMPS` 寫 `face`），下面寫蓋章日期；大張紀念頁維持原本兩字、五種形狀的印
 - 3/1 以前是試蓋（`stamps.trial`），出發那天自動清空，正式的記在 `stamps`
 - 御神籤一天一支（`js/lib/omikuji.js`，沒有凶），小任務會依當天行程和晴雨版本挑；結過的籤掛在集印帳的梅枝上
 - 「一鍵匯出全部」的 `設定.json` 會一起帶走集印帳、御神籤和動態等級
@@ -106,7 +109,7 @@ GitHub Pages 是公開站，任何被 `git add` 進來的檔案都會公開。
 - 標題、分頁、時段、對話框、手帳疊字：霞鶩文楷 TC，拆成兩份：`wenkai-tc-*-core.woff2` 是畫面上真的會出現的字（開 App 就載），
   `wenkai-tc-*-ext.woff2` 是其餘 Big5 常用字（手帳打字用到才載）。哪些字屬於哪一份寫在 `css/fonts.css`，由腳本產生
 - 內文：Noto Sans TC（`noto-sans-tc-*.woff2`，只含 App 用到的字），日文漢字（焼、桜、横…）從 Noto Sans JP 補（`noto-sans-jp-*.woff2`）
-- 每日標題、「關西六日」、時段短冊、小工具頁的分組短冊和標題：Noto Serif TC（`noto-serif-*.woff2`）
+- 每日標題、「關西六日」、時段短冊、小工具頁的分組短冊和標題、車票站名、小印印文：Noto Serif TC（`noto-serif-*.woff2`；昼、乗、桜等日文字形從 Noto Serif JP 補）
 - 集印帳、御神籤、開場的毛筆字：Yuji Boku（`yuji-boku-400.woff2`，只含 `brush: '…'` 用到的字）
 - 數字、時間、金額：Outfit（`outfit-*.woff2`）
 

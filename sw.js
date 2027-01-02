@@ -8,7 +8,7 @@
 // 唯一會讓瀏覽器重跑 install、重抓資源的觸發點——沒 bump 就會拿舊快取。
 // 新增或替換 photos/ 裡的照片也要 bump APP_VERSION，舊照片才會被換掉。
 
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 const CACHE_SHELL = `kansai-shell-v${APP_VERSION}`;
 const CACHE_DATA = `kansai-data-v${APP_VERSION}`;
 
@@ -28,6 +28,7 @@ const SHELL_ASSETS = [
   './css/motion.css',
   './css/toys.css',
   './css/play.css',
+  './css/kippu.css',
   './css/washi.css',
   './img/washi-light.webp',
   './img/washi-dark.webp',
@@ -57,6 +58,8 @@ const SHELL_ASSETS = [
   './js/lib/migrate.js',
   './js/lib/budget.js',
   './js/lib/icons.js',
+  './js/lib/icons_brush.js',
+  './js/lib/kippu.js',
   './js/lib/nobreak.js',
   './js/lib/art.js',
   './js/lib/fx.js',

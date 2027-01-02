@@ -1,12 +1,12 @@
 /* ============================================================
    明朝體標題＋和紙短冊分隔（點子 3，v1.4.0）
    只改外觀：Noto Serif TC（600、700，fonts/ 子集，只含用到的字）只給
-   ①每天大卡片標題 ②頂部「關西六日」③時段短冊（朝・昼・午後・夜）；其餘維持原字型。
+   ①每天大卡片標題 ②頂部「關西六日」③時段短冊（朝・昼・午後・夜）
+   ④小工具頁的標題 ⑤車票上的站名 ⑥小印的印文（④之後加的）；其餘維持原字型。
    ============================================================ */
 @font-face { font-family: 'NotoSerifTCLocal'; font-weight: 600; font-style: normal; font-display: swap; src: url('../fonts/noto-serif-tc-600.woff2') format('woff2'); }
 @font-face { font-family: 'NotoSerifTCLocal'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/noto-serif-tc-700.woff2') format('woff2'); }
-/* 「昼」是日文字形，Noto Serif TC 沒有，從 Noto Serif JP 補這一個字 */
-@font-face { font-family: 'NotoSerifJPLocal'; font-weight: 600 700; font-style: normal; font-display: swap; src: url('../fonts/noto-serif-jp-600.woff2') format('woff2'); unicode-range: U+663C; }
+/* Noto Serif TC 沒有的日文字形（昼、乗、桜…）用 NotoSerifJPLocal 補，在 css/fonts.css（tools/subset_fonts.py 產生） */
 
 :root {
   --serif: "NotoSerifTCLocal", "NotoSerifJPLocal", "Noto Serif TC", "Songti TC", "PMingLiU", serif;

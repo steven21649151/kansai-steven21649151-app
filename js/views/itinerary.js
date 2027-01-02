@@ -9,6 +9,7 @@ import { canLinkCard, setPlan } from '../lib/plan.js';
 import { wxSlot, refreshWeather, refreshClimate, repaint as repaintWeather } from '../lib/weather.js';
 import { renderDayMoney, renderHeroTotal } from '../lib/budget.js';
 import { ic, KIND_ICON, MODE, settleIcons } from '../lib/icons.js';
+import { isRide, lineColor, thinArrow } from '../lib/kippu.js';
 import { dayArt, plumBranch } from '../lib/art.js';
 import { stampSlot } from '../lib/stamps.js';
 import { kujiButton } from '../lib/omikuji.js';
@@ -383,10 +384,16 @@ function navBtn(query, mode) {
   return `<a class="mapmini" href="${mapsUrl(query, mode)}" target="_blank" rel="noopener" aria-label="用 Google Maps 導航">${ic('map')}<span>導航</span></a>`;
 }
 
+// 搭車的列做成車票（css/kippu.css）：上排交通方式和「乗車券」、中間 A → B、下排票價，右邊撕票線外是導航
+const ticketHead = (mode) => `<span class="kp-top">${modeCap(mode)}<span class="kp-k" aria-hidden="true">乗車券</span></span>`;
+const ticketAttr = (nav, ...args) => ` kippu${nav ? '' : ' no-nav'}" style="--line-c:${lineColor(...args)}`;
+
 // 純通勤（transit、不是 asCard）：不做成卡，一行字＋下一行小字 detail
 function renderCommute(it, ctx, nowInfo) {
   const t = escapeHtml(it.time || '');
-  const title = phraseWrap(it.title || '');      // 太長要換行時，不要把「清水五條」切開
+  const ride = isRide(it.transit?.mode);         // 沒有交通方式的（置物櫃寄行李）不標「電車」
+  const words = phraseWrap(it.title || '');      // 太長要換行時，不要把「清水五條」切開
+  const title = ride ? thinArrow(words) : words;
   const detail = it.transit?.detail
     ? mdInline(it.transit.detail)
     : (it.transit?.minutes ? `${it.transit.minutes} 分` : '');
@@ -406,7 +413,7 @@ function renderCommute(it, ctx, nowInfo) {
       <div class="tl-time num">${t}</div>
       <div class="tl-rail" aria-hidden="true"><i></i></div>
       <div class="tl-body">
-        <div class="mv-line">${modeCap(it.transit?.mode)}<b class="mv-title">${title}</b>${tag}${meta}${nav}</div>
+        <div class="mv-line${ride ? ticketAttr(nav, it.transit.mode, it.title, it.transit.detail) : ''}">${ride ? ticketHead(it.transit.mode) : (it.transit?.mode ? modeCap(it.transit.mode) : '')}<b class="mv-title">${title}</b>${tag}${meta}${nav}</div>
         ${detail ? `<div class="mv-detail">${detail}</div>` : ''}
       </div>
     </div>
@@ -419,12 +426,14 @@ function renderTransit(t, destSpot) {
   const nav = destSpot?.mapQuery ? navBtn(destSpot.mapQuery, t.mode) : '';
   const costText = t.cost ? yenRange(t.cost) : '';
   const pay = renderPayChip(t.pay);
+  const ride = isRide(t.mode);
+  const text = ride ? thinArrow(mdInline(body)) : mdInline(body);
   return `
     <div class="tl-row move transit-row">
       <div class="tl-time"></div>
       <div class="tl-rail" aria-hidden="true"><i></i></div>
       <div class="tl-body">
-        <div class="mv-line">${modeCap(t.mode)}<span class="mv-text">${mdInline(body)}</span>${(costText || pay) ? `<span class="meta">${costText ? `<span class="cost num nw">${costText}</span>` : ''}${pay}</span>` : ''}${nav}</div>
+        <div class="mv-line${ride ? ticketAttr(nav, t.mode, body) : ''}">${ride ? ticketHead(t.mode) : modeCap(t.mode)}<span class="mv-text">${text}</span>${(costText || pay) ? `<span class="meta">${costText ? `<span class="cost num nw">${costText}</span>` : ''}${pay}</span>` : ''}${nav}</div>
       </div>
     </div>
   `;

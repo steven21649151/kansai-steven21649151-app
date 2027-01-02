@@ -1,0 +1,73 @@
+/* ============================================================
+   交通列的車票（切符，v1.10.0）
+   只有搭車的列（電車、地鐵、公車、嵐電）；走路和寄行李照舊，說明的灰字在車票外面。
+   左邊 6px 是路線色條（--line-c，js/lib/kippu.js 判斷），右邊撕票線＋上下兩個半圓缺口，線外是導航按鈕。
+   缺口是用遮罩真的挖掉的，不是蓋一個同色的圓，所以後面是什麼底色都不會露出來。
+   ============================================================ */
+:root {
+  --kp-bg: #F6EFE0;
+  --kp-line: rgba(90, 60, 50, .18);
+  --kp-dash: rgba(90, 60, 50, .25);
+  --kp-mut: #6F665C;            /* 「乗車券」：規格 #8A8177 在票面上對比只有 3.3，同色系加深到 5 */
+  --kp-stub: 56px;              /* 撕票線右邊的寬度 */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --kp-bg: #3A322B; --kp-line: rgba(255, 236, 214, .16); --kp-dash: rgba(255, 236, 214, .28); --kp-mut: #BDAE9E; }
+}
+:root[data-theme="dark"] { --kp-bg: #3A322B; --kp-line: rgba(255, 236, 214, .16); --kp-dash: rgba(255, 236, 214, .28); --kp-mut: #BDAE9E; }
+
+.mv-line.kippu {
+  --cut: calc(100% - var(--kp-stub));                       /* 撕票線的位置 */
+  box-sizing: border-box;
+  align-content: center;
+  min-height: 60px;
+  padding: 7px calc(var(--kp-stub) + 10px) 8px 18px;        /* 左：色條 6＋留白 12 */
+  border: 1px solid var(--kp-line);
+  border-radius: 6px;
+  /* 由上到下：上下缺口的細邊、路線色條、票面 */
+  background:
+    radial-gradient(circle at var(--cut) 0, transparent 4.5px, var(--kp-dash) 5px 5.8px, transparent 6.3px),
+    radial-gradient(circle at var(--cut) 100%, transparent 4.5px, var(--kp-dash) 5px 5.8px, transparent 6.3px),
+    linear-gradient(90deg, var(--line-c) 6px, transparent 6px),
+    var(--kp-bg);
+  background-origin: border-box;
+  background-clip: border-box;
+  -webkit-mask:
+    radial-gradient(circle at var(--cut) 0, transparent 4.8px, #000 5.2px) top / 100% 51% no-repeat,
+    radial-gradient(circle at var(--cut) 100%, transparent 4.8px, #000 5.2px) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at var(--cut) 0, transparent 4.8px, #000 5.2px) top / 100% 51% no-repeat,
+    radial-gradient(circle at var(--cut) 100%, transparent 4.8px, #000 5.2px) bottom / 100% 51% no-repeat;
+}
+/* 撕票線 */
+.kippu::after {
+  content: "";
+  position: absolute; top: 8px; bottom: 8px; left: calc(var(--cut) - 1px);
+  border-left: 2px dashed var(--kp-dash);
+  pointer-events: none;
+}
+.kippu.no-nav { --kp-stub: 18px; }
+
+.kippu .kp-top { flex: 0 0 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.kippu .kp-k { font-family: var(--serif); font-size: 10px; font-weight: 600; line-height: 1; letter-spacing: .1em; color: var(--kp-mut); white-space: nowrap; }
+.kippu :is(.mv-title, .mv-text) { flex: 0 1 auto; min-width: 0; font-family: var(--serif); font-weight: 600; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.kippu .mv-text b { font-weight: 600; }
+.kippu .meta { flex: 0 0 100%; }
+.kippu .pill ~ .meta { flex-basis: auto; }
+.kippu .cost { font-size: var(--f-s); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+
+/* 細長箭頭：字還在（複製、朗讀都一樣），畫面上改用畫的 */
+.kp-arr { font-size: 0; }
+.kp-arr::before {
+  content: "";
+  display: inline-block;
+  width: 22px; height: 8px; margin: 0 1px;
+  vertical-align: 3px;
+  background: var(--ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 8' fill='none' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 4.2h19.8M17.3 1.3c.9 1.300 2 2.300 3.500 2.900-1.500.5-2.700 1.300-3.600 2.500'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 8' fill='none' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 4.2h19.8M17.3 1.3c.9 1.300 2 2.300 3.500 2.900-1.500.5-2.700 1.300-3.600 2.500'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* 導航鈕放在票根正中間；用 inset＋auto margin 置中，不用 translate（按下去的縮小動畫會蓋掉 transform） */
+.kippu > .mapmini { top: 0; bottom: 0; right: 5px; margin: auto 0; }
+.commute .kippu + .mv-detail { margin-top: 6px; }
