@@ -1,8 +1,8 @@
 {
  "_meta": {
   "version": "1.0",
-  "updated": "2026-12-25",
-  "source": "3月出國/10_詳細行程_v10.md（12/25 版，依 12_行程優化_1225）",
+  "updated": "2027-01-01",
+  "source": "3月出國/10_詳細行程_v11.md（1/1 版，依 12_行程優化_0101）",
   "note": "六天行程骨架。items 用 spotId 參照 spots.json；用 guideId 參照 guides.json。",
   "kind": "flight｜transit｜meal｜sight｜shopping｜hotel｜free",
   "status": "fixed｜pick｜normal — 資料層分類，UI 不會顯示文字",
@@ -12,15 +12,15 @@
   "booking": "booking.packId：對應 packing.json 的待辦 id，打勾＝已訂（A3）"
  },
  "budget": {
-  "totalTwd": 39000,
-  "asOf": "2026-12-18",
-  "source": "3月出國/10_詳細行程_v9.md「04 預算 · 總預算」（¥1≈NT$0.21）",
+  "totalTwd": 38800,
+  "asOf": "2027-01-01",
+  "source": "3月出國/10_詳細行程_v11.md「04 預算 · 總預算」（¥1≈NT$0.21）",
   "note": "prepaid＝出發前就付掉的（機票、飯店），其餘是在日本當地花的。改行程時一起改這裡。",
   "lines": [
    {
-    "label": "機票（華航早班含 23kg，還沒買）",
+    "label": "機票（華航 09:45 去＋14:30 回，含 23kg，還沒買）",
     "short": "機票",
-    "twd": 15200,
+    "twd": 15300,
     "prepaid": true
    },
    {
@@ -34,8 +34,8 @@
     "twd": 320
    },
    {
-    "label": "餐費（≈¥42,050）",
-    "twd": 8830
+    "label": "餐費（≈¥40,550）",
+    "twd": 8520
    },
    {
     "label": "交通",
@@ -1196,10 +1196,10 @@
    "weekday": "五",
    "kanji": "伍",
    "title": "嵐山早晨 · 北野梅苑 · 金閣寺 · 東寺",
-   "summary": "一早搭 JR 到嵯峨嵐山，8 點前走竹林小徑，接著天龍寺庭園、渡月橋。搭嵐電到北野天滿宮看梅苑，午餐桜井屋湯豆腐，下午金閣寺，回京都站後去東寺看平常不開放的五重塔初層。晚餐在京都站隨便吃。",
+   "summary": "一早搭 JR 到嵯峨嵐山，8 點前走竹林小徑，接著天龍寺庭園、渡月橋。搭嵐電到北野天滿宮看梅苑，午餐桜井屋湯豆腐，下午金閣寺，回京都站後去東寺看平常不開放的五重塔初層。傍晚在京都站買伴手禮，晚餐去玄品吃河豚套餐。",
    "costEstimate": {
-    "min": 15000,
-    "max": 17300
+    "min": 19000,
+    "max": 22300
    },
    "tipIds": [
     "tp-bus",
@@ -1460,17 +1460,36 @@
     {
      "id": "d5-14",
      "time": "16:50",
-     "endTime": "18:10",
+     "endTime": "17:05",
      "segment": "afternoon",
-     "kind": "hotel",
+     "kind": "transit",
      "status": "normal",
-     "title": "走回飯店休息",
-     "mapQuery": "ホテル法華クラブ京都",
+     "title": "走回京都站",
      "transit": {
       "mode": "walk",
-      "detail": "約 20 分",
-      "minutes": 20
-     }
+      "detail": "東寺走到京都站八條口約 15 分",
+      "minutes": 15
+     },
+     "mapQuery": "京都駅"
+    },
+    {
+     "id": "d6-08",
+     "time": "17:05",
+     "endTime": "18:10",
+     "segment": "afternoon",
+     "kind": "shopping",
+     "status": "normal",
+     "title": "伴手禮採購（京都站），買完放回飯店",
+     "spotId": "kyoto-omiyage",
+     "cost": {
+      "min": 4000,
+      "max": 5000
+     },
+     "tips": [
+      "京都站「おみやげ街道」7:30–22:00，可免稅、可刷卡",
+      "結帳前說「免税でお願いします」，要帶**護照**",
+      "買完先放回飯店，18:15 再出門吃晚餐"
+     ]
     },
     {
      "id": "d5-15",
@@ -1537,11 +1556,11 @@
    "date": "2027-03-06",
    "weekday": "六",
    "kanji": "陸",
-   "title": "宇治平等院 · 伴手禮 · 回台",
-   "summary": "退房寄行李，搭 JR 到宇治，8:45 一開門就去排平等院鳳凰堂內部參觀券；出來走朝霧橋去世界遺產宇治上神社和宇治神社，再逛表參道、11:00 在中村藤吉吃抹茶甜點。中午回京都站吃飯、買伴手禮，16:22 搭 HARUKA 到關西機場，19:00 起飛。",
+   "title": "宇治上神社 · 平等院 · 回台",
+   "summary": "早一點退房寄行李，搭 JR 到宇治，先看世界遺產宇治上神社和回頭兔，8:45 平等院一開門就去排鳳凰堂內部參觀券（只能選 9:30 梯次）。09:50 離開趕回京都拿行李，11:00 搭 HARUKA 到關西機場，機場吃午餐，14:30 起飛。",
    "costEstimate": {
-    "min": 9500,
-    "max": 11500
+    "min": 6300,
+    "max": 6900
    },
    "tipIds": [
     "tp-haruka",
@@ -1552,21 +1571,21 @@
    "items": [
     {
      "id": "d6-01",
-     "time": "07:15",
-     "endTime": "07:35",
+     "time": "06:50",
+     "endTime": "07:05",
      "segment": "morning",
      "kind": "hotel",
      "status": "normal",
      "title": "退房，行李寄放飯店櫃台",
      "spotId": "hotel-hokke",
      "tips": [
-      "寄放時拿好號碼牌，15:30 回來拿"
+      "寄放時拿好號碼牌，10:30 回來拿"
      ]
     },
     {
      "id": "d6-02",
-     "time": "07:40",
-     "endTime": "08:30",
+     "time": "07:10",
+     "endTime": "07:40",
      "segment": "morning",
      "kind": "transit",
      "status": "normal",
@@ -1576,17 +1595,37 @@
       "max": 240
      },
      "pay": "ic",
-     "mapQuery": "平等院",
+     "mapQuery": "宇治上神社",
      "transit": {
       "mode": "train",
-      "detail": "JR 奈良線（約 25 分），宇治站走 10 分",
-      "minutes": 35
+      "detail": "JR 奈良線（約 25 分，早上約 15 分一班，出發前查班次）",
+      "minutes": 25
      }
     },
     {
+     "id": "d6-14",
+     "time": "07:45",
+     "endTime": "08:10",
+     "segment": "morning",
+     "kind": "sight",
+     "status": "pick",
+     "title": "朝霧橋 → 宇治上神社、宇治神社",
+     "spotId": "ujigami",
+     "cost": {
+      "min": 0,
+      "max": 0
+     },
+     "pay": "free",
+     "tips": [
+      "宇治站走到紅色的**朝霧橋**過河（約 12 分）",
+      "宇治上神社約 10 分（GOOD LUCK TRIP 寫 5:00 開）；下方宇治神社看回頭兔，授與所 9:00 才開，御守買不到",
+      "08:10 就往平等院走（約 12 分），**08:25 前**排好"
+     ]
+    },
+    {
      "id": "d6-03",
-     "time": "08:30",
-     "endTime": "10:10",
+     "time": "08:25",
+     "endTime": "09:50",
      "segment": "morning",
      "kind": "sight",
      "status": "pick",
@@ -1599,75 +1638,19 @@
      "pay": "cash",
      "tips": [
       "**8:45 開門**，一進門直接去「鳳凰堂内部拝観受付」排隊",
-      "內部參觀券 **9:10 開賣**、¥300 只收現金，每梯 35 人、裡面約 15 分",
-      "等梯次的時間逛庭園和鳳翔館（9:00 開）"
+      "內部參觀券 **9:10 開賣**、¥300 只收現金，每梯 35 人、裡面約 15 分。**只能選 9:30 梯次**，沒有就只看外觀和鳳翔館",
+      "**09:50 一定要出門**，不然趕不上 11:00 HARUKA"
      ],
      "cutoff": {
-      "time": "09:10",
-      "label": "鳳凰堂內部券開賣"
+      "time": "09:50",
+      "label": "一定要出平等院"
      }
-    },
-    {
-     "id": "d6-14",
-     "time": "10:10",
-     "endTime": "10:35",
-     "segment": "morning",
-     "kind": "sight",
-     "status": "pick",
-     "title": "朝霧橋 → 宇治上神社、宇治神社",
-     "spotId": "ujigami",
-     "cost": {
-      "min": 0,
-      "max": 0
-     },
-     "pay": "free",
-     "tips": [
-      "平等院出來沿河走喜撰橋、中之島，過紅色的**朝霧橋**到對岸（約 10 分）",
-      "宇治上神社約 10 分；下來到宇治神社找回頭看的兔子（みかえり兎）約 5 分"
-     ],
-     "cutoff": {
-      "time": "16:00",
-      "label": "宇治上神社關門"
-     }
-    },
-    {
-     "id": "d6-04",
-     "time": "10:35",
-     "endTime": "11:00",
-     "segment": "morning",
-     "kind": "sight",
-     "status": "normal",
-     "title": "宇治橋 → 平等院表參道",
-     "cost": {
-      "min": 0,
-      "max": 0
-     },
-     "pay": "free",
-     "mapQuery": "平等院表参道",
-     "desc": "走宇治橋回表參道（約 10 分），抹茶老街可以試喝、看茶臼磨茶。"
-    },
-    {
-     "id": "d6-05",
-     "time": "11:00",
-     "endTime": "11:50",
-     "segment": "morning",
-     "kind": "meal",
-     "status": "normal",
-     "title": "中村藤吉 平等院店（抹茶甜點）",
-     "spotId": "nakamura-tokichi",
-     "cost": {
-      "min": 1200,
-      "max": 1800
-     },
-     "tips": [
-      "co-trip 寫 **11:00 開**（頁面沒日期，官網待查），早到就在表參道多逛一下"
-     ]
     },
     {
      "id": "d6-06",
-     "time": "11:55",
-     "endTime": "12:25",
-     "segment": "noon",
+     "time": "09:50",
+     "endTime": "10:30",
+     "segment": "morning",
      "kind": "transit",
      "status": "normal",
      "title": "JR 宇治 → 京都",
@@ -1679,68 +1662,28 @@
      "mapQuery": "京都駅",
      "transit": {
       "mode": "train",
-      "detail": "JR 奈良線（約 25 分）",
-      "minutes": 25
+      "detail": "走到 JR 宇治 10 分，10:05 左右的 JR 奈良線（約 25 分）",
+      "minutes": 35
      }
-    },
-    {
-     "id": "d6-07",
-     "time": "12:25",
-     "endTime": "13:25",
-     "segment": "noon",
-     "kind": "meal",
-     "status": "normal",
-     "title": "午餐：京都站（Porta 或拉麵小路）",
-     "cost": {
-      "min": 1200,
-      "max": 1800
-     }
-    },
-    {
-     "id": "d6-08",
-     "time": "13:25",
-     "endTime": "14:55",
-     "segment": "noon",
-     "kind": "shopping",
-     "status": "normal",
-     "title": "伴手禮採購（京都站）",
-     "spotId": "kyoto-omiyage",
-     "cost": {
-      "min": 4000,
-      "max": 5000
-     },
-     "tips": [
-      "結帳前說「免税でお願いします」，要帶**護照**"
-     ]
-    },
-    {
-     "id": "d6-13",
-     "time": "14:55",
-     "endTime": "15:30",
-     "segment": "afternoon",
-     "kind": "free",
-     "status": "normal",
-     "title": "空檔約 35 分",
-     "desc": "咖啡、休息，或伴手禮沒買齊時用。"
     },
     {
      "id": "d6-09",
-     "time": "15:30",
-     "endTime": "16:10",
-     "segment": "afternoon",
+     "time": "10:30",
+     "endTime": "10:50",
+     "segment": "morning",
      "kind": "hotel",
      "status": "normal",
      "title": "回飯店拿行李，走到 JR 30 號月台",
      "spotId": "hotel-hokke",
      "tips": [
-      "HARUKA 在 **30 號月台**（JR 京都站西側，最邊邊），抓 10 分鐘走過去"
+      "HARUKA 在 **30 號月台**（JR 京都站西側，最邊邊），從飯店抓 15 分鐘"
      ]
     },
     {
      "id": "d6-10",
-     "time": "16:22",
-     "endTime": "17:36",
-     "segment": "afternoon",
+     "time": "11:00",
+     "endTime": "12:20",
+     "segment": "noon",
      "kind": "transit",
      "status": "fixed",
      "title": "HARUKA 京都 → 關西機場",
@@ -1752,8 +1695,8 @@
      "asCard": true,
      "mapQuery": "関西空港駅",
      "tips": [
-      "指定席 ¥3,590；用 e5489 網路買比較便宜",
-      "晚一班也來得及（約 30 分一班），但不要晚於 17:00 那班"
+      "**HARUKA 21 號**，指定席 ¥3,590；用 e5489 網路買比較便宜",
+      "錯過就搭下一班（約 30 分後），12:50 左右到機場，還來得及但很趕"
      ],
      "transit": {
       "mode": "train",
@@ -1761,15 +1704,15 @@
       "minutes": 74
      },
      "cutoff": {
-      "time": "16:22",
-      "label": "發車（指定席）"
+      "time": "11:00",
+      "label": "HARUKA 21 號發車"
      }
     },
     {
      "id": "d6-11",
-     "time": "17:40",
-     "endTime": "18:30",
-     "segment": "night",
+     "time": "12:20",
+     "endTime": "13:10",
+     "segment": "noon",
      "kind": "transit",
      "status": "normal",
      "title": "報到、退稅檢查、出境",
@@ -1782,19 +1725,36 @@
      ]
     },
     {
+     "id": "d6-15",
+     "time": "13:10",
+     "endTime": "13:50",
+     "segment": "noon",
+     "kind": "meal",
+     "status": "normal",
+     "title": "午餐：關西機場出境後",
+     "cost": {
+      "min": 1200,
+      "max": 1800
+     },
+     "desc": "出境後的餐廳和便利商店，吃完再去登機門。",
+     "tips": [
+      "起飛前 40 分鐘回到登機門"
+     ]
+    },
+    {
      "id": "d6-12",
-     "time": "19:00",
-     "endTime": "21:00",
-     "segment": "night",
+     "time": "14:30",
+     "endTime": "16:50",
+     "segment": "afternoon",
      "kind": "flight",
      "status": "fixed",
-     "title": "華航 CI 回程　關西機場 T1 → 桃園 T2",
-     "durationMin": 180,
+     "title": "華航 CI153　關西機場 T1 → 桃園 T2",
+     "durationMin": 200,
      "guideId": "arr-tpe",
      "asCard": true,
-     "desc": "機票還沒買，訂好後這格會更新班號。到桃園約台灣時間 21:00。",
+     "desc": "機票還沒買（1/9 前買，選 CI152 去＋CI153 回）。到桃園約台灣時間 16:50。",
      "tips": [
-      "如果最後訂星宇：20:10 起飛"
+      "CI153 表定 14:30 起飛、16:50 到桃園 T2（FlightStats 1/1 查）"
      ]
     }
    ]

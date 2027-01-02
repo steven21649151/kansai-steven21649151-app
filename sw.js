@@ -8,7 +8,7 @@
 // 唯一會讓瀏覽器重跑 install、重抓資源的觸發點——沒 bump 就會拿舊快取。
 // 新增或替換 photos/ 裡的照片也要 bump APP_VERSION，舊照片才會被換掉。
 
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 const CACHE_SHELL = `kansai-shell-v${APP_VERSION}`;
 const CACHE_DATA = `kansai-data-v${APP_VERSION}`;
 
@@ -125,7 +125,48 @@ const DATA_ASSETS = [
 // 只有 App 點下「更新條」才 skipWaiting；install 裡不放無條件版本。
 self.addEventListener('message', (e) => {
   if (e.data?.type === 'SKIP_WAITING') self.skipWaiting();
+  // 1/1 A2：設定頁「出國前離線檢查」。回答每一類存了幾個；FILL＝把缺的補下載再回答一次
+  if (e.data?.type === 'OFFLINE_CHECK' || e.data?.type === 'OFFLINE_FILL') {
+    const port = e.ports && e.ports[0];
+    if (!port) return;
+    e.waitUntil(offlineReport(e.data.type === 'OFFLINE_FILL')
+      .then(r => port.postMessage({ ok: true, version: APP_VERSION, ...r }))
+      .catch(err => port.postMessage({ ok: false, error: String(err && err.message || err) })));
+  }
 });
+
+// 照片清單：有 photoCredit 的景點才有照片（沒照片的不算缺）
+async function photoUrls() {
+  const dataCache = await caches.open(CACHE_DATA);
+  const res = (await dataCache.match('./data/spots.json')) || (await fetch('./data/spots.json').catch(() => null));
+  if (!res) return [];
+  const spots = (await res.clone().json()).spots || [];
+  return spots.filter(s => s.photoCredit).map(s => `./photos/${s.id}.jpg`);
+}
+async function offlineReport(fill) {
+  const shell = await caches.open(CACHE_SHELL);
+  const data = await caches.open(CACHE_DATA);
+  const groups = [
+    { key: 'shell', label: '畫面和字型', cache: shell, urls: SHELL_ASSETS },
+    { key: 'data', label: '行程資料', cache: data, urls: DATA_ASSETS },
+    { key: 'photos', label: '景點照片', cache: shell, urls: await photoUrls() },
+  ];
+  const out = [];
+  for (const g of groups) {
+    const missing = [];
+    for (const url of g.urls) {
+      const hit = await g.cache.match(url);
+      if (hit) continue;
+      if (fill) {
+        try { await g.cache.add(new Request(url, { cache: 'reload' })); continue; }
+        catch { /* 還是抓不到 */ }
+      }
+      missing.push(url.replace('./', ''));
+    }
+    out.push({ key: g.key, label: g.label, total: g.urls.length, have: g.urls.length - missing.length, missing });
+  }
+  return { groups: out };
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

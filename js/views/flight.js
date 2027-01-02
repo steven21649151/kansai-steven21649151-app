@@ -23,7 +23,7 @@ export async function render(root, params, ctx) {
         </div>
       </section>
 
-      <div class="fl-note faint" style="margin:12px 0">⚠ 機票還沒買（最晚 1/9）。現在顯示的是預定的華航早班，買好後告訴我班號，我更新這頁。</div>
+      <div class="fl-note faint" style="margin:12px 0">⚠ 機票還沒買（最晚 1/9）。預定華航 CI152 09:45 去＋CI153 14:30 回（1/1 選定），買好後告訴我，我更新這頁。</div>
 
       <section class="fl-section fl-baggage">
         <div class="fl-section-h">🧳 行李規定</div>
@@ -57,7 +57,7 @@ export async function render(root, params, ctx) {
         <ul class="fl-list">
           <li><b>桃園</b>：機場捷運，華航 <b>T2</b>（A13）、星宇 <b>T1</b>（A12）。07:00 前到。</li>
           <li><b>去程</b>：關西機場 → 南海 <b>空港急行</b> → なんば，約 <span class="nw">45 分</span>、<span class="nw">≈¥970</span>，刷 ICOCA。</li>
-          <li><b>回程</b>：JR 京都 <b>16:22 HARUKA</b> → 17:36 關西機場，指定席 <span class="nw">¥3,590</span>，30 號月台。</li>
+          <li><b>回程</b>：JR 京都 <b>11:00 HARUKA 21 號</b> → 12:20 關西機場，指定席 <span class="nw">¥3,590</span>，30 號月台。</li>
         </ul>
       </section>
     </div>
